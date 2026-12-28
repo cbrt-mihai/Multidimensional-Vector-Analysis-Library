@@ -1,0 +1,1293 @@
+
+████████████████████████████████████████████████████████████████████████████████
+                         COMPREHENSIVE DATASET ANALYSIS                         
+████████████████████████████████████████████████████████████████████████████████
+  Dataset  : hunt_showdown_1896_players.csv
+  Clusters : None  |  Depth : 5  |  Metric : euclidean  |  Norm : minmax_positive
+✓ Loaded 30 entities with 19 features
+  No category definitions provided -> auto-inferring 3 categories
+
+✓ Auto-detected 3 categories:
+  Category_1: features 0-5 (6 features)
+    ['KDR', 'Win Rate', 'Extract Rate', 'Headshot Pct', 'Avg Damage Dealt', 'Avg Damage Taken']
+  Category_2: features 6-11 (6 features)
+    ['Boss Damage Per Match', 'PvP Kills Per Match', 'Deaths Per Match', 'Accuracy Pct', 'Hours Played', 'Hunter Level']
+  Category_3: features 12-18 (7 features)
+    ['Prestige', 'Assists Per Match', 'Revives Per Match', 'Trap Kills Per Match', 'Avg Time Alive Min', 'Consumables Per Match', 'Tool Pings Per Match']
+  ✓ Extracted 'Category_1' vectors: 6 feature(s) → indices [0, 1, 2, 3, 4, 5]
+  ✓ Extracted 'Category_2' vectors: 6 feature(s) → indices [6, 7, 8, 9, 10, 11]
+  ✓ Extracted 'Category_3' vectors: 7 feature(s) → indices [12, 13, 14, 15, 16, 17, 18]
+
+Normalizing data using 'minmax_positive' method...
+  ✓ Normalized full vectors
+  ✓ Normalized Category_1 vectors
+  ✓ Normalized Category_2 vectors
+  ✓ Normalized Category_3 vectors
+
+================================================================================
+                           SECTION 1 — RAW DATA DUMP                            
+================================================================================
+  Dataset  : hunt_showdown_1896_players.csv
+  Entities : 30
+  Features : 19
+
+  Entity                              KDR  Win Rate  Extract Rate  Headshot Pct  Avg Damage Dealt  Avg Damage Taken  Boss Damage Per Match  PvP Kills Per Match  Deaths Per Match  Accuracy Pct  Hours Played  Hunter Level  Prestige  Assists Per Match  Revives Per Match  Trap Kills Per Match  Avg Time Alive Min  Consumables Per Match  Tool Pings Per Match
+  ────────────────────────────── ────────  ────────  ────────────  ────────────  ────────────────  ────────────────  ─────────────────────  ───────────────────  ────────────────  ────────────  ────────────  ────────────  ────────  ─────────────────  ─────────────────  ────────────────────  ──────────────────  ─────────────────────  ────────────────────
+  Amos "Ledger" Finch                1.21      0.36          0.35          0.25            378.00            286.00                 156.00                 0.90              0.74          0.33        520.00         51.00      3.00               0.70               0.30                  0.40               13.60                   2.30                  2.00
+  Augustus "Revenant" Shaw           1.94      0.48          0.24          0.39            542.00            322.00                 178.00                 1.80              0.93          0.41       1120.00         75.00      6.00               0.30               0.10                  0.50                9.30                   1.20                  0.90
+  Barnaby "Grit" Tolliver            0.68      0.22          0.44          0.14            232.00            328.00                  58.00                 0.40              0.59          0.24         72.00         14.00      0.00               1.50               1.20                  0.10               18.80                   4.00                  5.20
+  Clara "Veil" Montrose              1.02      0.32          0.40          0.23            328.00            265.00                 110.00                 0.80              0.78          0.31        290.00         35.00      2.00               0.90               0.50                  0.30               15.10                   2.70                  3.00
+  Cordelia "Widow" Hayes             1.05      0.33          0.41          0.22            338.00            268.00                 118.00                 0.80              0.76          0.31        310.00         38.00      2.00               0.90               0.50                  0.30               15.80                   2.80                  3.10
+  Cyrus "Longshot" Vance             1.65      0.42          0.29          0.48            445.00            305.00                 132.00                 1.30              0.79          0.45        680.00         58.00      4.00               0.50               0.20                  0.30               11.80                   1.80                  1.50
+  Darius "Crow" Whitfield            2.28      0.53          0.20          0.44            588.00            308.00                 152.00                 2.10              0.92          0.44       1380.00         82.00      7.00               0.30               0.10                  0.40                8.60                   1.10                  0.80
+  Effie "Sage" Rowland               0.85      0.28          0.47          0.16            275.00            242.00                  78.00                 0.50              0.59          0.27        165.00         24.00      1.00               1.20               0.80                  0.10               19.00                   3.50                  4.40
+  Etta "Lantern" Croft               0.89      0.29          0.52          0.19            285.00            245.00                  92.00                 0.60              0.68          0.29        180.00         28.00      1.00               1.20               0.80                  0.20               18.60                   3.40                  4.20
+  Ezekiel "Gallows" Thorne           1.61      0.42          0.29          0.34            468.00            310.00                 186.00                 1.40              0.87          0.38        720.00         61.00      4.00               0.50               0.20                  0.60               10.80                   1.60                  1.40
+  Florence "Mire" Blackwood          0.98      0.32          0.42          0.20            318.00            258.00                 102.00                 0.70              0.71          0.29        240.00         30.00      1.00               1.00               0.60                  0.20               16.20                   3.00                  3.30
+  Gideon "Flint" Mercer              1.38      0.39          0.32          0.29            405.00            294.00                 162.00                 1.10              0.80          0.36        500.00         49.00      3.00               0.60               0.30                  0.40               12.20                   2.10                  1.70
+  Hattie "Bell" Sullivan             1.08      0.34          0.39          0.21            345.00            272.00                 105.00                 0.80              0.74          0.30        275.00         36.00      2.00               0.80               0.40                  0.30               14.90                   2.60                  2.90
+  Henrietta "Pale" Winslow           0.78      0.26          0.49          0.18            258.00            249.00                  65.00                 0.50              0.64          0.26        110.00         20.00      0.00               1.30               1.00                  0.10               20.50                   3.70                  4.80
+  Horace "Anvil" Pemberton           1.56      0.41          0.28          0.33            462.00            314.00                 192.00                 1.40              0.90          0.39        750.00         60.00      4.00               0.50               0.20                  0.60               10.60                   1.70                  1.30
+  Isadora "Ember" Leclair            1.48      0.40          0.30          0.30            428.00            302.00                 175.00                 1.20              0.81          0.37        590.00         54.00      3.00               0.50               0.20                  0.50               11.50                   1.90                  1.60
+  Jedediah "Ironbark" Boone          1.78      0.44          0.27          0.35            498.00            352.00                 210.00                 1.50              0.84          0.38        890.00         62.00      4.00               0.40               0.10                  0.60               10.20                   1.60                  1.20
+  Levi "Stampede" Cartwright         1.72      0.43          0.27          0.36            478.00            328.00                 205.00                 1.50              0.87          0.41        820.00         65.00      5.00               0.40               0.10                  0.70                9.40                   1.50                  1.20
+  Lottie "Moth" Prescott             0.81      0.27          0.50          0.17            268.00            238.00                  72.00                 0.50              0.62          0.27        140.00         22.00      0.00               1.30               0.90                  0.10               20.10                   3.60                  4.60
+  Mabel "Root" Calloway              0.92      0.30          0.43          0.20            295.00            261.00                  95.00                 0.60              0.65          0.29        195.00         26.00      1.00               1.10               0.70                  0.20               16.80                   3.20                  3.50
+  Nora "Quill" Ashford               1.15      0.35          0.37          0.24            362.00            279.00                 122.00                 0.90              0.78          0.32        340.00         40.00      2.00               0.80               0.40                  0.30               14.20                   2.50                  2.40
+  Obadiah "Butcher" Kane             1.92      0.47          0.25          0.32            528.00            338.00                 198.00                 1.70              0.88          0.36       1050.00         72.00      5.00               0.40               0.10                  0.70                9.80                   1.40                  1.00
+  Opal "Thorn" Beauregard            1.12      0.34          0.38          0.22            352.00            276.00                 115.00                 0.90              0.80          0.31        320.00         39.00      2.00               0.80               0.40                  0.30               14.50                   2.60                  2.70
+  Pearl "Swamp" Duval                0.95      0.31          0.46          0.18            302.00            254.00                  88.00                 0.70              0.73          0.28        220.00         32.00      1.00               1.00               0.60                  0.20               17.20                   3.10                  3.80
+  Rufus "Hound" Caldwell             0.72      0.24          0.48          0.15            248.00            312.00                  68.00                 0.50              0.69          0.26         95.00         18.00      0.00               1.40               1.10                  0.10               19.40                   3.80                  5.00
+  Silas "Gravedigger" Marsh          1.42      0.38          0.31          0.28            412.00            298.00                 185.00                 1.10              0.78          0.34        420.00         45.00      2.00               0.60               0.20                  0.40               12.40                   2.10                  1.80
+  Thaddeus "Smoke" Whitlock          2.14      0.51          0.22          0.41            562.00            318.00                 145.00                 1.90              0.89          0.42       1240.00         78.00      6.00               0.30               0.10                  0.50                9.10                   1.20                  0.90
+  Virgil "Rust" Holloway             1.33      0.37          0.33          0.27            398.00            291.00                 168.00                 1.00              0.75          0.35        460.00         47.00      3.00               0.60               0.30                  0.50               12.90                   2.00                  1.90
+  Wesley "Coyote" Drummond           1.86      0.45          0.26          0.38            515.00            325.00                 188.00                 1.60              0.86          0.40        980.00         70.00      5.00               0.40               0.10                  0.60               10.00                   1.30                  1.10
+  Winifred "Latch" Dunbar            1.06      0.33          0.36          0.21            340.00            270.00                 108.00                 0.80              0.75          0.30        260.00         34.00      2.00               0.90               0.50                  0.30               15.40                   2.70                  2.80
+
+================================================================================
+                  SECTION 2 — FORMATTED FEATURE SUMMARY TABLE                   
+================================================================================
+  Feature                            Mean        Std        Min        Max     Median      Range
+  ──────────────────────────── ────────── ────────── ────────── ────────── ────────── ──────────
+  KDR                               1.311      0.440      0.680      2.280      1.180      1.600
+  Win Rate                          0.365      0.078      0.220      0.530      0.355      0.310
+  Extract Rate                      0.357      0.090      0.200      0.520      0.355      0.320
+  Headshot Pct                      0.270      0.091      0.140      0.480      0.245      0.340
+  Avg Damage Dealt                388.433     99.915    232.000    588.000    370.000    356.000
+  Avg Damage Taken                290.267     30.736    238.000    352.000    292.500    114.000
+  Boss Damage Per Match           134.267     46.238     58.000    210.000    127.000    152.000
+  PvP Kills Per Match               1.050      0.464      0.400      2.100      0.900      1.700
+  Deaths Per Match                  0.771      0.095      0.590      0.930      0.780      0.340
+  Accuracy Pct                      0.336      0.057      0.240      0.450      0.325      0.210
+  Hours Played                    511.067    364.184     72.000   1380.000    380.000   1308.000
+  Hunter Level                     45.500     19.080     14.000     82.000     42.500     68.000
+  Prestige                          2.700      1.917      0.000      7.000      2.000      7.000
+  Assists Per Match                 0.770      0.352      0.300      1.500      0.750      1.200
+  Revives Per Match                 0.433      0.321      0.100      1.200      0.350      1.100
+  Trap Kills Per Match              0.360      0.184      0.100      0.700      0.300      0.600
+  Avg Time Alive Min               13.957      3.618      8.600     20.500     13.900     11.900
+  Consumables Per Match             2.400      0.858      1.100      4.000      2.400      2.900
+  Tool Pings Per Match              2.533      1.363      0.800      5.200      2.200      4.400
+
+================================================================================
+                 SECTION 3 — GLOBAL STATISTICS & OUTLIER REPORT                 
+================================================================================
+  This section provides descriptive statistics for each feature across all entities. 'Std' (standard
+  deviation) measures how spread out values are — a high std means entities vary widely on that
+  feature. 'Range' is simply max minus min. The 'raw L2 norm' is the Euclidean length of an entity's
+  raw (un-normalised) feature vector — it reflects the overall magnitude across all stats. Entities
+  with a larger raw L2 norm have higher absolute numbers on many features simultaneously. The
+  Outlier Report (3σ rule) flags any entity whose value on a feature is more than 3 standard
+  deviations away from the dataset mean for that feature — these are statistically unusual values.
+  The z-score shown in parentheses indicates exactly how many standard deviations above or below the
+  mean the value sits. The Feature Correlation Summary reports Pearson r values between pairs of
+  features. r = +1.0 is a perfect positive correlation (both rise together), r = -1.0 is perfect
+  negative (one rises as the other falls), and r ≈ 0 means the two features are essentially
+  unrelated to each other.
+
+  Total entities         : 30
+  Total features         : 19
+  Feature × entity matrix: 30 × 19
+
+  Top-15 most variable features (highest std):
+    Hours Played                   std=364.1845  range=1308.0000
+    Avg Damage Dealt               std=99.9149  range=356.0000
+    Boss Damage Per Match          std=46.2377  range=152.0000
+    Avg Damage Taken               std=30.7364  range=114.0000
+    Hunter Level                   std=19.0801  range=68.0000
+    Avg Time Alive Min             std=3.6183  range=11.9000
+    Prestige                       std=1.9175  range=7.0000
+    Tool Pings Per Match           std=1.3632  range=4.4000
+    Consumables Per Match          std=0.8583  range=2.9000
+    PvP Kills Per Match            std=0.4639  range=1.7000
+    KDR                            std=0.4396  range=1.6000
+    Assists Per Match              std=0.3523  range=1.2000
+    Revives Per Match              std=0.3208  range=1.1000
+    Trap Kills Per Match           std=0.1837  range=0.6000
+    Deaths Per Match               std=0.0948  range=0.3400
+
+  Top-15 least variable features (lowest std):
+    Hunter Level                   std=19.0801  range=68.0000
+    Avg Time Alive Min             std=3.6183  range=11.9000
+    Prestige                       std=1.9175  range=7.0000
+    Tool Pings Per Match           std=1.3632  range=4.4000
+    Consumables Per Match          std=0.8583  range=2.9000
+    PvP Kills Per Match            std=0.4639  range=1.7000
+    KDR                            std=0.4396  range=1.6000
+    Assists Per Match              std=0.3523  range=1.2000
+    Revives Per Match              std=0.3208  range=1.1000
+    Trap Kills Per Match           std=0.1837  range=0.6000
+    Deaths Per Match               std=0.0948  range=0.3400
+    Headshot Pct                   std=0.0907  range=0.3400
+    Extract Rate                   std=0.0897  range=0.3200
+    Win Rate                       std=0.0784  range=0.3100
+    Accuracy Pct                   std=0.0575  range=0.2100
+
+  Top-15 entities by overall feature magnitude (raw L2 norm):
+  (The raw L2 norm is the Euclidean length of the un-normalised feature vector.
+   Higher = larger absolute stat values across all features simultaneously.)
+    Darius "Crow" Whitfield        L2=1541.09
+    Thaddeus "Smoke" Whitlock      L2=1407.77
+    Augustus "Revenant" Shaw       L2=1299.73
+    Obadiah "Butcher" Kane         L2=1240.99
+    Wesley "Coyote" Drummond       L2=1171.17
+    Jedediah "Ironbark" Boone      L2=1100.95
+    Levi "Stampede" Cartwright     L2=1027.06
+    Horace "Anvil" Pemberton       L2=956.63
+    Ezekiel "Gallows" Thorne       L2=933.80
+    Cyrus "Longshot" Vance         L2=880.00
+    Isadora "Ember" Leclair        L2=810.05
+    Gideon "Flint" Mercer          L2=727.51
+    Amos "Ledger" Finch            L2=722.65
+    Virgil "Rust" Holloway         L2=696.64
+    Silas "Gravedigger" Marsh      L2=686.56
+
+  Bottom-15 entities by overall feature magnitude:
+    Nora "Quill" Ashford           L2=584.12
+    Opal "Thorn" Beauregard        L2=563.43
+    Cordelia "Widow" Hayes         L2=545.72
+    Hattie "Bell" Sullivan         L2=530.28
+    Clara "Veil" Montrose          L2=524.87
+    Winifred "Latch" Dunbar        L2=518.83
+    Florence "Mire" Blackwood      L2=486.70
+    Pearl "Swamp" Duval            L2=461.75
+    Mabel "Root" Calloway          L2=450.76
+    Etta "Lantern" Croft           L2=428.11
+    Rufus "Hound" Caldwell         L2=416.22
+    Barnaby "Grit" Tolliver        L2=412.98
+    Effie "Sage" Rowland           L2=410.45
+    Lottie "Moth" Prescott         L2=392.66
+    Henrietta "Pale" Winslow       L2=381.77
+
+  Outlier report (entities with at least one feature > 3σ from mean):
+  (3σ rule: a z-score > 3.0 means the value is more than 3 standard deviations
+   from the feature's dataset mean — a statistically rare occurrence.)
+    No entities exceeded the 3σ threshold on any feature.
+
+  Feature correlation summary:
+  (Pearson r measures linear co-variation between two features, range −1 to +1.
+   |r| close to 1 → strong relationship; close to 0 → essentially independent.)
+    Mean  |r| = 0.8984
+    Max   |r| = 0.9954
+    Min   |r| = 0.5594
+
+  Top-15 most correlated feature pairs:
+    KDR                          ↔ Avg Damage Dealt              r=+0.9954
+    KDR                          ↔ PvP Kills Per Match           r=+0.9950
+    Avg Damage Dealt             ↔ PvP Kills Per Match           r=+0.9939
+    Win Rate                     ↔ Avg Damage Dealt              r=+0.9936
+    Assists Per Match            ↔ Consumables Per Match         r=+0.9933
+    Avg Damage Dealt             ↔ Hunter Level                  r=+0.9931
+    Assists Per Match            ↔ Tool Pings Per Match          r=+0.9926
+    KDR                          ↔ Win Rate                      r=+0.9905
+    Win Rate                     ↔ Hunter Level                  r=+0.9897
+    PvP Kills Per Match          ↔ Hours Played                  r=+0.9890
+    Consumables Per Match        ↔ Tool Pings Per Match          r=+0.9889
+    Headshot Pct                 ↔ Accuracy Pct                  r=+0.9881
+    Avg Time Alive Min           ↔ Consumables Per Match         r=+0.9876
+    KDR                          ↔ Hunter Level                  r=+0.9868
+    Hunter Level                 ↔ Prestige                      r=+0.9863
+
+  Top-15 least correlated feature pairs (closest to zero):
+    Avg Damage Taken             ↔ Revives Per Match             r=-0.5594
+    Avg Damage Taken             ↔ Assists Per Match             r=-0.6414
+    Win Rate                     ↔ Avg Damage Taken              r=+0.6474
+    Avg Damage Taken             ↔ Accuracy Pct                  r=+0.6491
+    Avg Damage Taken             ↔ Tool Pings Per Match          r=-0.6503
+    Headshot Pct                 ↔ Avg Damage Taken              r=+0.6593
+    Avg Damage Taken             ↔ Deaths Per Match              r=+0.6679
+    Avg Damage Taken             ↔ Consumables Per Match         r=-0.6778
+    Avg Damage Taken             ↔ Prestige                      r=+0.6778
+    Avg Damage Taken             ↔ Hunter Level                  r=+0.6908
+    Avg Damage Taken             ↔ Boss Damage Per Match         r=+0.7098
+    KDR                          ↔ Avg Damage Taken              r=+0.7104
+    Avg Damage Taken             ↔ Hours Played                  r=+0.7120
+    Avg Damage Dealt             ↔ Avg Damage Taken              r=+0.7120
+    Avg Damage Taken             ↔ PvP Kills Per Match           r=+0.7180
+
+================================================================================
+                     SECTION 4 — PAIRWISE SIMILARITY SAMPLE                     
+================================================================================
+  This section computes the euclidean distance between every pair of entities using their normalised
+  feature vectors. A smaller distance means the two entities are more similar (their feature
+  profiles are closer together in the multi-dimensional space). The 'Most similar pairs' are those
+  whose distance is nearest to zero — they are almost interchangeable in terms of their stats. The
+  'Most dissimilar pairs' are those furthest apart — they represent the two most contrasting
+  archetypes.    'Most central entities' are those with the smallest *average* distance to all other
+  entities — they sit near the centre of the cloud and are the most representative or 'typical'
+  entries in the dataset. 'Most peripheral entities' have the largest average distance to all others
+  — they are the most unique or extreme profiles, sitting at the outer edge of the data cloud.
+
+
+  Most similar pairs (smallest euclidean distance):
+  #    Entity A                       Entity B                         Distance
+  ──── ────────────────────────────── ────────────────────────────── ──────────
+  1    Cordelia "Widow" Hayes         Clara "Veil" Montrose              0.1352
+  2    Horace "Anvil" Pemberton       Ezekiel "Gallows" Thorne           0.1404
+  3    Nora "Quill" Ashford           Opal "Thorn" Beauregard            0.1486
+  4    Hattie "Bell" Sullivan         Winifred "Latch" Dunbar            0.1773
+  5    Lottie "Moth" Prescott         Henrietta "Pale" Winslow           0.1877
+  6    Clara "Veil" Montrose          Winifred "Latch" Dunbar            0.1936
+  7    Cordelia "Widow" Hayes         Winifred "Latch" Dunbar            0.2121
+  8    Cordelia "Widow" Hayes         Hattie "Bell" Sullivan             0.2240
+  9    Hattie "Bell" Sullivan         Clara "Veil" Montrose              0.2254
+  10   Hattie "Bell" Sullivan         Opal "Thorn" Beauregard            0.2272
+  11   Pearl "Swamp" Duval            Florence "Mire" Blackwood          0.2454
+  12   Clara "Veil" Montrose          Opal "Thorn" Beauregard            0.2495
+  13   Opal "Thorn" Beauregard        Winifred "Latch" Dunbar            0.2660
+  14   Lottie "Moth" Prescott         Effie "Sage" Rowland               0.2663
+  15   Virgil "Rust" Holloway         Gideon "Flint" Mercer              0.2754
+
+  Most dissimilar pairs (largest euclidean distance):
+  #    Entity A                       Entity B                         Distance
+  ──── ────────────────────────────── ────────────────────────────── ──────────
+  1    Barnaby "Grit" Tolliver        Darius "Crow" Whitfield            3.9482
+  2    Rufus "Hound" Caldwell         Darius "Crow" Whitfield            3.7397
+  3    Darius "Crow" Whitfield        Henrietta "Pale" Winslow           3.7169
+  4    Thaddeus "Smoke" Whitlock      Barnaby "Grit" Tolliver            3.7029
+  5    Lottie "Moth" Prescott         Darius "Crow" Whitfield            3.6623
+  6    Barnaby "Grit" Tolliver        Augustus "Revenant" Shaw           3.6226
+  7    Darius "Crow" Whitfield        Effie "Sage" Rowland               3.5112
+  8    Thaddeus "Smoke" Whitlock      Rufus "Hound" Caldwell             3.4993
+  9    Thaddeus "Smoke" Whitlock      Henrietta "Pale" Winslow           3.4897
+  10   Obadiah "Butcher" Kane         Barnaby "Grit" Tolliver            3.4632
+  11   Thaddeus "Smoke" Whitlock      Lottie "Moth" Prescott             3.4370
+  12   Henrietta "Pale" Winslow       Augustus "Revenant" Shaw           3.4133
+  13   Rufus "Hound" Caldwell         Augustus "Revenant" Shaw           3.4064
+  14   Barnaby "Grit" Tolliver        Wesley "Coyote" Drummond           3.3867
+  15   Lottie "Moth" Prescott         Augustus "Revenant" Shaw           3.3624
+
+  Most central entities (smallest average distance to all others):
+    Nora "Quill" Ashford           avg_dist=1.1140
+    Opal "Thorn" Beauregard        avg_dist=1.1317
+    Amos "Ledger" Finch            avg_dist=1.1381
+    Gideon "Flint" Mercer          avg_dist=1.1549
+    Hattie "Bell" Sullivan         avg_dist=1.1563
+
+  Most peripheral entities (largest average distance to all others):
+    Henrietta "Pale" Winslow       avg_dist=1.8565
+    Thaddeus "Smoke" Whitlock      avg_dist=1.9030
+    Rufus "Hound" Caldwell         avg_dist=1.9259
+    Barnaby "Grit" Tolliver        avg_dist=2.1387
+    Darius "Crow" Whitfield        avg_dist=2.1465
+
+--------------------------------------------------------------------------------
+            RUNNING COMPREHENSIVE ANALYSIS (CLUSTERING + CATEGORIES)            
+--------------------------------------------------------------------------------
+
+================================================================================
+COMPREHENSIVE MULTI-DIMENSIONAL ANALYSIS
+================================================================================
+
+================================================================================
+CLUSTERING BASED ON FULL FEATURE VECTORS
+================================================================================
+
+Found 2 clusters:
+
+  Cluster 1: (9 members)
+    Jedediah "Ironbark" Boone, Thaddeus "Smoke" Whitlock, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Darius "Crow" Whitfield, Levi "Stampede" Cartwright, Augustus "Revenant" Shaw, Ezekiel "Gallows" Thorne
+
+  Cluster 2: (21 members)
+    Silas "Gravedigger" Marsh, Etta "Lantern" Croft, Cordelia "Widow" Hayes, Rufus "Hound" Caldwell, Amos "Ledger" Finch, Pearl "Swamp" Duval, Cyrus "Longshot" Vance, Hattie "Bell" Sullivan, Lottie "Moth" Prescott, Virgil "Rust" Holloway, Nora "Quill" Ashford, Barnaby "Grit" Tolliver, Isadora "Ember" Leclair, Mabel "Root" Calloway, Clara "Veil" Montrose, Effie "Sage" Rowland, Gideon "Flint" Mercer, Opal "Thorn" Beauregard, Henrietta "Pale" Winslow, Winifred "Latch" Dunbar, Florence "Mire" Blackwood
+
+================================================================================
+CLUSTERING BASED ON 'CATEGORY_1' CATEGORY
+================================================================================
+  Info: auto-selected n_clusters=5 for category 'Category_1' (heuristic)
+
+Found 5 clusters for Category_1:
+
+  Cluster 1: (2 members)
+    Thaddeus "Smoke" Whitlock, Darius "Crow" Whitfield
+
+  Cluster 2: (8 members)
+    Jedediah "Ironbark" Boone, Cyrus "Longshot" Vance, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Levi "Stampede" Cartwright, Augustus "Revenant" Shaw, Ezekiel "Gallows" Thorne
+
+  Cluster 3: (2 members)
+    Rufus "Hound" Caldwell, Barnaby "Grit" Tolliver
+
+  Cluster 4: (7 members)
+    Etta "Lantern" Croft, Pearl "Swamp" Duval, Lottie "Moth" Prescott, Mabel "Root" Calloway, Effie "Sage" Rowland, Henrietta "Pale" Winslow, Florence "Mire" Blackwood
+
+  Cluster 5: (11 members)
+    Silas "Gravedigger" Marsh, Cordelia "Widow" Hayes, Amos "Ledger" Finch, Hattie "Bell" Sullivan, Virgil "Rust" Holloway, Nora "Quill" Ashford, Isadora "Ember" Leclair, Clara "Veil" Montrose, Gideon "Flint" Mercer, Opal "Thorn" Beauregard, Winifred "Latch" Dunbar
+
+================================================================================
+CLUSTERING BASED ON 'CATEGORY_2' CATEGORY
+================================================================================
+  Info: auto-selected n_clusters=5 for category 'Category_2' (heuristic)
+
+Found 5 clusters for Category_2:
+
+  Cluster 1: (15 members)
+    Etta "Lantern" Croft, Cordelia "Widow" Hayes, Rufus "Hound" Caldwell, Pearl "Swamp" Duval, Hattie "Bell" Sullivan, Lottie "Moth" Prescott, Nora "Quill" Ashford, Barnaby "Grit" Tolliver, Mabel "Root" Calloway, Clara "Veil" Montrose, Effie "Sage" Rowland, Opal "Thorn" Beauregard, Henrietta "Pale" Winslow, Winifred "Latch" Dunbar, Florence "Mire" Blackwood
+
+  Cluster 2: (6 members)
+    Jedediah "Ironbark" Boone, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Levi "Stampede" Cartwright, Ezekiel "Gallows" Thorne
+
+  Cluster 3: (3 members)
+    Thaddeus "Smoke" Whitlock, Darius "Crow" Whitfield, Augustus "Revenant" Shaw
+
+  Cluster 4: (5 members)
+    Silas "Gravedigger" Marsh, Amos "Ledger" Finch, Virgil "Rust" Holloway, Isadora "Ember" Leclair, Gideon "Flint" Mercer
+
+  Cluster 5: (1 members)
+    Cyrus "Longshot" Vance
+
+================================================================================
+CLUSTERING BASED ON 'CATEGORY_3' CATEGORY
+================================================================================
+  Info: auto-selected n_clusters=5 for category 'Category_3' (heuristic)
+
+Found 5 clusters for Category_3:
+
+  Cluster 1: (6 members)
+    Silas "Gravedigger" Marsh, Amos "Ledger" Finch, Cyrus "Longshot" Vance, Virgil "Rust" Holloway, Isadora "Ember" Leclair, Gideon "Flint" Mercer
+
+  Cluster 2: (9 members)
+    Jedediah "Ironbark" Boone, Thaddeus "Smoke" Whitlock, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Darius "Crow" Whitfield, Levi "Stampede" Cartwright, Augustus "Revenant" Shaw, Ezekiel "Gallows" Thorne
+
+  Cluster 3: (4 members)
+    Rufus "Hound" Caldwell, Lottie "Moth" Prescott, Barnaby "Grit" Tolliver, Henrietta "Pale" Winslow
+
+  Cluster 4: (6 members)
+    Cordelia "Widow" Hayes, Hattie "Bell" Sullivan, Nora "Quill" Ashford, Clara "Veil" Montrose, Opal "Thorn" Beauregard, Winifred "Latch" Dunbar
+
+  Cluster 5: (5 members)
+    Etta "Lantern" Croft, Pearl "Swamp" Duval, Mabel "Root" Calloway, Effie "Sage" Rowland, Florence "Mire" Blackwood
+
+================================================================================
+CATEGORY AGREEMENT WITHIN OVERALL CLUSTERS
+================================================================================
+
+  This section asks: for each top-level cluster, how internally consistent
+  are its members when viewed through each named category lens?
+
+  The agreement score is the average pairwise cosine similarity between all
+  entity pairs inside the cluster, computed on the *category-specific*
+  (sub-set of features) normalised vectors — not the full feature vector.
+  A score of 1.0 means every entity in the cluster points in exactly the
+  same direction in that category's sub-space (perfect agreement).
+  A score near 0 means entities face completely different directions.
+  Negative values are possible if entity pairs are anti-correlated.
+
+  High agreement in a category tells you that the full-feature clustering
+  'accidentally' also grouped entities with similar profiles on that
+  specific sub-dimension.  Low agreement means the full-feature cluster
+  mixes entities that are very different on that category — the category
+  captures an independent axis of variation that the overall clustering
+  did not use as its primary splitting criterion.
+
+  A cluster of size 1 always scores 1.0 (trivially — it has no pairs).
+
+
+Cluster 1: Jedediah "Ironbark" Boone, Thaddeus "Smoke" Whitlock, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Darius "Crow" Whitfield, Levi "Stampede" Cartwright, Augustus "Revenant" Shaw, Ezekiel "Gallows" Thorne
+  Category_1 agreement: 0.9852
+  Category_2 agreement: 0.9814
+  Category_3 agreement: 0.9511
+
+Cluster 2: Silas "Gravedigger" Marsh, Etta "Lantern" Croft, Cordelia "Widow" Hayes, Rufus "Hound" Caldwell, Amos "Ledger" Finch, Pearl "Swamp" Duval, Cyrus "Longshot" Vance, Hattie "Bell" Sullivan, Lottie "Moth" Prescott, Virgil "Rust" Holloway, Nora "Quill" Ashford, Barnaby "Grit" Tolliver, Isadora "Ember" Leclair, Mabel "Root" Calloway, Clara "Veil" Montrose, Effie "Sage" Rowland, Gideon "Flint" Mercer, Opal "Thorn" Beauregard, Henrietta "Pale" Winslow, Winifred "Latch" Dunbar, Florence "Mire" Blackwood
+  Category_1 agreement: 0.8234
+  Category_2 agreement: 0.9346
+  Category_3 agreement: 0.8706
+
+================================================================================
+CROSS-CATEGORY PATTERNS
+================================================================================
+
+  This section asks: when two categories are each used *independently* to
+  cluster the full entity set, how often do they agree on which entities
+  belong together?
+
+  The consistency score (a Rand-like index) is computed by examining every
+  possible pair of entities and checking whether they are co-clustered under
+  *both* category lenses, or separated under both.
+    score = (agreeing pairs) / (total pairs)
+  A score of 1.0 → perfect agreement (the two category clusterings are
+    identical — entities that look alike on Category A also look alike on B).
+  A score of 0.5 → chance level (the two clusterings are independent).
+  A score below 0.5 → the two categories are *anti-correlated* in how they
+    group entities.
+
+  High consistency between two categories means they capture the same
+  underlying structure in the data.  Low consistency means the categories
+  represent largely orthogonal dimensions of entity design — knowing an
+  entity's group in one category tells you little about its group in the other.
+
+  Category_1 ↔ Category_2 consistency: 0.7402
+  Category_1 ↔ Category_3 consistency: 0.8391
+  Category_2 ↔ Category_3 consistency: 0.7770
+
+================================================================================
+                       SECTION 5 — FULL CLUSTER PROFILES                        
+================================================================================
+  Each cluster profile shows, for every feature, how the cluster's average compares to the overall
+  dataset average after normalisation to [0, 1]. Column meanings:
+    • Cluster Mean  — average normalised value of that feature across all cluster members.
+    • Cluster Std   — standard deviation within the cluster; low = members agree on this feature,
+  high = members vary widely.
+    • Dataset Mean  — average normalised value of that feature across the entire dataset.
+    • Deviation     — absolute difference between Cluster Mean and Dataset Mean; larger values
+  indicate the feature is a stronger distinguishing characteristic of this cluster.
+    • Dir           — ▲ if the cluster mean is above the dataset mean (entities in this cluster have
+  relatively high values for this feature), ▼ if below.
+  Rows are sorted by Deviation (most distinctive features first). The 'Per-category centroid norms'
+  show the L2 norm of the cluster's average vector within each named category — a larger norm means
+  the cluster has stronger values in that category's features.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1  (9 members,  30.0% of dataset)
+────────────────────────────────────────────────────────────────────────────────
+  Members: Augustus "Revenant" Shaw, Darius "Crow" Whitfield, Ezekiel "Gallows" Thorne, Horace "Anvil" Pemberton, Jedediah "Ironbark" Boone, Levi "Stampede" Cartwright, Obadiah "Butcher" Kane, Thaddeus "Smoke" Whitlock, Wesley "Coyote" Drummond
+
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  Hours Played                         0.7052        0.1621         0.3357       0.3696    ▲
+  Trap Kills Per Match                 0.7963        0.1527         0.4333       0.3630    ▲
+  Avg Damage Dealt                     0.7968        0.1151         0.4394       0.3574    ▲
+  PvP Kills Per Match                  0.7386        0.1333         0.3824       0.3562    ▲
+  Avg Time Alive Min                   0.0971        0.0571         0.4501       0.3530    ▼
+  Hunter Level                         0.8154        0.1101         0.4632       0.3521    ▲
+  KDR                                  0.7424        0.1386         0.3946       0.3478    ▲
+  Consumables Per Match                0.1034        0.0690         0.4483       0.3448    ▼
+  Prestige                             0.7302        0.1420         0.3857       0.3444    ▲
+  Deaths Per Match                     0.8660        0.0798         0.5333       0.3327    ▲
+  Tool Pings Per Match                 0.0657        0.0434         0.3939       0.3283    ▼
+  Boss Damage Per Match                0.8275        0.1383         0.5018       0.3257    ▲
+  Extract Rate                         0.1667        0.0859         0.4896       0.3229    ▼
+  Assists Per Match                    0.0741        0.0614         0.3917       0.3176    ▼
+  Win Rate                             0.7742        0.1245         0.4688       0.3054    ▲
+  Accuracy Pct                         0.7566        0.1087         0.4587       0.2979    ▲
+  Avg Damage Taken                     0.7534        0.1166         0.4585       0.2949    ▲
+  Headshot Pct                         0.6732        0.1096         0.3814       0.2918    ▲
+  Revives Per Match                    0.0202        0.0378         0.3030       0.2828    ▼
+
+  Per-category centroid norms for Cluster 1:
+    Category_1           norm=1.6834
+    Category_2           norm=1.9274
+    Category_3           norm=1.0943
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 2  (21 members,  70.0% of dataset)
+────────────────────────────────────────────────────────────────────────────────
+  Members: Amos "Ledger" Finch, Barnaby "Grit" Tolliver, Clara "Veil" Montrose, Cordelia "Widow" Hayes, Cyrus "Longshot" Vance, Effie "Sage" Rowland, Etta "Lantern" Croft, Florence "Mire" Blackwood, Gideon "Flint" Mercer, Hattie "Bell" Sullivan, Henrietta "Pale" Winslow, Isadora "Ember" Leclair, Lottie "Moth" Prescott, Mabel "Root" Calloway, Nora "Quill" Ashford, Opal "Thorn" Beauregard, Pearl "Swamp" Duval, Rufus "Hound" Caldwell, Silas "Gravedigger" Marsh, Virgil "Rust" Holloway, Winifred "Latch" Dunbar
+
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  Hours Played                         0.1773        0.1260         0.3357       0.1584    ▼
+  Trap Kills Per Match                 0.2778        0.2079         0.4333       0.1556    ▼
+  Avg Damage Dealt                     0.2862        0.1693         0.4394       0.1532    ▼
+  PvP Kills Per Match                  0.2297        0.1451         0.3824       0.1527    ▼
+  Avg Time Alive Min                   0.6014        0.2332         0.4501       0.1513    ▲
+  Hunter Level                         0.3123        0.1771         0.4632       0.1509    ▼
+  KDR                                  0.2455        0.1599         0.3946       0.1490    ▼
+  Consumables Per Match                0.5961        0.2243         0.4483       0.1478    ▲
+  Prestige                             0.2381        0.1610         0.3857       0.1476    ▼
+  Deaths Per Match                     0.3908        0.2014         0.5333       0.1426    ▼
+  Tool Pings Per Match                 0.5346        0.2652         0.3939       0.1407    ▲
+  Boss Damage Per Match                0.3622        0.2430         0.5018       0.1396    ▼
+  Extract Rate                         0.6280        0.2128         0.4896       0.1384    ▲
+  Assists Per Match                    0.5278        0.2444         0.3917       0.1361    ▲
+  Win Rate                             0.3379        0.1665         0.4688       0.1309    ▼
+  Accuracy Pct                         0.3311        0.2182         0.4587       0.1277    ▼
+  Avg Damage Taken                     0.3321        0.2116         0.4585       0.1264    ▼
+  Headshot Pct                         0.2563        0.2108         0.3814       0.1251    ▼
+  Revives Per Match                    0.4242        0.2681         0.3030       0.1212    ▲
+
+  Per-category centroid norms for Cluster 2:
+    Category_1           norm=0.9093
+    Category_2           norm=0.7584
+    Category_3           norm=1.2630
+
+================================================================================
+                      SECTION 6 — PER-CATEGORY CLUSTERING                       
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+  Category: Category_1
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1 (2 members): Darius "Crow" Whitfield, Thaddeus "Smoke" Whitlock
+  Cluster 2 (8 members): Augustus "Revenant" Shaw, Cyrus "Longshot" Vance, Ezekiel "Gallows" Thorne, Horace "Anvil" Pemberton, Jedediah "Ironbark" Boone, Levi "Stampede" Cartwright, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond
+  Cluster 3 (2 members): Barnaby "Grit" Tolliver, Rufus "Hound" Caldwell
+  Cluster 4 (7 members): Effie "Sage" Rowland, Etta "Lantern" Croft, Florence "Mire" Blackwood, Henrietta "Pale" Winslow, Lottie "Moth" Prescott, Mabel "Root" Calloway, Pearl "Swamp" Duval
+  Cluster 5 (11 members): Amos "Ledger" Finch, Clara "Veil" Montrose, Cordelia "Widow" Hayes, Gideon "Flint" Mercer, Hattie "Bell" Sullivan, Isadora "Ember" Leclair, Nora "Quill" Ashford, Opal "Thorn" Beauregard, Silas "Gravedigger" Marsh, Virgil "Rust" Holloway, Winifred "Latch" Dunbar
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Category: Category_2
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1 (15 members): Barnaby "Grit" Tolliver, Clara "Veil" Montrose, Cordelia "Widow" Hayes, Effie "Sage" Rowland, Etta "Lantern" Croft, Florence "Mire" Blackwood, Hattie "Bell" Sullivan, Henrietta "Pale" Winslow, Lottie "Moth" Prescott, Mabel "Root" Calloway, Nora "Quill" Ashford, Opal "Thorn" Beauregard, Pearl "Swamp" Duval, Rufus "Hound" Caldwell, Winifred "Latch" Dunbar
+  Cluster 2 (6 members): Ezekiel "Gallows" Thorne, Horace "Anvil" Pemberton, Jedediah "Ironbark" Boone, Levi "Stampede" Cartwright, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond
+  Cluster 3 (3 members): Augustus "Revenant" Shaw, Darius "Crow" Whitfield, Thaddeus "Smoke" Whitlock
+  Cluster 4 (5 members): Amos "Ledger" Finch, Gideon "Flint" Mercer, Isadora "Ember" Leclair, Silas "Gravedigger" Marsh, Virgil "Rust" Holloway
+  Cluster 5 (1 members): Cyrus "Longshot" Vance
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Category: Category_3
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1 (6 members): Amos "Ledger" Finch, Cyrus "Longshot" Vance, Gideon "Flint" Mercer, Isadora "Ember" Leclair, Silas "Gravedigger" Marsh, Virgil "Rust" Holloway
+  Cluster 2 (9 members): Augustus "Revenant" Shaw, Darius "Crow" Whitfield, Ezekiel "Gallows" Thorne, Horace "Anvil" Pemberton, Jedediah "Ironbark" Boone, Levi "Stampede" Cartwright, Obadiah "Butcher" Kane, Thaddeus "Smoke" Whitlock, Wesley "Coyote" Drummond
+  Cluster 3 (4 members): Barnaby "Grit" Tolliver, Henrietta "Pale" Winslow, Lottie "Moth" Prescott, Rufus "Hound" Caldwell
+  Cluster 4 (6 members): Clara "Veil" Montrose, Cordelia "Widow" Hayes, Hattie "Bell" Sullivan, Nora "Quill" Ashford, Opal "Thorn" Beauregard, Winifred "Latch" Dunbar
+  Cluster 5 (5 members): Effie "Sage" Rowland, Etta "Lantern" Croft, Florence "Mire" Blackwood, Mabel "Root" Calloway, Pearl "Swamp" Duval
+
+
+--------------------------------------------------------------------------------
+                          RUNNING SUB-CLUSTER ANALYSIS                          
+--------------------------------------------------------------------------------
+  Top-level clusters: 2 (auto-detected via elbow heuristic)
+  Depth: 5 (4 sub-levels)  |  max sub-clusters/level: uncapped  |  mode: flat
+
+================================================================================
+CLUSTERING WITH SUB-CLUSTERS
+================================================================================
+
+  Cluster 1: 9 member(s) → Jedediah "Ironbark" Boone, Thaddeus "Smoke" Whitlock, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Darius "Crow" Whitfield, Levi "Stampede" Cartwright, Augustus "Revenant" Shaw, Ezekiel "Gallows" Thorne
+    Sub-clusters at level 1: 2 (elbow heuristic, max_k=3)
+      [1.1] 3 member(s): Thaddeus "Smoke" Whitlock, Darius "Crow" Whitfield, Augustus "Revenant" Shaw
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [1.1.1] 2 member(s): Thaddeus "Smoke" Whitlock, Augustus "Revenant" Shaw
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [1.1.2] 1 member(s): Darius "Crow" Whitfield
+      [1.2] 6 member(s): Jedediah "Ironbark" Boone, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Horace "Anvil" Pemberton, Levi "Stampede" Cartwright, Ezekiel "Gallows" Thorne
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [1.2.1] 2 member(s): Horace "Anvil" Pemberton, Ezekiel "Gallows" Thorne
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [1.2.2] 4 member(s): Jedediah "Ironbark" Boone, Obadiah "Butcher" Kane, Wesley "Coyote" Drummond, Levi "Stampede" Cartwright
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [1.2.2.1] 3 member(s): Jedediah "Ironbark" Boone, Wesley "Coyote" Drummond, Levi "Stampede" Cartwright
+          Sub-clusters at level 4: 2 (elbow heuristic, max_k=2)
+            [1.2.2.1.1] 2 member(s): Wesley "Coyote" Drummond, Levi "Stampede" Cartwright
+            [1.2.2.1.2] 1 member(s): Jedediah "Ironbark" Boone
+          [1.2.2.2] 1 member(s): Obadiah "Butcher" Kane
+
+  Cluster 2: 21 member(s) → Silas "Gravedigger" Marsh, Etta "Lantern" Croft, Cordelia "Widow" Hayes, Rufus "Hound" Caldwell, Amos "Ledger" Finch, Pearl "Swamp" Duval, Cyrus "Longshot" Vance, Hattie "Bell" Sullivan, Lottie "Moth" Prescott, Virgil "Rust" Holloway, Nora "Quill" Ashford, Barnaby "Grit" Tolliver, Isadora "Ember" Leclair, Mabel "Root" Calloway, Clara "Veil" Montrose, Effie "Sage" Rowland, Gideon "Flint" Mercer, Opal "Thorn" Beauregard, Henrietta "Pale" Winslow, Winifred "Latch" Dunbar, Florence "Mire" Blackwood
+    Sub-clusters at level 1: 2 (elbow heuristic, max_k=4)
+      [2.1] 6 member(s): Etta "Lantern" Croft, Rufus "Hound" Caldwell, Lottie "Moth" Prescott, Barnaby "Grit" Tolliver, Effie "Sage" Rowland, Henrietta "Pale" Winslow
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [2.1.1] 2 member(s): Rufus "Hound" Caldwell, Barnaby "Grit" Tolliver
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [2.1.2] 4 member(s): Etta "Lantern" Croft, Lottie "Moth" Prescott, Effie "Sage" Rowland, Henrietta "Pale" Winslow
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [2.1.2.1] 3 member(s): Lottie "Moth" Prescott, Effie "Sage" Rowland, Henrietta "Pale" Winslow
+          Sub-clusters at level 4: 2 (elbow heuristic, max_k=2)
+            [2.1.2.1.1] 2 member(s): Lottie "Moth" Prescott, Henrietta "Pale" Winslow
+            [2.1.2.1.2] 1 member(s): Effie "Sage" Rowland
+          [2.1.2.2] 1 member(s): Etta "Lantern" Croft
+      [2.2] 15 member(s): Silas "Gravedigger" Marsh, Cordelia "Widow" Hayes, Amos "Ledger" Finch, Pearl "Swamp" Duval, Cyrus "Longshot" Vance, Hattie "Bell" Sullivan, Virgil "Rust" Holloway, Nora "Quill" Ashford, Isadora "Ember" Leclair, Mabel "Root" Calloway, Clara "Veil" Montrose, Gideon "Flint" Mercer, Opal "Thorn" Beauregard, Winifred "Latch" Dunbar, Florence "Mire" Blackwood
+      Sub-clusters at level 2: 3 (elbow heuristic, max_k=3)
+        [2.2.1] 9 member(s): Cordelia "Widow" Hayes, Pearl "Swamp" Duval, Hattie "Bell" Sullivan, Nora "Quill" Ashford, Mabel "Root" Calloway, Clara "Veil" Montrose, Opal "Thorn" Beauregard, Winifred "Latch" Dunbar, Florence "Mire" Blackwood
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=3)
+          [2.2.1.1] 6 member(s): Cordelia "Widow" Hayes, Hattie "Bell" Sullivan, Nora "Quill" Ashford, Clara "Veil" Montrose, Opal "Thorn" Beauregard, Winifred "Latch" Dunbar
+          Sub-clusters at level 4: 2 (elbow heuristic, max_k=2)
+            [2.2.1.1.1] 2 member(s): Nora "Quill" Ashford, Opal "Thorn" Beauregard
+            [2.2.1.1.2] 4 member(s): Cordelia "Widow" Hayes, Hattie "Bell" Sullivan, Clara "Veil" Montrose, Winifred "Latch" Dunbar
+          [2.2.1.2] 3 member(s): Pearl "Swamp" Duval, Mabel "Root" Calloway, Florence "Mire" Blackwood
+          Sub-clusters at level 4: 2 (elbow heuristic, max_k=2)
+            [2.2.1.2.1] 2 member(s): Pearl "Swamp" Duval, Florence "Mire" Blackwood
+            [2.2.1.2.2] 1 member(s): Mabel "Root" Calloway
+        [2.2.2] 5 member(s): Silas "Gravedigger" Marsh, Amos "Ledger" Finch, Virgil "Rust" Holloway, Isadora "Ember" Leclair, Gideon "Flint" Mercer
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [2.2.2.1] 4 member(s): Silas "Gravedigger" Marsh, Virgil "Rust" Holloway, Isadora "Ember" Leclair, Gideon "Flint" Mercer
+          Sub-clusters at level 4: 2 (elbow heuristic, max_k=2)
+            [2.2.2.1.1] 3 member(s): Silas "Gravedigger" Marsh, Virgil "Rust" Holloway, Gideon "Flint" Mercer
+            [2.2.2.1.2] 1 member(s): Isadora "Ember" Leclair
+          [2.2.2.2] 1 member(s): Amos "Ledger" Finch
+        [2.2.3] 1 member(s): Cyrus "Longshot" Vance
+
+================================================================================
+                  SECTION 7 — SUB-CLUSTER HIERARCHY (depth 5)                   
+================================================================================
+[1] (9 members total)
+  └─ [1.1] (3 members total)
+  └─   └─ [1.1.1] (2 members total)
+  └─   └─   └─ [1.1.1.1] (2 members total)
+  └─   └─   └─   └─ [1.1.1.1.1] (2 members): Augustus "Revenant" Shaw, Thaddeus "Smoke" Whitlock
+  └─   └─ [1.1.2] (1 members): Darius "Crow" Whitfield
+  └─ [1.2] (6 members total)
+  └─   └─ [1.2.1] (2 members total)
+  └─   └─   └─ [1.2.1.1] (2 members total)
+  └─   └─   └─   └─ [1.2.1.1.1] (2 members): Ezekiel "Gallows" Thorne, Horace "Anvil" Pemberton
+  └─   └─ [1.2.2] (4 members total)
+  └─   └─   └─ [1.2.2.1] (3 members total)
+  └─   └─   └─   └─ [1.2.2.1.1] (2 members): Levi "Stampede" Cartwright, Wesley "Coyote" Drummond
+  └─   └─   └─   └─ [1.2.2.1.2] (1 members): Jedediah "Ironbark" Boone
+  └─   └─   └─ [1.2.2.2] (1 members): Obadiah "Butcher" Kane
+[2] (21 members total)
+  └─ [2.1] (6 members total)
+  └─   └─ [2.1.1] (2 members total)
+  └─   └─   └─ [2.1.1.1] (2 members total)
+  └─   └─   └─   └─ [2.1.1.1.1] (2 members): Barnaby "Grit" Tolliver, Rufus "Hound" Caldwell
+  └─   └─ [2.1.2] (4 members total)
+  └─   └─   └─ [2.1.2.1] (3 members total)
+  └─   └─   └─   └─ [2.1.2.1.1] (2 members): Henrietta "Pale" Winslow, Lottie "Moth" Prescott
+  └─   └─   └─   └─ [2.1.2.1.2] (1 members): Effie "Sage" Rowland
+  └─   └─   └─ [2.1.2.2] (1 members): Etta "Lantern" Croft
+  └─ [2.2] (15 members total)
+  └─   └─ [2.2.1] (9 members total)
+  └─   └─   └─ [2.2.1.1] (6 members total)
+  └─   └─   └─   └─ [2.2.1.1.1] (2 members): Nora "Quill" Ashford, Opal "Thorn" Beauregard
+  └─   └─   └─   └─ [2.2.1.1.2] (4 members): Clara "Veil" Montrose, Cordelia "Widow" Hayes, Hattie "Bell" Sullivan, Winifred "Latch" Dunbar
+  └─   └─   └─ [2.2.1.2] (3 members total)
+  └─   └─   └─   └─ [2.2.1.2.1] (2 members): Florence "Mire" Blackwood, Pearl "Swamp" Duval
+  └─   └─   └─   └─ [2.2.1.2.2] (1 members): Mabel "Root" Calloway
+  └─   └─ [2.2.2] (5 members total)
+  └─   └─   └─ [2.2.2.1] (4 members total)
+  └─   └─   └─   └─ [2.2.2.1.1] (3 members): Gideon "Flint" Mercer, Silas "Gravedigger" Marsh, Virgil "Rust" Holloway
+  └─   └─   └─   └─ [2.2.2.1.2] (1 members): Isadora "Ember" Leclair
+  └─   └─   └─ [2.2.2.2] (1 members): Amos "Ledger" Finch
+  └─   └─ [2.2.3] (1 members): Cyrus "Longshot" Vance
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Sub-Cluster Hierarchy — Enhanced View
+────────────────────────────────────────────────────────────────────────────────
+  The boxes below show each cluster and sub-cluster. Each box contains the label [X.Y.Z], the member
+  count, and the sorted list of entities that belong to that node. Indentation shows parent-child
+  relationships — sub-clusters are shown below and indented relative to their parent.
+
+┌──────────────────────────────────────────────────┐
+│  [1]  9 members                                    │
+│ ────────────────────────────────────────────────── │
+│   Augustus "Revenant" Shaw                         │
+│   Darius "Crow" Whitfield                          │
+│   Ezekiel "Gallows" Thorne                         │
+│   Horace "Anvil" Pemberton                         │
+│   Jedediah "Ironbark" Boone                        │
+│   Levi "Stampede" Cartwright                       │
+│   Obadiah "Butcher" Kane                           │
+│   Thaddeus "Smoke" Whitlock                        │
+│   Wesley "Coyote" Drummond                         │
+└──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [1.1]  3 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   Augustus "Revenant" Shaw                         │
+  ├── │   Darius "Crow" Whitfield                          │
+  ├── │   Thaddeus "Smoke" Whitlock                        │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [1.1.1]  2 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   Augustus "Revenant" Shaw                         │
+  ├──   ├── │   Thaddeus "Smoke" Whitlock                        │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [1.1.1.1]  2 members                              │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   Augustus "Revenant" Shaw                         │
+  ├──   ├──   └── │   Thaddeus "Smoke" Whitlock                        │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └──   └── │  [1.1.1.1.1]  2 members                            │
+  ├──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └──   └── │   Augustus "Revenant" Shaw                         │
+  ├──   ├──   └──   └── │   Thaddeus "Smoke" Whitlock                        │
+  ├──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [1.1.2]  1 member                                 │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   Darius "Crow" Whitfield                          │
+  ├──   └── └──────────────────────────────────────────────────┘
+  └── ┌──────────────────────────────────────────────────┐
+  └── │  [1.2]  6 members                                  │
+  └── │ ────────────────────────────────────────────────── │
+  └── │   Ezekiel "Gallows" Thorne                         │
+  └── │   Horace "Anvil" Pemberton                         │
+  └── │   Jedediah "Ironbark" Boone                        │
+  └── │   Levi "Stampede" Cartwright                       │
+  └── │   Obadiah "Butcher" Kane                           │
+  └── │   Wesley "Coyote" Drummond                         │
+  └── └──────────────────────────────────────────────────┘
+  └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├── │  [1.2.1]  2 members                                │
+  └──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├── │   Ezekiel "Gallows" Thorne                         │
+  └──   ├── │   Horace "Anvil" Pemberton                         │
+  └──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └── │  [1.2.1.1]  2 members                              │
+  └──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └── │   Ezekiel "Gallows" Thorne                         │
+  └──   ├──   └── │   Horace "Anvil" Pemberton                         │
+  └──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └──   └── │  [1.2.1.1.1]  2 members                            │
+  └──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └──   └── │   Ezekiel "Gallows" Thorne                         │
+  └──   ├──   └──   └── │   Horace "Anvil" Pemberton                         │
+  └──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  └──   └── ┌──────────────────────────────────────────────────┐
+  └──   └── │  [1.2.2]  4 members                                │
+  └──   └── │ ────────────────────────────────────────────────── │
+  └──   └── │   Jedediah "Ironbark" Boone                        │
+  └──   └── │   Levi "Stampede" Cartwright                       │
+  └──   └── │   Obadiah "Butcher" Kane                           │
+  └──   └── │   Wesley "Coyote" Drummond                         │
+  └──   └── └──────────────────────────────────────────────────┘
+  └──   └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   └──   ├── │  [1.2.2.1]  3 members                              │
+  └──   └──   ├── │ ────────────────────────────────────────────────── │
+  └──   └──   ├── │   Jedediah "Ironbark" Boone                        │
+  └──   └──   ├── │   Levi "Stampede" Cartwright                       │
+  └──   └──   ├── │   Wesley "Coyote" Drummond                         │
+  └──   └──   ├── └──────────────────────────────────────────────────┘
+  └──   └──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  └──   └──   ├──   ├── │  [1.2.2.1.1]  2 members                            │
+  └──   └──   ├──   ├── │ ────────────────────────────────────────────────── │
+  └──   └──   ├──   ├── │   Levi "Stampede" Cartwright                       │
+  └──   └──   ├──   ├── │   Wesley "Coyote" Drummond                         │
+  └──   └──   ├──   ├── └──────────────────────────────────────────────────┘
+  └──   └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   └──   ├──   └── │  [1.2.2.1.2]  1 member                             │
+  └──   └──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   └──   ├──   └── │   Jedediah "Ironbark" Boone                        │
+  └──   └──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   └──   └── ┌──────────────────────────────────────────────────┐
+  └──   └──   └── │  [1.2.2.2]  1 member                               │
+  └──   └──   └── │ ────────────────────────────────────────────────── │
+  └──   └──   └── │   Obadiah "Butcher" Kane                           │
+  └──   └──   └── └──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│  [2]  21 members                                   │
+│ ────────────────────────────────────────────────── │
+│   Amos "Ledger" Finch, Barnaby "Grit" Tolliver     │
+│   Clara "Veil" Montrose, Cordelia "Widow" Hayes    │
+│   Cyrus "Longshot" Vance, Effie "Sage" Rowland     │
+│   Etta "Lantern" Croft                             │
+│   Florence "Mire" Blackwood                        │
+│   Gideon "Flint" Mercer, Hattie "Bell" Sullivan    │
+│   Henrietta "Pale" Winslow                         │
+│   Isadora "Ember" Leclair                          │
+│   Lottie "Moth" Prescott, Mabel "Root" Calloway    │
+│   Nora "Quill" Ashford, Opal "Thorn" Beauregard    │
+│   Pearl "Swamp" Duval, Rufus "Hound" Caldwell      │
+│   Silas "Gravedigger" Marsh                        │
+│   Virgil "Rust" Holloway                           │
+│   Winifred "Latch" Dunbar                          │
+└──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [2.1]  6 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   Barnaby "Grit" Tolliver, Effie "Sage" Rowland    │
+  ├── │   Etta "Lantern" Croft                             │
+  ├── │   Henrietta "Pale" Winslow                         │
+  ├── │   Lottie "Moth" Prescott                           │
+  ├── │   Rufus "Hound" Caldwell                           │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [2.1.1]  2 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   Barnaby "Grit" Tolliver                          │
+  ├──   ├── │   Rufus "Hound" Caldwell                           │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [2.1.1.1]  2 members                              │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   Barnaby "Grit" Tolliver                          │
+  ├──   ├──   └── │   Rufus "Hound" Caldwell                           │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └──   └── │  [2.1.1.1.1]  2 members                            │
+  ├──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └──   └── │   Barnaby "Grit" Tolliver                          │
+  ├──   ├──   └──   └── │   Rufus "Hound" Caldwell                           │
+  ├──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [2.1.2]  4 members                                │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   Effie "Sage" Rowland, Etta "Lantern" Croft       │
+  ├──   └── │   Henrietta "Pale" Winslow                         │
+  ├──   └── │   Lottie "Moth" Prescott                           │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├── │  [2.1.2.1]  3 members                              │
+  ├──   └──   ├── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├── │   Effie "Sage" Rowland                             │
+  ├──   └──   ├── │   Henrietta "Pale" Winslow                         │
+  ├──   └──   ├── │   Lottie "Moth" Prescott                           │
+  ├──   └──   ├── └──────────────────────────────────────────────────┘
+  ├──   └──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├──   ├── │  [2.1.2.1.1]  2 members                            │
+  ├──   └──   ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├──   ├── │   Henrietta "Pale" Winslow                         │
+  ├──   └──   ├──   ├── │   Lottie "Moth" Prescott                           │
+  ├──   └──   ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├──   └── │  [2.1.2.1.2]  1 member                             │
+  ├──   └──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├──   └── │   Effie "Sage" Rowland                             │
+  ├──   └──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └── │  [2.1.2.2]  1 member                               │
+  ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └── │   Etta "Lantern" Croft                             │
+  ├──   └──   └── └──────────────────────────────────────────────────┘
+  └── ┌──────────────────────────────────────────────────┐
+  └── │  [2.2]  15 members                                 │
+  └── │ ────────────────────────────────────────────────── │
+  └── │   Amos "Ledger" Finch, Clara "Veil" Montrose       │
+  └── │   Cordelia "Widow" Hayes                           │
+  └── │   Cyrus "Longshot" Vance                           │
+  └── │   Florence "Mire" Blackwood                        │
+  └── │   Gideon "Flint" Mercer, Hattie "Bell" Sullivan    │
+  └── │   Isadora "Ember" Leclair                          │
+  └── │   Mabel "Root" Calloway, Nora "Quill" Ashford      │
+  └── │   Opal "Thorn" Beauregard, Pearl "Swamp" Duval     │
+  └── │   Silas "Gravedigger" Marsh                        │
+  └── │   Virgil "Rust" Holloway                           │
+  └── │   Winifred "Latch" Dunbar                          │
+  └── └──────────────────────────────────────────────────┘
+  └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├── │  [2.2.1]  9 members                                │
+  └──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├── │   Clara "Veil" Montrose, Cordelia "Widow" Hayes    │
+  └──   ├── │   Florence "Mire" Blackwood                        │
+  └──   ├── │   Hattie "Bell" Sullivan, Mabel "Root" Calloway    │
+  └──   ├── │   Nora "Quill" Ashford, Opal "Thorn" Beauregard    │
+  └──   ├── │   Pearl "Swamp" Duval, Winifred "Latch" Dunbar     │
+  └──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├──   ├── │  [2.2.1.1]  6 members                              │
+  └──   ├──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├──   ├── │   Clara "Veil" Montrose, Cordelia "Widow" Hayes    │
+  └──   ├──   ├── │   Hattie "Bell" Sullivan, Nora "Quill" Ashford     │
+  └──   ├──   ├── │   Opal "Thorn" Beauregard                          │
+  └──   ├──   ├── │   Winifred "Latch" Dunbar                          │
+  └──   ├──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├──   ├──   ├── │  [2.2.1.1.1]  2 members                            │
+  └──   ├──   ├──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├──   ├──   ├── │   Nora "Quill" Ashford, Opal "Thorn" Beauregard    │
+  └──   ├──   ├──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   ├──   └── │  [2.2.1.1.2]  4 members                            │
+  └──   ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   ├──   └── │   Clara "Veil" Montrose, Cordelia "Widow" Hayes    │
+  └──   ├──   ├──   └── │   Hattie "Bell" Sullivan                           │
+  └──   ├──   ├──   └── │   Winifred "Latch" Dunbar                          │
+  └──   ├──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └── │  [2.2.1.2]  3 members                              │
+  └──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └── │   Florence "Mire" Blackwood                        │
+  └──   ├──   └── │   Mabel "Root" Calloway, Pearl "Swamp" Duval       │
+  └──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   ├──   └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └──   ├── │  [2.2.1.2.1]  2 members                            │
+  └──   ├──   └──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├──   └──   ├── │   Florence "Mire" Blackwood                        │
+  └──   ├──   └──   ├── │   Pearl "Swamp" Duval                              │
+  └──   ├──   └──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └──   └── │  [2.2.1.2.2]  1 member                             │
+  └──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └──   └── │   Mabel "Root" Calloway                            │
+  └──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├── │  [2.2.2]  5 members                                │
+  └──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├── │   Amos "Ledger" Finch, Gideon "Flint" Mercer       │
+  └──   ├── │   Isadora "Ember" Leclair                          │
+  └──   ├── │   Silas "Gravedigger" Marsh                        │
+  └──   ├── │   Virgil "Rust" Holloway                           │
+  └──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├──   ├── │  [2.2.2.1]  4 members                              │
+  └──   ├──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├──   ├── │   Gideon "Flint" Mercer                            │
+  └──   ├──   ├── │   Isadora "Ember" Leclair                          │
+  └──   ├──   ├── │   Silas "Gravedigger" Marsh                        │
+  └──   ├──   ├── │   Virgil "Rust" Holloway                           │
+  └──   ├──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├──   ├──   ├── │  [2.2.2.1.1]  3 members                            │
+  └──   ├──   ├──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├──   ├──   ├── │   Gideon "Flint" Mercer                            │
+  └──   ├──   ├──   ├── │   Silas "Gravedigger" Marsh                        │
+  └──   ├──   ├──   ├── │   Virgil "Rust" Holloway                           │
+  └──   ├──   ├──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   ├──   └── │  [2.2.2.1.2]  1 member                             │
+  └──   ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   ├──   └── │   Isadora "Ember" Leclair                          │
+  └──   ├──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └── │  [2.2.2.2]  1 member                               │
+  └──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └── │   Amos "Ledger" Finch                              │
+  └──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   └── ┌──────────────────────────────────────────────────┐
+  └──   └── │  [2.2.3]  1 member                                 │
+  └──   └── │ ────────────────────────────────────────────────── │
+  └──   └── │   Cyrus "Longshot" Vance                           │
+  └──   └── └──────────────────────────────────────────────────┘
+
+
+================================================================================
+                      SECTION 8 — CROSS-CATEGORY PATTERNS                       
+================================================================================
+  This section measures how consistently two category-level clusterings agree with each other. The
+  'Consistency' (also called the overlap score or Rand-like index) is computed by examining every
+  pair of entities and checking whether they are grouped together in BOTH category clusterings, or
+  separated in both. A score of 1.0 means perfect agreement — any two entities that share a cluster
+  under Category A also share a cluster under Category B. A score of 0.5 is chance-level (random). A
+  high consistency between two categories means the data behaves similarly when viewed through
+  either lens — entities that are alike in one dimension also tend to be alike in the other. A low
+  consistency means the two categories capture largely independent aspects of the data — knowing an
+  entity's group in Category A tells you little about where it will land in Category B.
+
+  Category A             Category B              Consistency
+  ────────────────────── ────────────────────── ────────────
+  Category_1             Category_2                   0.7402  (moderate)
+  Category_1             Category_3                   0.8391  (high)
+  Category_2             Category_3                   0.7770  (high)
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Category-Level Pearson Correlation
+────────────────────────────────────────────────────────────────────────────────
+  This sub-section computes the Pearson r between every pair of categories using each entity's
+  category strength score — defined as the L2 norm of that entity's normalised category feature
+  vector. A high r means entities that score strongly in one category also tend to score strongly in
+  the other (correlated design axes). A low or negative r means the two categories are largely
+  independent or even trade off against each other. r = +1.0 is perfect positive correlation; r =
+  −1.0 is perfect negative; r ≈ 0 means essentially no linear relationship.
+
+  Category A             Category B              Pearson r  Interpretation
+  ────────────────────── ────────────────────── ──────────  ──────────────────────────────
+  Category_1             Category_2                +0.8670  (strong positive)
+  Category_2             Category_3                -0.7198  (strong negative)
+  Category_1             Category_3                -0.3390  (weak negative)
+
+  The most correlated category pair is 'Category_1' and 'Category_2' (r = +0.8670): entities that
+  rank high on one of these dimensions tend to rank similarly on the other.
+  The least correlated pair is 'Category_1' and 'Category_3' (r = -0.3390): these two categories are
+  essentially independent design axes.
+
+================================================================================
+                   SECTION 9 — FEATURE IMPORTANCE BY CLUSTER                    
+================================================================================
+  Feature importance here is defined as the absolute difference between a cluster's mean normalised
+  value for a feature and the overall dataset mean for that feature. A high importance score means
+  the cluster is particularly distinctive on that dimension — its members have notably higher or
+  lower values compared to the rest of the dataset. Features near the top of the list are the
+  defining characteristics of that cluster. Features at the bottom are essentially the same as the
+  dataset average and do not help distinguish the cluster from the rest. The bar chart (█) next to
+  each score gives a quick visual sense of the magnitude.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1  (9 members)
+────────────────────────────────────────────────────────────────────────────────
+  Rank   Feature                          Importance Score
+  ────── ────────────────────────────── ──────────────────
+  1      Hours Played                             0.369555  ██████████████████
+  2      Trap Kills Per Match                     0.362963  ██████████████████
+  3      Avg Damage Dealt                         0.357397  █████████████████
+  4      PvP Kills Per Match                      0.356209  █████████████████
+  5      Avg Time Alive Min                       0.353035  █████████████████
+  6      Hunter Level                             0.352124  █████████████████
+  7      KDR                                      0.347778  █████████████████
+  8      Consumables Per Match                    0.344828  █████████████████
+  9      Prestige                                 0.344444  █████████████████
+  10     Deaths Per Match                         0.332680  ████████████████
+  11     Tool Pings Per Match                     0.328283  ████████████████
+  12     Boss Damage Per Match                    0.325731  ████████████████
+  13     Extract Rate                             0.322917  ████████████████
+  14     Assists Per Match                        0.317593  ███████████████
+  15     Win Rate                                 0.305376  ███████████████
+  16     Accuracy Pct                             0.297884  ██████████████
+  17     Avg Damage Taken                         0.294932  ██████████████
+  18     Headshot Pct                             0.291830  ██████████████
+  19     Revives Per Match                        0.282828  ██████████████
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 2  (21 members)
+────────────────────────────────────────────────────────────────────────────────
+  Rank   Feature                          Importance Score
+  ────── ────────────────────────────── ──────────────────
+  1      Hours Played                             0.158381  ███████
+  2      Trap Kills Per Match                     0.155556  ███████
+  3      Avg Damage Dealt                         0.153170  ███████
+  4      PvP Kills Per Match                      0.152661  ███████
+  5      Avg Time Alive Min                       0.151301  ███████
+  6      Hunter Level                             0.150910  ███████
+  7      KDR                                      0.149048  ███████
+  8      Consumables Per Match                    0.147783  ███████
+  9      Prestige                                 0.147619  ███████
+  10     Deaths Per Match                         0.142577  ███████
+  11     Tool Pings Per Match                     0.140693  ███████
+  12     Boss Damage Per Match                    0.139599  ██████
+  13     Extract Rate                             0.138393  ██████
+  14     Assists Per Match                        0.136111  ██████
+  15     Win Rate                                 0.130876  ██████
+  16     Accuracy Pct                             0.127664  ██████
+  17     Avg Damage Taken                         0.126399  ██████
+  18     Headshot Pct                             0.125070  ██████
+  19     Revives Per Match                        0.121212  ██████
+
+================================================================================
+                        SECTION 10 — GENERATING HEATMAPS                        
+================================================================================
+
+  10a. Feature correlation heatmap …
+  ✓ Saved  →  output\hunt_showdown_1896_players\heatmap_feature_correlation.png
+
+  10b. Cluster membership heatmap …
+  ✓ Saved  →  output\hunt_showdown_1896_players\heatmap_cluster_membership.png
+
+  10c. Pairwise cosine similarity heatmap …
+  ✓ Saved  →  output\hunt_showdown_1896_players\heatmap_pairwise_similarity.png
+
+  10d. Per-category cluster centroid heatmap …
+  ✓ Saved  →  output\hunt_showdown_1896_players\heatmap_category_cluster_centroids.png
+
+================================================================================
+                      SECTION 11 — GENERATING DENDROGRAMS                       
+================================================================================
+
+
+================================================================================
+GENERATING DENDROGRAM
+================================================================================
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_output.png
+  (30 entities shown with font size 10)
+Error generating custom-colored dendrogram: n_clusters must be provided when color_by='flat'
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_1.png
+  (30 entities shown with font size 10)
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_1_custom.png
+  (30 entities shown with font size 10)
+✓ Saved custom-colored dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_1_custom.png
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_2.png
+  (30 entities shown with font size 10)
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_2_custom.png
+  (30 entities shown with font size 10)
+✓ Saved custom-colored dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_2_custom.png
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_3.png
+  (30 entities shown with font size 10)
+✓ Saved dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_3_custom.png
+  (30 entities shown with font size 10)
+✓ Saved custom-colored dendrogram to output\hunt_showdown_1896_players\dendrogram_Category_3_custom.png
+
+================================================================================
+               SECTION 12 — AUTO-GENERATED ANALYSIS EXPLANATIONS                
+================================================================================
+  This section provides a natural-language narrative that ties together all of the numerical results
+  produced by earlier sections. Each sub-section is self-contained and refers back to the section
+  whose results it explains.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.1  Dataset Overview
+────────────────────────────────────────────────────────────────────────────────
+  The dataset contains 30 entities described by 19 numerical features. Standard deviation (std) is
+  used as the primary measure of variability — a high std means entities spread across a wide range
+  of values on that feature, so the feature does a better job of separating entities from one
+  another.
+
+  The features with the highest variability across entities are 'Hours Played', 'Avg Damage Dealt',
+  'Boss Damage Per Match'. These are the dimensions that differentiate entities the most and
+  therefore drive the clustering results most strongly. Conversely, 'Accuracy Pct', 'Win Rate',
+  'Extract Rate' show the least variability, suggesting that most entities share similar values in
+  those dimensions — these features contribute less to distinguishing individual profiles and have
+  minimal effect on clustering. The feature with the widest absolute raw range is 'Hours Played'
+  (range = 1308.00, std = 364.18), pointing to the broadest spread of raw values in that dimension.
+
+  The outlier analysis (Section 3) identified 0 entities with at least one feature value more than 3
+  standard deviations from the dataset mean (the 3σ rule). These entities have exceptional values on
+  specific stats that make them stand out from the crowd and may cause them to form their own small
+  clusters.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.2  Feature Relationships and Correlations
+────────────────────────────────────────────────────────────────────────────────
+  The Pearson correlation matrix (Section 3) summarises the linear relationships between all 19
+  features. A Pearson r of +1 means two features rise and fall perfectly in unison; −1 means one
+  rises as the other falls; 0 means they are completely unrelated.
+
+  The mean absolute correlation across all feature pairs is 0.8984, indicating that the features are
+  on average strongly correlated with each other overall. There are 93 feature pairs with a strong
+  positive correlation (r > 0.5) and 78 pairs with a strong negative correlation (r < −0.5).
+
+  The most strongly correlated pair is 'KDR' and 'Avg Damage Dealt' (r = +0.9954). This positive
+  correlation implies that entities with high 'KDR' tend to have high 'Avg Damage Dealt'. Similarly,
+  'KDR' and 'PvP Kills Per Match' are strongly correlated (r = +0.9950), and 'Avg Damage Dealt' and
+  'PvP Kills Per Match' follow the same pattern (r = +0.9939).
+
+  At the opposite end, 'Avg Damage Taken' and 'Revives Per Match' are almost completely uncorrelated
+  (r = -0.5594). This means knowing an entity's value on 'Avg Damage Taken' tells you essentially
+  nothing about its value on 'Revives Per Match'. These two features capture independent aspects of
+  entity design.
+
+  Pairs with high negative correlations are especially interesting in a game-design context: they
+  may reflect deliberate trade-offs where boosting one stat comes at the cost of another, or they
+  may reflect structural differences between melee and ranged archetypes.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.3  Cluster Structure and Profiles
+────────────────────────────────────────────────────────────────────────────────
+  The hierarchical clustering algorithm (using the euclidean metric with average linkage) grouped
+  the 30 entities into 2 top-level clusters. Below is a brief profile of each cluster, explaining
+  what makes it distinctive.
+
+  Cluster 1 — 9 entities (30.0% of the dataset).
+    Example members: Augustus "Revenant" Shaw, Darius "Crow" Whitfield, Ezekiel "Gallows" Thorne,
+  Horace "Anvil" Pemberton, Jedediah "Ironbark" Boone, Levi "Stampede" Cartwright …and more.
+    What defines this cluster: its members are most different from the dataset average on these
+  features (sorted by deviation): 'Hours Played' (above dataset average by Δ=0.370, cluster
+  mean=0.705 vs dataset mean=0.336); 'Trap Kills Per Match' (above dataset average by Δ=0.363,
+  cluster mean=0.796 vs dataset mean=0.433); 'Avg Damage Dealt' (above dataset average by Δ=0.357,
+  cluster mean=0.797 vs dataset mean=0.439); 'PvP Kills Per Match' (above dataset average by
+  Δ=0.356, cluster mean=0.739 vs dataset mean=0.382); 'Avg Time Alive Min' (below dataset average by
+  Δ=0.353, cluster mean=0.097 vs dataset mean=0.450).
+    What blends in: the features closest to the dataset average within this cluster are 'Revives Per
+  Match' (Δ=0.2828), 'Headshot Pct' (Δ=0.2918), 'Avg Damage Taken' (Δ=0.2949) — the cluster is
+  unremarkable on these.
+    Cohesion: the cluster is moderate internally (mean intra-cluster std = 0.1045). A lower std
+  means members are very alike; a higher std means there is more internal diversity.
+
+  Cluster 2 — 21 entities (70.0% of the dataset).
+    Example members: Amos "Ledger" Finch, Barnaby "Grit" Tolliver, Clara "Veil" Montrose, Cordelia
+  "Widow" Hayes, Cyrus "Longshot" Vance, Effie "Sage" Rowland …and more.
+    What defines this cluster: its members are most different from the dataset average on these
+  features (sorted by deviation): 'Hours Played' (below dataset average by Δ=0.158, cluster
+  mean=0.177 vs dataset mean=0.336); 'Trap Kills Per Match' (below dataset average by Δ=0.156,
+  cluster mean=0.278 vs dataset mean=0.433); 'Avg Damage Dealt' (below dataset average by Δ=0.153,
+  cluster mean=0.286 vs dataset mean=0.439); 'PvP Kills Per Match' (below dataset average by
+  Δ=0.153, cluster mean=0.230 vs dataset mean=0.382); 'Avg Time Alive Min' (above dataset average by
+  Δ=0.151, cluster mean=0.601 vs dataset mean=0.450).
+    What blends in: the features closest to the dataset average within this cluster are 'Revives Per
+  Match' (Δ=0.1212), 'Headshot Pct' (Δ=0.1251), 'Avg Damage Taken' (Δ=0.1264) — the cluster is
+  unremarkable on these.
+    Cohesion: the cluster is spread out internally (mean intra-cluster std = 0.2024). A lower std
+  means members are very alike; a higher std means there is more internal diversity.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  12.4  Relationships Between Clusters
+────────────────────────────────────────────────────────────────────────────────
+  Cluster centroids are the 'average entity' of each cluster in the normalised feature space. The
+  Euclidean distance between two centroids measures how different the two groups are in terms of
+  their average feature profile.
+
+  Among the 2 top-level clusters, the closest pair of cluster centroids belongs to Cluster 1 and
+  Cluster 2 (centroid distance = 2.0672). These two groups are the most similar overall — their
+  average profiles overlap significantly, suggesting they represent adjacent archetypes in the data.
+
+  The most distinct pair is Cluster 1 and Cluster 2 (centroid distance = 2.0672). This pair
+  represents the two most polarised archetypes in the dataset — their average feature profiles are
+  as far apart as possible in the multi-dimensional space.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.5  Category-Level Patterns
+────────────────────────────────────────────────────────────────────────────────
+  Category-level clustering analyses entities on sub-sets of features. The consistency score
+  (Section 8) between two categories measures how often any given pair of entities ends up in the
+  same cluster under both category lenses. A score near 1.0 means the two categories produce nearly
+  identical groupings; near 0.5 is chance level.
+
+  The two most consistent categories are 'Category_1' and 'Category_3' (overlap = 0.8391). Entities
+  that are grouped together by one of these lenses also tend to be grouped together by the other —
+  these dimensions capture correlated aspects of entity design.
+
+  The two least consistent categories are 'Category_1' and 'Category_2' (overlap = 0.7402).
+  Groupings driven by 'Category_1' and 'Category_2' are largely independent of each other — an
+  entity's group in one of these dimensions gives little information about where it will land in the
+  other.
+
+  All category-pair consistency scores (descending):
+    'Category_1' ↔ 'Category_3':  0.8391  (high)
+    'Category_2' ↔ 'Category_3':  0.7770  (high)
+    'Category_1' ↔ 'Category_2':  0.7402  (moderate)
+
+────────────────────────────────────────────────────────────────────────────────
+  12.6  Sub-Cluster Structure
+────────────────────────────────────────────────────────────────────────────────
+  The sub-cluster analysis (Sections 7 and 'CLUSTERING WITH SUB-CLUSTERS') recursively splits each
+  top-level cluster into finer groupings. At each level the elbow heuristic looks for the largest
+  gap in merge distances to decide how many sub-groups to form. If a node is too small to split
+  meaningfully, it is marked as 'trivial' and not subdivided further.
+
+  Cluster 1 (9 members) has 2 direct sub-clusters expanding into 6 leaf groups. Its immediate sub-
+  groups are: sub-cluster 1.1 (3 members: Augustus "Revenant" Shaw, Darius "Crow" Whitfield,
+  Thaddeus "Smoke" Whitlock); sub-cluster 1.2 (6 members: Ezekiel "Gallows" Thorne, Horace "Anvil"
+  Pemberton, Jedediah "Ironbark" Boone, Levi "Stampede" Cartwright…).
+    At the finest level of subdivision, the 6 leaf groups contain a total of 9 distinct entities.
+  Each leaf group represents the most specific sub-type found within Cluster 1 by the hierarchical
+  clustering algorithm.
+
+  Cluster 2 (21 members) has 2 direct sub-clusters expanding into 12 leaf groups. Its immediate sub-
+  groups are: sub-cluster 2.1 (6 members: Barnaby "Grit" Tolliver, Effie "Sage" Rowland, Etta
+  "Lantern" Croft, Henrietta "Pale" Winslow…); sub-cluster 2.2 (15 members: Amos "Ledger" Finch,
+  Clara "Veil" Montrose, Cordelia "Widow" Hayes, Cyrus "Longshot" Vance…).
+    At the finest level of subdivision, the 12 leaf groups contain a total of 21 distinct entities.
+  Each leaf group represents the most specific sub-type found within Cluster 2 by the hierarchical
+  clustering algorithm.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  12.7  Notable Items — Extreme Entities
+────────────────────────────────────────────────────────────────────────────────
+  The normalised L2 norm of an entity's feature vector is a single number that summarises how
+  'extreme' it is across all features simultaneously. After min-max normalisation each feature lies
+  in [0, 1], so the L2 norm equals the Euclidean distance from the all-zeros origin in the
+  normalised space. A large norm → high values on many features; a small norm → consistently low
+  values.
+
+  Entity 'Darius "Crow" Whitfield' has the largest normalised feature vector magnitude (L2 =
+  3.2615), making it the most extreme across all features simultaneously. It sits at the outer edge
+  of the data cloud.
+  Entity 'Hattie "Bell" Sullivan' has the smallest magnitude (L2 = 1.6029), suggesting consistently
+  low normalised values across most features.
+
+  Pairwise similarity extremes (from Section 4, using the euclidean metric):
+    Most similar pair : 'Cordelia "Widow" Hayes' and 'Clara "Veil" Montrose' (distance = 0.1352).
+  These two entities are almost interchangeable in their normalised feature profile — they could be
+  considered statistical twins.
+    Most dissimilar pair: 'Barnaby "Grit" Tolliver' and 'Darius "Crow" Whitfield' (distance =
+  3.9482). These two entities represent opposite extremes in the feature space — their profiles
+  differ the most across all dimensions.
+
+  The mean pairwise euclidean distance across all 435 entity pairs is 1.5338. A lower mean distance
+  suggests entities are generally more similar to each other; a higher value indicates the dataset
+  spans a broader range of profiles.
+
+✓ Results exported to output\comprehensive_results_output.json
+
+████████████████████████████████████████████████████████████████████████████████
+                               ANALYSIS COMPLETE                                
+████████████████████████████████████████████████████████████████████████████████
+  All plots saved to:  D:\info\python\Pairing-Finder-with-Genetic-Tree-Visualisation\output\hunt_showdown_1896_players/
+  Report saved to:     D:\info\python\Pairing-Finder-with-Genetic-Tree-Visualisation\output\hunt_showdown_1896_players\comprehensive_analysis_report.txt
+  Sections completed:  1 Raw data, 2 Summary, 3 Global stats,
+                       4 Pairwise similarity, 5 Cluster profiles,
+                       6 Category clusters, 7 Sub-clusters,
+                       8 Cross-category, 9 Feature importance,
+                      10 Heatmaps, 11 Dendrograms, 12 Explanations

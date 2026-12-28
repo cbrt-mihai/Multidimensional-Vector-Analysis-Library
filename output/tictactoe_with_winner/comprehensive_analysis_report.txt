@@ -1,0 +1,1480 @@
+
+████████████████████████████████████████████████████████████████████████████████
+                         COMPREHENSIVE DATASET ANALYSIS                         
+████████████████████████████████████████████████████████████████████████████████
+  Dataset  : tictactoe_with_winner.csv
+  Clusters : 3  |  Depth : 5  |  Metric : euclidean  |  Norm : minmax_symmetric
+✓ Loaded 40 entities with 10 features
+  No category definitions provided -> auto-inferring 2 categories
+
+✓ Auto-detected 2 categories:
+  Category_1: features 0-4 (5 features)
+    ['1_1', '1_2', '1_3', '2_1', '2_2']
+  Category_2: features 5-9 (5 features)
+    ['2_3', '3_1', '3_2', '3_3', 'winner']
+  ✓ Extracted 'Category_1' vectors: 5 feature(s) → indices [0, 1, 2, 3, 4]
+  ✓ Extracted 'Category_2' vectors: 5 feature(s) → indices [5, 6, 7, 8, 9]
+
+Normalizing data using 'minmax_symmetric' method...
+  ✓ Normalized full vectors
+  ✓ Normalized Category_1 vectors
+  ✓ Normalized Category_2 vectors
+
+================================================================================
+                           SECTION 1 — RAW DATA DUMP                            
+================================================================================
+  Dataset  : tictactoe_with_winner.csv
+  Entities : 40
+  Features : 10
+
+  Entity                              1_1       1_2       1_3       2_1       2_2       2_3       3_1       3_2       3_3    winner
+  ────────────────────────────── ────────  ────────  ────────  ────────  ────────  ────────  ────────  ────────  ────────  ────────
+  O_wins_col_1                      -1.00      1.00      1.00     -1.00      1.00      1.00     -1.00     -1.00      0.00     -1.00
+  O_wins_col_2                       1.00     -1.00      1.00      1.00     -1.00      1.00     -1.00     -1.00      0.00     -1.00
+  O_wins_col_3                       1.00      1.00     -1.00      1.00      1.00     -1.00     -1.00      0.00     -1.00     -1.00
+  O_wins_diag_anti                   1.00      1.00     -1.00      1.00     -1.00      1.00     -1.00     -1.00      0.00     -1.00
+  O_wins_diag_main                  -1.00      1.00      1.00      1.00     -1.00      1.00     -1.00      0.00     -1.00     -1.00
+  O_wins_row_1                      -1.00     -1.00     -1.00      1.00      1.00     -1.00      1.00      1.00      0.00     -1.00
+  O_wins_row_2                       1.00      1.00     -1.00     -1.00     -1.00     -1.00      1.00      1.00      0.00     -1.00
+  O_wins_row_3                       1.00      1.00     -1.00      1.00      1.00      0.00     -1.00     -1.00     -1.00     -1.00
+  X_wins_col_1                       1.00      1.00     -1.00      1.00     -1.00      1.00      1.00     -1.00     -1.00      1.00
+  X_wins_col_1+diag_anti             1.00     -1.00      1.00      1.00      1.00     -1.00      1.00     -1.00     -1.00      1.00
+  X_wins_col_1+diag_main             1.00     -1.00     -1.00      1.00      1.00     -1.00      1.00     -1.00      1.00      1.00
+  X_wins_col_2                       1.00      1.00     -1.00     -1.00      1.00      1.00     -1.00      1.00     -1.00      1.00
+  X_wins_col_2+diag_anti            -1.00      1.00      1.00     -1.00      1.00     -1.00      1.00      1.00     -1.00      1.00
+  X_wins_col_2+diag_main             1.00      1.00     -1.00     -1.00      1.00     -1.00     -1.00      1.00      1.00      1.00
+  X_wins_col_3                       1.00     -1.00      1.00     -1.00     -1.00      1.00     -1.00      1.00      1.00      1.00
+  X_wins_col_3+diag_anti            -1.00     -1.00      1.00     -1.00      1.00      1.00      1.00     -1.00      1.00      1.00
+  X_wins_col_3+diag_main             1.00     -1.00      1.00     -1.00      1.00      1.00     -1.00     -1.00      1.00      1.00
+  X_wins_diag_anti                   1.00     -1.00      1.00     -1.00      1.00      1.00      1.00     -1.00     -1.00      1.00
+  X_wins_diag_main                   1.00      1.00     -1.00      1.00      1.00     -1.00     -1.00     -1.00      1.00      1.00
+  X_wins_diag_main+diag_anti         1.00     -1.00      1.00     -1.00      1.00     -1.00      1.00     -1.00      1.00      1.00
+  X_wins_row_1                       1.00      1.00      1.00      1.00     -1.00     -1.00     -1.00      1.00     -1.00      1.00
+  X_wins_row_1+col_1                 1.00      1.00      1.00      1.00     -1.00     -1.00      1.00     -1.00     -1.00      1.00
+  X_wins_row_1+col_2                 1.00      1.00      1.00     -1.00      1.00     -1.00     -1.00      1.00     -1.00      1.00
+  X_wins_row_1+col_3                 1.00      1.00      1.00     -1.00     -1.00      1.00     -1.00     -1.00      1.00      1.00
+  X_wins_row_1+diag_anti             1.00      1.00      1.00     -1.00      1.00     -1.00      1.00     -1.00     -1.00      1.00
+  X_wins_row_1+diag_main             1.00      1.00      1.00     -1.00      1.00     -1.00     -1.00     -1.00      1.00      1.00
+  X_wins_row_2                       1.00     -1.00     -1.00      1.00      1.00      1.00     -1.00      1.00     -1.00      1.00
+  X_wins_row_2+col_1                 1.00     -1.00     -1.00      1.00      1.00      1.00      1.00     -1.00     -1.00      1.00
+  X_wins_row_2+col_2                -1.00      1.00     -1.00      1.00      1.00      1.00     -1.00      1.00     -1.00      1.00
+  X_wins_row_2+col_3                -1.00     -1.00      1.00      1.00      1.00      1.00     -1.00     -1.00      1.00      1.00
+  X_wins_row_2+diag_anti            -1.00     -1.00      1.00      1.00      1.00      1.00      1.00     -1.00     -1.00      1.00
+  X_wins_row_2+diag_main             1.00     -1.00     -1.00      1.00      1.00      1.00     -1.00     -1.00      1.00      1.00
+  X_wins_row_3                       1.00     -1.00     -1.00     -1.00     -1.00      1.00      1.00      1.00      1.00      1.00
+  X_wins_row_3+col_1                 1.00     -1.00     -1.00      1.00     -1.00     -1.00      1.00      1.00      1.00      1.00
+  X_wins_row_3+col_2                -1.00      1.00     -1.00     -1.00      1.00     -1.00      1.00      1.00      1.00      1.00
+  X_wins_row_3+col_3                -1.00     -1.00      1.00     -1.00     -1.00      1.00      1.00      1.00      1.00      1.00
+  X_wins_row_3+diag_anti            -1.00     -1.00      1.00     -1.00      1.00     -1.00      1.00      1.00      1.00      1.00
+  X_wins_row_3+diag_main             1.00     -1.00     -1.00     -1.00      1.00     -1.00      1.00      1.00      1.00      1.00
+  draw                               1.00      1.00     -1.00     -1.00      1.00      1.00      1.00     -1.00     -1.00      0.00
+  in_progress                        1.00      1.00      0.00     -1.00      0.00      0.00      0.00      0.00      0.00      0.00
+
+================================================================================
+                  SECTION 2 — FORMATTED FEATURE SUMMARY TABLE                   
+================================================================================
+  Feature                            Mean        Std        Min        Max     Median      Range
+  ──────────────────────────── ────────── ────────── ────────── ────────── ────────── ──────────
+  1_1                               0.450      0.893     -1.000      1.000      1.000      2.000
+  1_2                               0.050      0.999     -1.000      1.000      1.000      2.000
+  1_3                               0.025      0.987     -1.000      1.000      0.500      2.000
+  2_1                              -0.050      0.999     -1.000      1.000     -1.000      2.000
+  2_2                               0.375      0.913     -1.000      1.000      1.000      2.000
+  2_3                               0.050      0.973     -1.000      1.000      0.500      2.000
+  3_1                               0.025      0.987     -1.000      1.000      0.500      2.000
+  3_2                              -0.125      0.954     -1.000      1.000     -1.000      2.000
+  3_3                               0.000      0.922     -1.000      1.000      0.000      2.000
+  winner                            0.550      0.805     -1.000      1.000      1.000      2.000
+
+================================================================================
+                 SECTION 3 — GLOBAL STATISTICS & OUTLIER REPORT                 
+================================================================================
+  This section provides descriptive statistics for each feature across all entities. 'Std' (standard
+  deviation) measures how spread out values are — a high std means entities vary widely on that
+  feature. 'Range' is simply max minus min. The 'raw L2 norm' is the Euclidean length of an entity's
+  raw (un-normalised) feature vector — it reflects the overall magnitude across all stats. Entities
+  with a larger raw L2 norm have higher absolute numbers on many features simultaneously. The
+  Outlier Report (3σ rule) flags any entity whose value on a feature is more than 3 standard
+  deviations away from the dataset mean for that feature — these are statistically unusual values.
+  The z-score shown in parentheses indicates exactly how many standard deviations above or below the
+  mean the value sits. The Feature Correlation Summary reports Pearson r values between pairs of
+  features. r = +1.0 is a perfect positive correlation (both rise together), r = -1.0 is perfect
+  negative (one rises as the other falls), and r ≈ 0 means the two features are essentially
+  unrelated to each other.
+
+  Total entities         : 40
+  Total features         : 10
+  Feature × entity matrix: 40 × 10
+
+  Top-15 most variable features (highest std):
+    2_1                            std=0.9987  range=2.0000
+    1_2                            std=0.9987  range=2.0000
+    1_3                            std=0.9871  range=2.0000
+    3_1                            std=0.9871  range=2.0000
+    2_3                            std=0.9734  range=2.0000
+    3_2                            std=0.9536  range=2.0000
+    3_3                            std=0.9220  range=2.0000
+    2_2                            std=0.9134  range=2.0000
+    1_1                            std=0.8930  range=2.0000
+    winner                         std=0.8047  range=2.0000
+
+  Top-15 least variable features (lowest std):
+    2_1                            std=0.9987  range=2.0000
+    1_2                            std=0.9987  range=2.0000
+    1_3                            std=0.9871  range=2.0000
+    3_1                            std=0.9871  range=2.0000
+    2_3                            std=0.9734  range=2.0000
+    3_2                            std=0.9536  range=2.0000
+    3_3                            std=0.9220  range=2.0000
+    2_2                            std=0.9134  range=2.0000
+    1_1                            std=0.8930  range=2.0000
+    winner                         std=0.8047  range=2.0000
+
+  Top-15 entities by overall feature magnitude (raw L2 norm):
+  (The raw L2 norm is the Euclidean length of the un-normalised feature vector.
+   Higher = larger absolute stat values across all features simultaneously.)
+    X_wins_col_1                   L2=3.16
+    X_wins_col_1+diag_anti         L2=3.16
+    X_wins_col_1+diag_main         L2=3.16
+    X_wins_col_2                   L2=3.16
+    X_wins_col_2+diag_anti         L2=3.16
+    X_wins_col_2+diag_main         L2=3.16
+    X_wins_col_3                   L2=3.16
+    X_wins_col_3+diag_anti         L2=3.16
+    X_wins_col_3+diag_main         L2=3.16
+    X_wins_diag_anti               L2=3.16
+    X_wins_diag_main               L2=3.16
+    X_wins_diag_main+diag_anti     L2=3.16
+    X_wins_row_1                   L2=3.16
+    X_wins_row_1+col_1             L2=3.16
+    X_wins_row_1+col_2             L2=3.16
+
+  Bottom-15 entities by overall feature magnitude:
+    X_wins_row_3+col_1             L2=3.16
+    X_wins_row_3+col_2             L2=3.16
+    X_wins_row_3+col_3             L2=3.16
+    X_wins_row_3+diag_anti         L2=3.16
+    X_wins_row_3+diag_main         L2=3.16
+    O_wins_col_1                   L2=3.00
+    O_wins_col_2                   L2=3.00
+    O_wins_col_3                   L2=3.00
+    O_wins_diag_anti               L2=3.00
+    O_wins_diag_main               L2=3.00
+    O_wins_row_1                   L2=3.00
+    O_wins_row_2                   L2=3.00
+    O_wins_row_3                   L2=3.00
+    draw                           L2=3.00
+    in_progress                    L2=1.73
+
+  Outlier report (entities with at least one feature > 3σ from mean):
+  (3σ rule: a z-score > 3.0 means the value is more than 3 standard deviations
+   from the feature's dataset mean — a statistically rare occurrence.)
+    No entities exceeded the 3σ threshold on any feature.
+
+  Feature correlation summary:
+  (Pearson r measures linear co-variation between two features, range −1 to +1.
+   |r| close to 1 → strong relationship; close to 0 → essentially independent.)
+    Mean  |r| = 0.1481
+    Max   |r| = 0.3801
+    Min   |r| = 0.0000
+
+  Top-15 most correlated feature pairs:
+    1_2                          ↔ 3_3                           r=-0.3801
+    1_2                          ↔ 3_1                           r=-0.3309
+    2_1                          ↔ 3_3                           r=-0.3258
+    1_2                          ↔ winner                        r=-0.2831
+    1_3                          ↔ 2_1                           r=-0.2777
+    1_1                          ↔ 1_3                           r=-0.2680
+    2_3                          ↔ 3_2                           r=-0.2626
+    2_3                          ↔ 3_1                           r=-0.2615
+    2_1                          ↔ 3_2                           r=-0.2428
+    3_3                          ↔ winner                        r=+0.2359
+    1_3                          ↔ 3_2                           r=-0.2357
+    3_1                          ↔ winner                        r=+0.2345
+    2_1                          ↔ winner                        r=-0.2146
+    1_2                          ↔ 2_3                           r=-0.2083
+    1_1                          ↔ 3_2                           r=-0.1982
+
+  Top-15 least correlated feature pairs (closest to zero):
+    3_1                          ↔ 3_3                           r=+0.0000
+    1_3                          ↔ 3_3                           r=+0.0000
+    2_2                          ↔ 3_1                           r=+0.0173
+    1_1                          ↔ 2_1                           r=+0.0252
+    1_3                          ↔ 3_1                           r=-0.0263
+    3_1                          ↔ 3_2                           r=+0.0299
+    1_2                          ↔ 3_2                           r=+0.0328
+    1_3                          ↔ 2_3                           r=+0.0507
+    2_1                          ↔ 2_3                           r=+0.0540
+    3_2                          ↔ 3_3                           r=+0.0569
+    2_2                          ↔ 3_3                           r=-0.0594
+    1_1                          ↔ 3_3                           r=-0.0607
+    2_3                          ↔ winner                        r=-0.0670
+    1_1                          ↔ winner                        r=+0.0731
+    2_3                          ↔ 3_3                           r=-0.0836
+
+================================================================================
+                     SECTION 4 — PAIRWISE SIMILARITY SAMPLE                     
+================================================================================
+  This section computes the euclidean distance between every pair of entities using their normalised
+  feature vectors. A smaller distance means the two entities are more similar (their feature
+  profiles are closer together in the multi-dimensional space). The 'Most similar pairs' are those
+  whose distance is nearest to zero — they are almost interchangeable in terms of their stats. The
+  'Most dissimilar pairs' are those furthest apart — they represent the two most contrasting
+  archetypes.    'Most central entities' are those with the smallest *average* distance to all other
+  entities — they sit near the centre of the cloud and are the most representative or 'typical'
+  entries in the dataset. 'Most peripheral entities' have the largest average distance to all others
+  — they are the most unique or extreme profiles, sitting at the outer edge of the data cloud.
+
+
+  Most similar pairs (smallest euclidean distance):
+  #    Entity A                       Entity B                         Distance
+  ──── ────────────────────────────── ────────────────────────────── ──────────
+  1    O_wins_col_3                   O_wins_row_3                       1.4142
+  2    in_progress                    O_wins_row_2                       2.4495
+  3    in_progress                    draw                               2.4495
+  4    O_wins_diag_anti               O_wins_row_3                       2.4495
+  5    in_progress                    X_wins_col_2                       2.6458
+  6    in_progress                    X_wins_col_2+diag_main             2.6458
+  7    in_progress                    X_wins_row_1+col_2                 2.6458
+  8    in_progress                    X_wins_row_1+col_3                 2.6458
+  9    in_progress                    X_wins_row_1+diag_anti             2.6458
+  10   in_progress                    X_wins_row_1+diag_main             2.6458
+  11   O_wins_col_2                   O_wins_diag_anti                   2.8284
+  12   X_wins_col_1                   X_wins_row_1+col_1                 2.8284
+  13   X_wins_col_1                   X_wins_row_2+col_1                 2.8284
+  14   X_wins_col_1+diag_anti         X_wins_col_1+diag_main             2.8284
+  15   X_wins_col_1+diag_anti         X_wins_diag_anti                   2.8284
+
+  Most dissimilar pairs (largest euclidean distance):
+  #    Entity A                       Entity B                         Distance
+  ──── ────────────────────────────── ────────────────────────────── ──────────
+  1    O_wins_row_3                   X_wins_row_3+col_3                 6.0828
+  2    O_wins_row_2                   X_wins_row_2+col_3                 6.0828
+  3    O_wins_row_1                   X_wins_row_1+col_3                 6.0828
+  4    O_wins_diag_main               X_wins_row_3+diag_main             6.0828
+  5    O_wins_diag_anti               X_wins_row_3+diag_anti             6.0828
+  6    O_wins_col_3                   X_wins_row_3+col_3                 6.0828
+  7    O_wins_col_2                   X_wins_row_3+col_2                 6.0828
+  8    O_wins_col_1                   X_wins_row_3+col_1                 6.0828
+  9    O_wins_row_3                   X_wins_row_3+diag_anti             5.7446
+  10   O_wins_row_2                   X_wins_row_2+diag_anti             5.7446
+  11   O_wins_diag_main               X_wins_diag_main+diag_anti         5.7446
+  12   O_wins_diag_main               X_wins_col_1+diag_main             5.7446
+  13   O_wins_diag_anti               X_wins_col_2+diag_anti             5.7446
+  14   O_wins_col_3                   X_wins_col_3+diag_anti             5.7446
+  15   O_wins_col_2                   X_wins_col_2+diag_anti             5.7446
+
+  Most central entities (smallest average distance to all others):
+    in_progress                    avg_dist=3.3099
+    X_wins_row_1+diag_anti         avg_dist=3.9282
+    X_wins_diag_anti               avg_dist=3.9335
+    X_wins_col_3+diag_main         avg_dist=3.9377
+    X_wins_diag_main+diag_anti     avg_dist=3.9402
+    X_wins_row_1+diag_main         avg_dist=3.9436
+    draw                           avg_dist=3.9497
+    X_wins_row_2+col_1             avg_dist=3.9690
+    X_wins_row_2+diag_main         avg_dist=3.9852
+    X_wins_col_1+diag_anti         avg_dist=3.9870
+    X_wins_diag_main               avg_dist=3.9910
+    X_wins_col_1+diag_main         avg_dist=3.9929
+    X_wins_col_2                   avg_dist=4.0028
+    X_wins_row_1+col_2             avg_dist=4.0072
+    X_wins_col_2+diag_main         avg_dist=4.0110
+
+  Most peripheral entities (largest average distance to all others):
+    X_wins_col_3                   avg_dist=4.1903
+    X_wins_row_2+col_3             avg_dist=4.1906
+    X_wins_col_2+diag_anti         avg_dist=4.2081
+    X_wins_row_3+diag_anti         avg_dist=4.2086
+    X_wins_row_3+col_2             avg_dist=4.2167
+    X_wins_row_1                   avg_dist=4.2255
+    X_wins_row_3+col_1             avg_dist=4.2393
+    X_wins_row_2+col_2             avg_dist=4.2495
+    O_wins_diag_anti               avg_dist=4.2594
+    O_wins_col_1                   avg_dist=4.2909
+    O_wins_col_2                   avg_dist=4.2965
+    O_wins_row_2                   avg_dist=4.3299
+    X_wins_row_3+col_3             avg_dist=4.3723
+    O_wins_row_1                   avg_dist=4.4242
+    O_wins_diag_main               avg_dist=4.4965
+
+--------------------------------------------------------------------------------
+            RUNNING COMPREHENSIVE ANALYSIS (CLUSTERING + CATEGORIES)            
+--------------------------------------------------------------------------------
+
+================================================================================
+COMPREHENSIVE MULTI-DIMENSIONAL ANALYSIS
+================================================================================
+
+================================================================================
+CLUSTERING BASED ON FULL FEATURE VECTORS
+================================================================================
+
+Found 3 clusters:
+
+  Cluster 1: (9 members)
+    O_wins_col_1, O_wins_col_2, O_wins_col_3, O_wins_diag_anti, O_wins_diag_main, O_wins_row_3, X_wins_col_1, X_wins_row_1, X_wins_row_1+col_1
+
+  Cluster 2: (20 members)
+    in_progress, O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti, X_wins_col_2+diag_main, X_wins_col_3, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_main+diag_anti, X_wins_row_1+col_2, X_wins_row_1+col_3, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+col_3, X_wins_row_3+diag_anti, X_wins_row_3+diag_main, draw
+
+  Cluster 3: (11 members)
+    O_wins_row_1, X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_anti, X_wins_diag_main, X_wins_row_2, X_wins_row_2+col_1, X_wins_row_2+col_2, X_wins_row_2+col_3, X_wins_row_2+diag_anti, X_wins_row_2+diag_main
+
+================================================================================
+CLUSTERING BASED ON 'CATEGORY_1' CATEGORY
+================================================================================
+
+Found 3 clusters for Category_1:
+
+  Cluster 1: (20 members)
+    in_progress, O_wins_col_3, O_wins_row_3, X_wins_diag_main, O_wins_diag_anti, X_wins_col_1, O_wins_row_1, O_wins_row_2, X_wins_col_1+diag_main, X_wins_row_2, X_wins_row_2+col_1, X_wins_row_2+diag_main, X_wins_col_2, X_wins_col_2+diag_main, draw, X_wins_row_2+col_2, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+diag_main
+
+  Cluster 2: (13 members)
+    O_wins_col_1, X_wins_col_2+diag_anti, X_wins_col_3, X_wins_col_3+diag_anti, X_wins_row_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_anti, X_wins_diag_main+diag_anti, X_wins_row_1+col_2, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_1+col_3, X_wins_row_3+col_3
+
+  Cluster 3: (7 members)
+    O_wins_col_2, O_wins_diag_main, X_wins_col_1+diag_anti, X_wins_row_1, X_wins_row_1+col_1, X_wins_row_2+col_3, X_wins_row_2+diag_anti
+
+================================================================================
+CLUSTERING BASED ON 'CATEGORY_2' CATEGORY
+================================================================================
+
+Found 3 clusters for Category_2:
+
+  Cluster 1: (6 members)
+    O_wins_col_1, O_wins_col_2, O_wins_diag_anti, O_wins_col_3, O_wins_diag_main, O_wins_row_3
+
+  Cluster 2: (7 members)
+    X_wins_col_2, X_wins_row_2, X_wins_row_2+col_2, X_wins_col_2+diag_main, X_wins_col_3, X_wins_row_1, X_wins_row_1+col_2
+
+  Cluster 3: (27 members)
+    in_progress, O_wins_row_1, O_wins_row_2, X_wins_col_1, X_wins_diag_anti, X_wins_row_2+col_1, X_wins_row_2+diag_anti, X_wins_col_1+diag_anti, X_wins_row_1+col_1, X_wins_row_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_main+diag_anti, X_wins_col_2+diag_anti, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_row_1+col_3, X_wins_row_2+col_3, X_wins_row_2+diag_main, X_wins_diag_main, X_wins_row_1+diag_main, X_wins_row_3, X_wins_row_3+col_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+diag_anti, X_wins_row_3+diag_main, draw
+
+================================================================================
+CATEGORY AGREEMENT WITHIN OVERALL CLUSTERS
+================================================================================
+
+  This section asks: for each top-level cluster, how internally consistent
+  are its members when viewed through each named category lens?
+
+  The agreement score is the average pairwise cosine similarity between all
+  entity pairs inside the cluster, computed on the *category-specific*
+  (sub-set of features) normalised vectors — not the full feature vector.
+  A score of 1.0 means every entity in the cluster points in exactly the
+  same direction in that category's sub-space (perfect agreement).
+  A score near 0 means entities face completely different directions.
+  Negative values are possible if entity pairs are anti-correlated.
+
+  High agreement in a category tells you that the full-feature clustering
+  'accidentally' also grouped entities with similar profiles on that
+  specific sub-dimension.  Low agreement means the full-feature cluster
+  mixes entities that are very different on that category — the category
+  captures an independent axis of variation that the overall clustering
+  did not use as its primary splitting criterion.
+
+  A cluster of size 1 always scores 1.0 (trivially — it has no pairs).
+
+
+Cluster 1: O_wins_col_1, O_wins_col_2, O_wins_col_3, O_wins_diag_anti, O_wins_diag_main, O_wins_row_3, X_wins_col_1, X_wins_row_1, X_wins_row_1+col_1
+  Category_1 agreement: 0.2444
+  Category_2 agreement: 0.2144
+
+Cluster 2: in_progress, O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti, X_wins_col_2+diag_main, X_wins_col_3, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_main+diag_anti, X_wins_row_1+col_2, X_wins_row_1+col_3, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+col_3, X_wins_row_3+diag_anti, X_wins_row_3+diag_main, draw
+  Category_1 agreement: 0.2125
+  Category_2 agreement: 0.1642
+
+Cluster 3: O_wins_row_1, X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_anti, X_wins_diag_main, X_wins_row_2, X_wins_row_2+col_1, X_wins_row_2+col_2, X_wins_row_2+col_3, X_wins_row_2+diag_anti, X_wins_row_2+diag_main
+  Category_1 agreement: 0.3891
+  Category_2 agreement: 0.1114
+
+================================================================================
+CROSS-CATEGORY PATTERNS
+================================================================================
+
+  This section asks: when two categories are each used *independently* to
+  cluster the full entity set, how often do they agree on which entities
+  belong together?
+
+  The consistency score (a Rand-like index) is computed by examining every
+  possible pair of entities and checking whether they are co-clustered under
+  *both* category lenses, or separated under both.
+    score = (agreeing pairs) / (total pairs)
+  A score of 1.0 → perfect agreement (the two category clusterings are
+    identical — entities that look alike on Category A also look alike on B).
+  A score of 0.5 → chance level (the two clusterings are independent).
+  A score below 0.5 → the two categories are *anti-correlated* in how they
+    group entities.
+
+  High consistency between two categories means they capture the same
+  underlying structure in the data.  Low consistency means the categories
+  represent largely orthogonal dimensions of entity design — knowing an
+  entity's group in one category tells you little about its group in the other.
+
+  Category_1 ↔ Category_2 consistency: 0.4923
+
+================================================================================
+                       SECTION 5 — FULL CLUSTER PROFILES                        
+================================================================================
+  Each cluster profile shows, for every feature, how the cluster's average compares to the overall
+  dataset average after normalisation to [0, 1]. Column meanings:
+    • Cluster Mean  — average normalised value of that feature across all cluster members.
+    • Cluster Std   — standard deviation within the cluster; low = members agree on this feature,
+  high = members vary widely.
+    • Dataset Mean  — average normalised value of that feature across the entire dataset.
+    • Deviation     — absolute difference between Cluster Mean and Dataset Mean; larger values
+  indicate the feature is a stronger distinguishing characteristic of this cluster.
+    • Dir           — ▲ if the cluster mean is above the dataset mean (entities in this cluster have
+  relatively high values for this feature), ▼ if below.
+  Rows are sorted by Deviation (most distinctive features first). The 'Per-category centroid norms'
+  show the L2 norm of the cluster's average vector within each named category — a larger norm means
+  the cluster has stronger values in that category's features.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1  (9 members,  22.5% of dataset)
+────────────────────────────────────────────────────────────────────────────────
+  Members: O_wins_col_1, O_wins_col_2, O_wins_col_3, O_wins_diag_anti, O_wins_diag_main, O_wins_row_3, X_wins_col_1, X_wins_row_1, X_wins_row_1+col_1
+
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  winner                              -0.3333        0.9428         0.5500       0.8833    ▼
+  2_1                                  0.7778        0.6285        -0.0500       0.8278    ▲
+  1_2                                  0.7778        0.6285         0.0500       0.7278    ▲
+  2_2                                 -0.3333        0.9428         0.3750       0.7083    ▼
+  3_3                                 -0.6667        0.4714         0.0000       0.6667    ▼
+  3_1                                 -0.5556        0.8315         0.0250       0.5806    ▼
+  3_2                                 -0.5556        0.6849        -0.1250       0.4306    ▼
+  2_3                                  0.2222        0.9162         0.0500       0.1722    ▲
+  1_1                                  0.5556        0.8315         0.4500       0.1056    ▲
+  1_3                                  0.1111        0.9938         0.0250       0.0861    ▲
+
+  Actual values for Cluster 1 (raw, un-normalised):
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  winner                              -0.3333        0.9428         0.5500       0.8833    ▼
+  2_1                                  0.7778        0.6285        -0.0500       0.8278    ▲
+  1_2                                  0.7778        0.6285         0.0500       0.7278    ▲
+  2_2                                 -0.3333        0.9428         0.3750       0.7083    ▼
+  3_3                                 -0.6667        0.4714         0.0000       0.6667    ▼
+  3_1                                 -0.5556        0.8315         0.0250       0.5806    ▼
+  3_2                                 -0.5556        0.6849        -0.1250       0.4306    ▼
+  2_3                                  0.2222        0.9162         0.0500       0.1722    ▲
+  1_1                                  0.5556        0.8315         0.4500       0.1056    ▲
+  1_3                                  0.1111        0.9938         0.0250       0.0861    ▲
+
+  Per-category centroid norms for Cluster 1:
+    Category_1           norm=1.2814
+    Category_2           norm=1.1055
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 2  (20 members,  50.0% of dataset)
+────────────────────────────────────────────────────────────────────────────────
+  Members: O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti, X_wins_col_2+diag_main, X_wins_col_3, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_main+diag_anti, X_wins_row_1+col_2, X_wins_row_1+col_3, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+col_3, X_wins_row_3+diag_anti, X_wins_row_3+diag_main, draw, in_progress
+
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  2_1                                 -0.9000        0.4359        -0.0500       0.8500    ▼
+  3_3                                  0.4000        0.8602         0.0000       0.4000    ▲
+  3_2                                  0.2500        0.9421        -0.1250       0.3750    ▲
+  winner                               0.8000        0.5099         0.5500       0.2500    ▲
+  3_1                                  0.2500        0.9421         0.0250       0.2250    ▲
+  2_3                                 -0.1500        0.9631         0.0500       0.2000    ▼
+  1_3                                  0.1500        0.9631         0.0250       0.1250    ▲
+  1_2                                  0.1000        0.9950         0.0500       0.0500    ▲
+  1_1                                  0.5000        0.8660         0.4500       0.0500    ▲
+  2_2                                  0.3500        0.9097         0.3750       0.0250    ▼
+
+  Actual values for Cluster 2 (raw, un-normalised):
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  2_1                                 -0.9000        0.4359        -0.0500       0.8500    ▼
+  3_3                                  0.4000        0.8602         0.0000       0.4000    ▲
+  3_2                                  0.2500        0.9421        -0.1250       0.3750    ▲
+  winner                               0.8000        0.5099         0.5500       0.2500    ▲
+  3_1                                  0.2500        0.9421         0.0250       0.2250    ▲
+  2_3                                 -0.1500        0.9631         0.0500       0.2000    ▼
+  1_3                                  0.1500        0.9631         0.0250       0.1250    ▲
+  1_2                                  0.1000        0.9950         0.0500       0.0500    ▲
+  1_1                                  0.5000        0.8660         0.4500       0.0500    ▲
+  2_2                                  0.3500        0.9097         0.3750       0.0250    ▼
+
+  Per-category centroid norms for Cluster 2:
+    Category_1           norm=1.1023
+    Category_2           norm=0.9734
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 3  (11 members,  27.5% of dataset)
+────────────────────────────────────────────────────────────────────────────────
+  Members: O_wins_row_1, X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_anti, X_wins_diag_main, X_wins_row_2, X_wins_row_2+col_1, X_wins_row_2+col_2, X_wins_row_2+col_3, X_wins_row_2+diag_anti, X_wins_row_2+diag_main
+
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  2_1                                  0.8182        0.5750        -0.0500       0.8682    ▲
+  1_2                                 -0.6364        0.7714         0.0500       0.6864    ▼
+  2_2                                  1.0000        0.0000         0.3750       0.6250    ▲
+  3_2                                 -0.4545        0.8907        -0.1250       0.3295    ▼
+  1_3                                 -0.2727        0.9621         0.0250       0.2977    ▼
+  winner                               0.8182        0.5750         0.5500       0.2682    ▲
+  2_3                                  0.2727        0.9621         0.0500       0.2227    ▲
+  3_3                                 -0.1818        0.9360         0.0000       0.1818    ▼
+  1_1                                  0.2727        0.9621         0.4500       0.1773    ▼
+  3_1                                  0.0909        0.9959         0.0250       0.0659    ▲
+
+  Actual values for Cluster 3 (raw, un-normalised):
+  Feature                        Cluster Mean   Cluster Std   Dataset Mean    Deviation  Dir
+  ──────────────────────────── ────────────── ───────────── ────────────── ──────────── ────
+  2_1                                  0.8182        0.5750        -0.0500       0.8682    ▲
+  1_2                                 -0.6364        0.7714         0.0500       0.6864    ▼
+  2_2                                  1.0000        0.0000         0.3750       0.6250    ▲
+  3_2                                 -0.4545        0.8907        -0.1250       0.3295    ▼
+  1_3                                 -0.2727        0.9621         0.0250       0.2977    ▼
+  winner                               0.8182        0.5750         0.5500       0.2682    ▲
+  2_3                                  0.2727        0.9621         0.0500       0.2227    ▲
+  3_3                                 -0.1818        0.9360         0.0000       0.1818    ▼
+  1_1                                  0.2727        0.9621         0.4500       0.1773    ▼
+  3_1                                  0.0909        0.9959         0.0250       0.0659    ▲
+
+  Per-category centroid norms for Cluster 3:
+    Category_1           norm=1.4910
+    Category_2           norm=0.9959
+
+================================================================================
+                      SECTION 6 — PER-CATEGORY CLUSTERING                       
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+  Category: Category_1
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1 (20 members): O_wins_col_3, O_wins_diag_anti, O_wins_row_1, O_wins_row_2, O_wins_row_3, X_wins_col_1, X_wins_col_1+diag_main, X_wins_col_2, X_wins_col_2+diag_main, X_wins_diag_main, X_wins_row_2, X_wins_row_2+col_1, X_wins_row_2+col_2, X_wins_row_2+diag_main, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+diag_main, draw, in_progress
+  Cluster 2 (13 members): O_wins_col_1, X_wins_col_2+diag_anti, X_wins_col_3, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_anti, X_wins_diag_main+diag_anti, X_wins_row_1+col_2, X_wins_row_1+col_3, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_3+col_3, X_wins_row_3+diag_anti
+  Cluster 3 (7 members): O_wins_col_2, O_wins_diag_main, X_wins_col_1+diag_anti, X_wins_row_1, X_wins_row_1+col_1, X_wins_row_2+col_3, X_wins_row_2+diag_anti
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Category: Category_2
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1 (6 members): O_wins_col_1, O_wins_col_2, O_wins_col_3, O_wins_diag_anti, O_wins_diag_main, O_wins_row_3
+  Cluster 2 (7 members): X_wins_col_2, X_wins_col_2+diag_main, X_wins_col_3, X_wins_row_1, X_wins_row_1+col_2, X_wins_row_2, X_wins_row_2+col_2
+  Cluster 3 (27 members): O_wins_row_1, O_wins_row_2, X_wins_col_1, X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_col_2+diag_anti, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_anti, X_wins_diag_main, X_wins_diag_main+diag_anti, X_wins_row_1+col_1, X_wins_row_1+col_3, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_2+col_1, X_wins_row_2+col_3, X_wins_row_2+diag_anti, X_wins_row_2+diag_main, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+col_3, X_wins_row_3+diag_anti, X_wins_row_3+diag_main, draw, in_progress
+
+
+--------------------------------------------------------------------------------
+                          RUNNING SUB-CLUSTER ANALYSIS                          
+--------------------------------------------------------------------------------
+  Top-level clusters: 3 (stated)
+  Depth: 5 (4 sub-levels)  |  max sub-clusters/level: uncapped  |  mode: flat
+
+================================================================================
+CLUSTERING WITH SUB-CLUSTERS
+================================================================================
+
+  Cluster 1: 9 member(s) → O_wins_col_1, O_wins_col_2, O_wins_col_3, O_wins_diag_anti, O_wins_diag_main, O_wins_row_3, X_wins_col_1, X_wins_row_1, X_wins_row_1+col_1
+    Sub-clusters at level 1: 3 (elbow heuristic, max_k=3)
+      [1.1] 3 member(s): X_wins_col_1, X_wins_row_1, X_wins_row_1+col_1
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [1.1.1] 2 member(s): X_wins_col_1, X_wins_row_1+col_1
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [1.1.2] 1 member(s): X_wins_row_1
+      [1.2] 3 member(s): O_wins_col_3, O_wins_diag_anti, O_wins_row_3
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [1.2.1] 2 member(s): O_wins_col_3, O_wins_row_3
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [1.2.2] 1 member(s): O_wins_diag_anti
+      [1.3] 3 member(s): O_wins_col_1, O_wins_col_2, O_wins_diag_main
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [1.3.1] 2 member(s): O_wins_col_1, O_wins_diag_main
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [1.3.2] 1 member(s): O_wins_col_2
+
+  Cluster 2: 20 member(s) → in_progress, O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti, X_wins_col_2+diag_main, X_wins_col_3, X_wins_col_3+diag_anti, X_wins_col_3+diag_main, X_wins_diag_main+diag_anti, X_wins_row_1+col_2, X_wins_row_1+col_3, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+col_2, X_wins_row_3+col_3, X_wins_row_3+diag_anti, X_wins_row_3+diag_main, draw
+    Sub-clusters at level 1: 4 (elbow heuristic, max_k=4)
+      [2.1] 10 member(s): in_progress, O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti, X_wins_col_2+diag_main, X_wins_row_1+col_2, X_wins_row_1+diag_anti, X_wins_row_1+diag_main, X_wins_row_3+col_2, draw
+      Sub-clusters at level 2: 3 (elbow heuristic, max_k=3)
+        [2.1.1] 3 member(s): X_wins_col_2+diag_anti, X_wins_row_1+diag_anti, X_wins_row_3+col_2
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [2.1.1.1] 2 member(s): X_wins_col_2+diag_anti, X_wins_row_1+diag_anti
+          Sub-clusters at level 4: 1 (trivial)
+          [2.1.1.2] 1 member(s): X_wins_row_3+col_2
+        [2.1.2] 3 member(s): in_progress, O_wins_row_2, draw
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [2.1.2.1] 2 member(s): in_progress, O_wins_row_2
+          Sub-clusters at level 4: 1 (trivial)
+          [2.1.2.2] 1 member(s): draw
+        [2.1.3] 4 member(s): X_wins_col_2, X_wins_col_2+diag_main, X_wins_row_1+col_2, X_wins_row_1+diag_main
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [2.1.3.1] 3 member(s): X_wins_col_2, X_wins_col_2+diag_main, X_wins_row_1+col_2
+          Sub-clusters at level 4: 1 (elbow heuristic, max_k=2)
+            [2.1.3.1.1] 3 member(s): X_wins_col_2, X_wins_col_2+diag_main, X_wins_row_1+col_2
+          [2.1.3.2] 1 member(s): X_wins_row_1+diag_main
+      [2.2] 3 member(s): X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+diag_main
+      Sub-clusters at level 2: 1 (elbow heuristic, max_k=2)
+        [2.2.1] 3 member(s): X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+diag_main
+        Sub-clusters at level 3: 1 (elbow heuristic, max_k=2)
+          [2.2.1.1] 3 member(s): X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+diag_main
+          Sub-clusters at level 4: 1 (elbow heuristic, max_k=2)
+            [2.2.1.1.1] 3 member(s): X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+diag_main
+      [2.3] 3 member(s): X_wins_col_3, X_wins_col_3+diag_main, X_wins_row_1+col_3
+      Sub-clusters at level 2: 1 (elbow heuristic, max_k=2)
+        [2.3.1] 3 member(s): X_wins_col_3, X_wins_col_3+diag_main, X_wins_row_1+col_3
+        Sub-clusters at level 3: 1 (elbow heuristic, max_k=2)
+          [2.3.1.1] 3 member(s): X_wins_col_3, X_wins_col_3+diag_main, X_wins_row_1+col_3
+          Sub-clusters at level 4: 1 (elbow heuristic, max_k=2)
+            [2.3.1.1.1] 3 member(s): X_wins_col_3, X_wins_col_3+diag_main, X_wins_row_1+col_3
+      [2.4] 4 member(s): X_wins_col_3+diag_anti, X_wins_diag_main+diag_anti, X_wins_row_3+col_3, X_wins_row_3+diag_anti
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [2.4.1] 3 member(s): X_wins_col_3+diag_anti, X_wins_diag_main+diag_anti, X_wins_row_3+diag_anti
+        Sub-clusters at level 3: 1 (elbow heuristic, max_k=2)
+          [2.4.1.1] 3 member(s): X_wins_col_3+diag_anti, X_wins_diag_main+diag_anti, X_wins_row_3+diag_anti
+          Sub-clusters at level 4: 1 (elbow heuristic, max_k=2)
+            [2.4.1.1.1] 3 member(s): X_wins_col_3+diag_anti, X_wins_diag_main+diag_anti, X_wins_row_3+diag_anti
+        [2.4.2] 1 member(s): X_wins_row_3+col_3
+
+  Cluster 3: 11 member(s) → O_wins_row_1, X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_anti, X_wins_diag_main, X_wins_row_2, X_wins_row_2+col_1, X_wins_row_2+col_2, X_wins_row_2+col_3, X_wins_row_2+diag_anti, X_wins_row_2+diag_main
+    Sub-clusters at level 1: 3 (elbow heuristic, max_k=3)
+      [3.1] 5 member(s): X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_anti, X_wins_row_2+col_1, X_wins_row_2+diag_anti
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [3.1.1] 3 member(s): X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_row_2+col_1
+        Sub-clusters at level 3: 1 (elbow heuristic, max_k=2)
+          [3.1.1.1] 3 member(s): X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_row_2+col_1
+          Sub-clusters at level 4: 1 (elbow heuristic, max_k=2)
+            [3.1.1.1.1] 3 member(s): X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_row_2+col_1
+        [3.1.2] 2 member(s): X_wins_diag_anti, X_wins_row_2+diag_anti
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+      [3.2] 5 member(s): X_wins_diag_main, X_wins_row_2, X_wins_row_2+col_2, X_wins_row_2+col_3, X_wins_row_2+diag_main
+      Sub-clusters at level 2: 2 (elbow heuristic, max_k=2)
+        [3.2.1] 2 member(s): X_wins_row_2, X_wins_row_2+col_2
+          Sub-clusters at level 4: 1 (trivial)
+        Sub-clusters at level 3: 1 (trivial)
+        [3.2.2] 3 member(s): X_wins_diag_main, X_wins_row_2+col_3, X_wins_row_2+diag_main
+        Sub-clusters at level 3: 2 (elbow heuristic, max_k=2)
+          [3.2.2.1] 2 member(s): X_wins_diag_main, X_wins_row_2+diag_main
+          Sub-clusters at level 4: 1 (trivial)
+          [3.2.2.2] 1 member(s): X_wins_row_2+col_3
+      [3.3] 1 member(s): O_wins_row_1
+
+================================================================================
+                  SECTION 7 — SUB-CLUSTER HIERARCHY (depth 5)                   
+================================================================================
+[1] (9 members total)
+  └─ [1.1] (3 members total)
+  └─   └─ [1.1.1] (2 members total)
+  └─   └─   └─ [1.1.1.1] (2 members total)
+  └─   └─   └─   └─ [1.1.1.1.1] (2 members): X_wins_col_1, X_wins_row_1+col_1
+  └─   └─ [1.1.2] (1 members): X_wins_row_1
+  └─ [1.2] (3 members total)
+  └─   └─ [1.2.1] (2 members total)
+  └─   └─   └─ [1.2.1.1] (2 members total)
+  └─   └─   └─   └─ [1.2.1.1.1] (2 members): O_wins_col_3, O_wins_row_3
+  └─   └─ [1.2.2] (1 members): O_wins_diag_anti
+  └─ [1.3] (3 members total)
+  └─   └─ [1.3.1] (2 members total)
+  └─   └─   └─ [1.3.1.1] (2 members total)
+  └─   └─   └─   └─ [1.3.1.1.1] (2 members): O_wins_col_1, O_wins_diag_main
+  └─   └─ [1.3.2] (1 members): O_wins_col_2
+[2] (20 members total)
+  └─ [2.1] (10 members total)
+  └─   └─ [2.1.1] (3 members total)
+  └─   └─   └─ [2.1.1.1] (2 members total)
+  └─   └─   └─   └─ [2.1.1.1.1] (2 members): X_wins_col_2+diag_anti, X_wins_row_1+diag_anti
+  └─   └─   └─ [2.1.1.2] (1 members): X_wins_row_3+col_2
+  └─   └─ [2.1.2] (3 members total)
+  └─   └─   └─ [2.1.2.1] (2 members total)
+  └─   └─   └─   └─ [2.1.2.1.1] (2 members): O_wins_row_2, in_progress
+  └─   └─   └─ [2.1.2.2] (1 members): draw
+  └─   └─ [2.1.3] (4 members total)
+  └─   └─   └─ [2.1.3.1] (3 members total)
+  └─   └─   └─   └─ [2.1.3.1.1] (3 members): X_wins_col_2, X_wins_col_2+diag_main, X_wins_row_1+col_2
+  └─   └─   └─ [2.1.3.2] (1 members): X_wins_row_1+diag_main
+  └─ [2.2] (3 members total)
+  └─   └─ [2.2.1] (3 members total)
+  └─   └─   └─ [2.2.1.1] (3 members total)
+  └─   └─   └─   └─ [2.2.1.1.1] (3 members): X_wins_row_3, X_wins_row_3+col_1, X_wins_row_3+diag_main
+  └─ [2.3] (3 members total)
+  └─   └─ [2.3.1] (3 members total)
+  └─   └─   └─ [2.3.1.1] (3 members total)
+  └─   └─   └─   └─ [2.3.1.1.1] (3 members): X_wins_col_3, X_wins_col_3+diag_main, X_wins_row_1+col_3
+  └─ [2.4] (4 members total)
+  └─   └─ [2.4.1] (3 members total)
+  └─   └─   └─ [2.4.1.1] (3 members total)
+  └─   └─   └─   └─ [2.4.1.1.1] (3 members): X_wins_col_3+diag_anti, X_wins_diag_main+diag_anti, X_wins_row_3+diag_anti
+  └─   └─ [2.4.2] (1 members): X_wins_row_3+col_3
+[3] (11 members total)
+  └─ [3.1] (5 members total)
+  └─   └─ [3.1.1] (3 members total)
+  └─   └─   └─ [3.1.1.1] (3 members total)
+  └─   └─   └─   └─ [3.1.1.1.1] (3 members): X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_row_2+col_1
+  └─   └─ [3.1.2] (2 members total)
+  └─   └─   └─ [3.1.2.1] (2 members total)
+  └─   └─   └─   └─ [3.1.2.1.1] (2 members): X_wins_diag_anti, X_wins_row_2+diag_anti
+  └─ [3.2] (5 members total)
+  └─   └─ [3.2.1] (2 members total)
+  └─   └─   └─ [3.2.1.1] (2 members total)
+  └─   └─   └─   └─ [3.2.1.1.1] (2 members): X_wins_row_2, X_wins_row_2+col_2
+  └─   └─ [3.2.2] (3 members total)
+  └─   └─   └─ [3.2.2.1] (2 members total)
+  └─   └─   └─   └─ [3.2.2.1.1] (2 members): X_wins_diag_main, X_wins_row_2+diag_main
+  └─   └─   └─ [3.2.2.2] (1 members): X_wins_row_2+col_3
+  └─ [3.3] (1 members): O_wins_row_1
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Sub-Cluster Hierarchy — Enhanced View
+────────────────────────────────────────────────────────────────────────────────
+  The boxes below show each cluster and sub-cluster. Each box contains the label [X.Y.Z], the member
+  count, and the sorted list of entities that belong to that node. Indentation shows parent-child
+  relationships — sub-clusters are shown below and indented relative to their parent.
+
+┌──────────────────────────────────────────────────┐
+│  [1]  9 members                                    │
+│ ────────────────────────────────────────────────── │
+│   O_wins_col_1, O_wins_col_2, O_wins_col_3         │
+│   O_wins_diag_anti, O_wins_diag_main               │
+│   O_wins_row_3, X_wins_col_1, X_wins_row_1         │
+│   X_wins_row_1+col_1                               │
+└──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [1.1]  3 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   X_wins_col_1, X_wins_row_1                       │
+  ├── │   X_wins_row_1+col_1                               │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [1.1.1]  2 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   X_wins_col_1, X_wins_row_1+col_1                 │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [1.1.1.1]  2 members                              │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   X_wins_col_1, X_wins_row_1+col_1                 │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └──   └── │  [1.1.1.1.1]  2 members                            │
+  ├──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └──   └── │   X_wins_col_1, X_wins_row_1+col_1                 │
+  ├──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [1.1.2]  1 member                                 │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   X_wins_row_1                                     │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [1.2]  3 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   O_wins_col_3, O_wins_diag_anti, O_wins_row_3     │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [1.2.1]  2 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   O_wins_col_3, O_wins_row_3                       │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [1.2.1.1]  2 members                              │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   O_wins_col_3, O_wins_row_3                       │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └──   └── │  [1.2.1.1.1]  2 members                            │
+  ├──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └──   └── │   O_wins_col_3, O_wins_row_3                       │
+  ├──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [1.2.2]  1 member                                 │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   O_wins_diag_anti                                 │
+  ├──   └── └──────────────────────────────────────────────────┘
+  └── ┌──────────────────────────────────────────────────┐
+  └── │  [1.3]  3 members                                  │
+  └── │ ────────────────────────────────────────────────── │
+  └── │   O_wins_col_1, O_wins_col_2, O_wins_diag_main     │
+  └── └──────────────────────────────────────────────────┘
+  └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├── │  [1.3.1]  2 members                                │
+  └──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├── │   O_wins_col_1, O_wins_diag_main                   │
+  └──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └── │  [1.3.1.1]  2 members                              │
+  └──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └── │   O_wins_col_1, O_wins_diag_main                   │
+  └──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └──   └── │  [1.3.1.1.1]  2 members                            │
+  └──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └──   └── │   O_wins_col_1, O_wins_diag_main                   │
+  └──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  └──   └── ┌──────────────────────────────────────────────────┐
+  └──   └── │  [1.3.2]  1 member                                 │
+  └──   └── │ ────────────────────────────────────────────────── │
+  └──   └── │   O_wins_col_2                                     │
+  └──   └── └──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│  [2]  20 members                                   │
+│ ────────────────────────────────────────────────── │
+│   O_wins_row_2, X_wins_col_2                       │
+│   X_wins_col_2+diag_anti                           │
+│   X_wins_col_2+diag_main, X_wins_col_3             │
+│   X_wins_col_3+diag_anti                           │
+│   X_wins_col_3+diag_main                           │
+│   X_wins_diag_main+diag_anti                       │
+│   X_wins_row_1+col_2, X_wins_row_1+col_3           │
+│   X_wins_row_1+diag_anti                           │
+│   X_wins_row_1+diag_main, X_wins_row_3             │
+│   X_wins_row_3+col_1, X_wins_row_3+col_2           │
+│   X_wins_row_3+col_3, X_wins_row_3+diag_anti       │
+│   X_wins_row_3+diag_main, draw, in_progress        │
+└──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [2.1]  10 members                                 │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   O_wins_row_2, X_wins_col_2                       │
+  ├── │   X_wins_col_2+diag_anti                           │
+  ├── │   X_wins_col_2+diag_main, X_wins_row_1+col_2       │
+  ├── │   X_wins_row_1+diag_anti                           │
+  ├── │   X_wins_row_1+diag_main, X_wins_row_3+col_2       │
+  ├── │   draw, in_progress                                │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [2.1.1]  3 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   X_wins_col_2+diag_anti                           │
+  ├──   ├── │   X_wins_row_1+diag_anti, X_wins_row_3+col_2       │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   ├── │  [2.1.1.1]  2 members                              │
+  ├──   ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├──   ├── │   X_wins_col_2+diag_anti                           │
+  ├──   ├──   ├── │   X_wins_row_1+diag_anti                           │
+  ├──   ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   ├──   └── │  [2.1.1.1.1]  2 members                            │
+  ├──   ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   ├──   └── │   X_wins_col_2+diag_anti                           │
+  ├──   ├──   ├──   └── │   X_wins_row_1+diag_anti                           │
+  ├──   ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [2.1.1.2]  1 member                               │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   X_wins_row_3+col_2                               │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [2.1.2]  3 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   O_wins_row_2, draw, in_progress                  │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   ├── │  [2.1.2.1]  2 members                              │
+  ├──   ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├──   ├── │   O_wins_row_2, in_progress                        │
+  ├──   ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   ├──   └── │  [2.1.2.1.1]  2 members                            │
+  ├──   ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   ├──   └── │   O_wins_row_2, in_progress                        │
+  ├──   ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [2.1.2.2]  1 member                               │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   draw                                             │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [2.1.3]  4 members                                │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   X_wins_col_2, X_wins_col_2+diag_main             │
+  ├──   └── │   X_wins_row_1+col_2, X_wins_row_1+diag_main       │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├── │  [2.1.3.1]  3 members                              │
+  ├──   └──   ├── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├── │   X_wins_col_2, X_wins_col_2+diag_main             │
+  ├──   └──   ├── │   X_wins_row_1+col_2                               │
+  ├──   └──   ├── └──────────────────────────────────────────────────┘
+  ├──   └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├──   └── │  [2.1.3.1.1]  3 members                            │
+  ├──   └──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├──   └── │   X_wins_col_2, X_wins_col_2+diag_main             │
+  ├──   └──   ├──   └── │   X_wins_row_1+col_2                               │
+  ├──   └──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └── │  [2.1.3.2]  1 member                               │
+  ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └── │   X_wins_row_1+diag_main                           │
+  ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [2.2]  3 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   X_wins_row_3, X_wins_row_3+col_1                 │
+  ├── │   X_wins_row_3+diag_main                           │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [2.2.1]  3 members                                │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   X_wins_row_3, X_wins_row_3+col_1                 │
+  ├──   └── │   X_wins_row_3+diag_main                           │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └── │  [2.2.1.1]  3 members                              │
+  ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └── │   X_wins_row_3, X_wins_row_3+col_1                 │
+  ├──   └──   └── │   X_wins_row_3+diag_main                           │
+  ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └──   └── │  [2.2.1.1.1]  3 members                            │
+  ├──   └──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └──   └── │   X_wins_row_3, X_wins_row_3+col_1                 │
+  ├──   └──   └──   └── │   X_wins_row_3+diag_main                           │
+  ├──   └──   └──   └── └──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [2.3]  3 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   X_wins_col_3, X_wins_col_3+diag_main             │
+  ├── │   X_wins_row_1+col_3                               │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [2.3.1]  3 members                                │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   X_wins_col_3, X_wins_col_3+diag_main             │
+  ├──   └── │   X_wins_row_1+col_3                               │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └── │  [2.3.1.1]  3 members                              │
+  ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └── │   X_wins_col_3, X_wins_col_3+diag_main             │
+  ├──   └──   └── │   X_wins_row_1+col_3                               │
+  ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └──   └── │  [2.3.1.1.1]  3 members                            │
+  ├──   └──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └──   └── │   X_wins_col_3, X_wins_col_3+diag_main             │
+  ├──   └──   └──   └── │   X_wins_row_1+col_3                               │
+  ├──   └──   └──   └── └──────────────────────────────────────────────────┘
+  └── ┌──────────────────────────────────────────────────┐
+  └── │  [2.4]  4 members                                  │
+  └── │ ────────────────────────────────────────────────── │
+  └── │   X_wins_col_3+diag_anti                           │
+  └── │   X_wins_diag_main+diag_anti                       │
+  └── │   X_wins_row_3+col_3, X_wins_row_3+diag_anti       │
+  └── └──────────────────────────────────────────────────┘
+  └──   ├── ┌──────────────────────────────────────────────────┐
+  └──   ├── │  [2.4.1]  3 members                                │
+  └──   ├── │ ────────────────────────────────────────────────── │
+  └──   ├── │   X_wins_col_3+diag_anti                           │
+  └──   ├── │   X_wins_diag_main+diag_anti                       │
+  └──   ├── │   X_wins_row_3+diag_anti                           │
+  └──   ├── └──────────────────────────────────────────────────┘
+  └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └── │  [2.4.1.1]  3 members                              │
+  └──   ├──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └── │   X_wins_col_3+diag_anti                           │
+  └──   ├──   └── │   X_wins_diag_main+diag_anti                       │
+  └──   ├──   └── │   X_wins_row_3+diag_anti                           │
+  └──   ├──   └── └──────────────────────────────────────────────────┘
+  └──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  └──   ├──   └──   └── │  [2.4.1.1.1]  3 members                            │
+  └──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  └──   ├──   └──   └── │   X_wins_col_3+diag_anti                           │
+  └──   ├──   └──   └── │   X_wins_diag_main+diag_anti                       │
+  └──   ├──   └──   └── │   X_wins_row_3+diag_anti                           │
+  └──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  └──   └── ┌──────────────────────────────────────────────────┐
+  └──   └── │  [2.4.2]  1 member                                 │
+  └──   └── │ ────────────────────────────────────────────────── │
+  └──   └── │   X_wins_row_3+col_3                               │
+  └──   └── └──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│  [3]  11 members                                   │
+│ ────────────────────────────────────────────────── │
+│   O_wins_row_1, X_wins_col_1+diag_anti             │
+│   X_wins_col_1+diag_main, X_wins_diag_anti         │
+│   X_wins_diag_main, X_wins_row_2                   │
+│   X_wins_row_2+col_1, X_wins_row_2+col_2           │
+│   X_wins_row_2+col_3, X_wins_row_2+diag_anti       │
+│   X_wins_row_2+diag_main                           │
+└──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [3.1]  5 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   X_wins_col_1+diag_anti                           │
+  ├── │   X_wins_col_1+diag_main, X_wins_diag_anti         │
+  ├── │   X_wins_row_2+col_1, X_wins_row_2+diag_anti       │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [3.1.1]  3 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   X_wins_col_1+diag_anti                           │
+  ├──   ├── │   X_wins_col_1+diag_main, X_wins_row_2+col_1       │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [3.1.1.1]  3 members                              │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   X_wins_col_1+diag_anti                           │
+  ├──   ├──   └── │   X_wins_col_1+diag_main, X_wins_row_2+col_1       │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └──   └── │  [3.1.1.1.1]  3 members                            │
+  ├──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └──   └── │   X_wins_col_1+diag_anti                           │
+  ├──   ├──   └──   └── │   X_wins_col_1+diag_main, X_wins_row_2+col_1       │
+  ├──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [3.1.2]  2 members                                │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   X_wins_diag_anti, X_wins_row_2+diag_anti         │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └── │  [3.1.2.1]  2 members                              │
+  ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └── │   X_wins_diag_anti, X_wins_row_2+diag_anti         │
+  ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └──   └── │  [3.1.2.1.1]  2 members                            │
+  ├──   └──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └──   └── │   X_wins_diag_anti, X_wins_row_2+diag_anti         │
+  ├──   └──   └──   └── └──────────────────────────────────────────────────┘
+  ├── ┌──────────────────────────────────────────────────┐
+  ├── │  [3.2]  5 members                                  │
+  ├── │ ────────────────────────────────────────────────── │
+  ├── │   X_wins_diag_main, X_wins_row_2                   │
+  ├── │   X_wins_row_2+col_2, X_wins_row_2+col_3           │
+  ├── │   X_wins_row_2+diag_main                           │
+  ├── └──────────────────────────────────────────────────┘
+  ├──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   ├── │  [3.2.1]  2 members                                │
+  ├──   ├── │ ────────────────────────────────────────────────── │
+  ├──   ├── │   X_wins_row_2, X_wins_row_2+col_2                 │
+  ├──   ├── └──────────────────────────────────────────────────┘
+  ├──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └── │  [3.2.1.1]  2 members                              │
+  ├──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └── │   X_wins_row_2, X_wins_row_2+col_2                 │
+  ├──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   ├──   └──   └── │  [3.2.1.1.1]  2 members                            │
+  ├──   ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   ├──   └──   └── │   X_wins_row_2, X_wins_row_2+col_2                 │
+  ├──   ├──   └──   └── └──────────────────────────────────────────────────┘
+  ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └── │  [3.2.2]  3 members                                │
+  ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └── │   X_wins_diag_main, X_wins_row_2+col_3             │
+  ├──   └── │   X_wins_row_2+diag_main                           │
+  ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   ├── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├── │  [3.2.2.1]  2 members                              │
+  ├──   └──   ├── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├── │   X_wins_diag_main, X_wins_row_2+diag_main         │
+  ├──   └──   ├── └──────────────────────────────────────────────────┘
+  ├──   └──   ├──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   ├──   └── │  [3.2.2.1.1]  2 members                            │
+  ├──   └──   ├──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   ├──   └── │   X_wins_diag_main, X_wins_row_2+diag_main         │
+  ├──   └──   ├──   └── └──────────────────────────────────────────────────┘
+  ├──   └──   └── ┌──────────────────────────────────────────────────┐
+  ├──   └──   └── │  [3.2.2.2]  1 member                               │
+  ├──   └──   └── │ ────────────────────────────────────────────────── │
+  ├──   └──   └── │   X_wins_row_2+col_3                               │
+  ├──   └──   └── └──────────────────────────────────────────────────┘
+  └── ┌──────────────────────────────────────────────────┐
+  └── │  [3.3]  1 member                                   │
+  └── │ ────────────────────────────────────────────────── │
+  └── │   O_wins_row_1                                     │
+  └── └──────────────────────────────────────────────────┘
+
+
+================================================================================
+                      SECTION 8 — CROSS-CATEGORY PATTERNS                       
+================================================================================
+  This section measures how consistently two category-level clusterings agree with each other. The
+  'Consistency' (also called the overlap score or Rand-like index) is computed by examining every
+  pair of entities and checking whether they are grouped together in BOTH category clusterings, or
+  separated in both. A score of 1.0 means perfect agreement — any two entities that share a cluster
+  under Category A also share a cluster under Category B. A score of 0.5 is chance-level (random). A
+  high consistency between two categories means the data behaves similarly when viewed through
+  either lens — entities that are alike in one dimension also tend to be alike in the other. A low
+  consistency means the two categories capture largely independent aspects of the data — knowing an
+  entity's group in Category A tells you little about where it will land in Category B.
+
+  Category A             Category B              Consistency
+  ────────────────────── ────────────────────── ────────────
+  Category_1             Category_2                   0.4923  (low)
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Category-Level Pearson Correlation
+────────────────────────────────────────────────────────────────────────────────
+  This sub-section computes the Pearson r between every pair of categories using each entity's
+  category strength score — defined as the L2 norm of that entity's normalised category feature
+  vector. A high r means entities that score strongly in one category also tend to score strongly in
+  the other (correlated design axes). A low or negative r means the two categories are largely
+  independent or even trade off against each other. r = +1.0 is perfect positive correlation; r =
+  −1.0 is perfect negative; r ≈ 0 means essentially no linear relationship.
+
+  Category A             Category B              Pearson r  Interpretation
+  ────────────────────── ────────────────────── ──────────  ──────────────────────────────
+  Category_1             Category_2                +0.9609  (strong positive)
+
+  The most correlated category pair is 'Category_1' and 'Category_2' (r = +0.9609): entities that
+  rank high on one of these dimensions tend to rank similarly on the other.
+  The least correlated pair is 'Category_1' and 'Category_2' (r = +0.9609): these two categories are
+  essentially independent design axes.
+
+================================================================================
+                   SECTION 9 — FEATURE IMPORTANCE BY CLUSTER                    
+================================================================================
+  Feature importance here is defined as the absolute difference between a cluster's mean normalised
+  value for a feature and the overall dataset mean for that feature. A high importance score means
+  the cluster is particularly distinctive on that dimension — its members have notably higher or
+  lower values compared to the rest of the dataset. Features near the top of the list are the
+  defining characteristics of that cluster. Features at the bottom are essentially the same as the
+  dataset average and do not help distinguish the cluster from the rest. The bar chart (█) next to
+  each score gives a quick visual sense of the magnitude.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 1  (9 members)
+────────────────────────────────────────────────────────────────────────────────
+  Rank   Feature                          Importance Score
+  ────── ────────────────────────────── ──────────────────
+  1      winner                                   0.883333  ██████████████████████████████
+  2      2_1                                      0.827778  ██████████████████████████████
+  3      1_2                                      0.727778  ██████████████████████████████
+  4      2_2                                      0.708333  ██████████████████████████████
+  5      3_3                                      0.666667  ██████████████████████████████
+  6      3_1                                      0.580556  █████████████████████████████
+  7      3_2                                      0.430556  █████████████████████
+  8      2_3                                      0.172222  ████████
+  9      1_1                                      0.105556  █████
+  10     1_3                                      0.086111  ████
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 2  (20 members)
+────────────────────────────────────────────────────────────────────────────────
+  Rank   Feature                          Importance Score
+  ────── ────────────────────────────── ──────────────────
+  1      2_1                                      0.850000  ██████████████████████████████
+  2      3_3                                      0.400000  ████████████████████
+  3      3_2                                      0.375000  ██████████████████
+  4      winner                                   0.250000  ████████████
+  5      3_1                                      0.225000  ███████████
+  6      2_3                                      0.200000  ██████████
+  7      1_3                                      0.125000  ██████
+  8      1_2                                      0.050000  ██
+  9      1_1                                      0.050000  ██
+  10     2_2                                      0.025000  █
+
+────────────────────────────────────────────────────────────────────────────────
+  Cluster 3  (11 members)
+────────────────────────────────────────────────────────────────────────────────
+  Rank   Feature                          Importance Score
+  ────── ────────────────────────────── ──────────────────
+  1      2_1                                      0.868182  ██████████████████████████████
+  2      1_2                                      0.686364  ██████████████████████████████
+  3      2_2                                      0.625000  ██████████████████████████████
+  4      3_2                                      0.329545  ████████████████
+  5      1_3                                      0.297727  ██████████████
+  6      winner                                   0.268182  █████████████
+  7      2_3                                      0.222727  ███████████
+  8      3_3                                      0.181818  █████████
+  9      1_1                                      0.177273  ████████
+  10     3_1                                      0.065909  ███
+
+================================================================================
+                        SECTION 10 — GENERATING HEATMAPS                        
+================================================================================
+
+  10a. Feature correlation heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_feature_correlation.png
+
+  10b. Cluster membership heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_cluster_membership.png
+
+  10b_raw. Raw-value cluster membership heatmaps …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_cluster_membership_raw.png
+
+  10c. Pairwise cosine similarity heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_pairwise_similarity.png
+
+  10d. Per-category cluster centroid heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_category_cluster_centroids.png
+
+  10d_raw. Raw per-category cluster centroid heatmaps …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_category_cluster_centroids_raw.png
+
+  10e. Per-category cluster membership heatmaps …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_cluster_membership_Category_1.png
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_cluster_membership_Category_2.png
+
+  10e-Category_1. Per-category heatmap for 'Category_1' …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_category_Category_1.png
+
+  10e-Category_2. Per-category heatmap for 'Category_2' …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_category_Category_2.png
+
+  10e_raw. Raw per-category cluster membership heatmaps …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_1_cluster_membership_raw.png
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_2_cluster_membership_raw.png
+
+  10e-i. [Category_1] Feature correlation heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_1_feature_correlation.png
+
+  10e-ii. [Category_1] Cluster membership heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_1_cluster_membership.png
+
+  10e-ii-raw. [Category_1] Raw cluster membership heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_1_cluster_membership_raw.png
+
+  10e-i. [Category_2] Feature correlation heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_2_feature_correlation.png
+
+  10e-ii. [Category_2] Cluster membership heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_2_cluster_membership.png
+
+  10e-ii-raw. [Category_2] Raw cluster membership heatmap …
+  ✓ Saved  →  output\tictactoe_with_winner\heatmap_Category_2_cluster_membership_raw.png
+
+================================================================================
+                      SECTION 11 — GENERATING DENDROGRAMS                       
+================================================================================
+
+
+================================================================================
+GENERATING DENDROGRAM
+================================================================================
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_output.png
+  (40 entities shown with font size 10)
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_output_custom.png
+  (40 entities shown with font size 10)
+✓ Saved custom-colored dendrogram to output\tictactoe_with_winner\dendrogram_output_custom.png
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_output_distinct.png
+  (40 entities shown with font size 10)
+✓ Saved distinct-palette dendrogram to output\tictactoe_with_winner\dendrogram_output_distinct.png
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_Category_1.png
+  (24 entities shown with font size 10)
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_Category_1_custom.png
+  (24 entities shown with font size 10)
+✓ Saved custom-colored dendrogram to output\tictactoe_with_winner\dendrogram_Category_1_custom.png
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_Category_2.png
+  (20 entities shown with font size 10)
+✓ Saved dendrogram to output\tictactoe_with_winner\dendrogram_Category_2_custom.png
+  (20 entities shown with font size 10)
+✓ Saved custom-colored dendrogram to output\tictactoe_with_winner\dendrogram_Category_2_custom.png
+
+================================================================================
+               SECTION 12 — AUTO-GENERATED ANALYSIS EXPLANATIONS                
+================================================================================
+  This section provides a natural-language narrative that ties together all of the numerical results
+  produced by earlier sections. Each sub-section is self-contained and refers back to the section
+  whose results it explains.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.1  Dataset Overview
+────────────────────────────────────────────────────────────────────────────────
+  The dataset contains 40 entities described by 10 numerical features. Standard deviation (std) is
+  used as the primary measure of variability — a high std means entities spread across a wide range
+  of values on that feature, so the feature does a better job of separating entities from one
+  another.
+
+  The features with the highest variability across entities are '2_1', '1_2', '1_3'. These are the
+  dimensions that differentiate entities the most and therefore drive the clustering results most
+  strongly. Conversely, 'winner', '1_1', '2_2' show the least variability, suggesting that most
+  entities share similar values in those dimensions — these features contribute less to
+  distinguishing individual profiles and have minimal effect on clustering. The feature with the
+  widest absolute raw range is '2_1' (range = 2.00, std = 1.00), pointing to the broadest spread of
+  raw values in that dimension.
+
+  The outlier analysis (Section 3) identified 0 entities with at least one feature value more than 3
+  standard deviations from the dataset mean (the 3σ rule). These entities have exceptional values on
+  specific stats that make them stand out from the crowd and may cause them to form their own small
+  clusters.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.2  Feature Relationships and Correlations
+────────────────────────────────────────────────────────────────────────────────
+  The Pearson correlation matrix (Section 3) summarises the linear relationships between all 10
+  features. A Pearson r of +1 means two features rise and fall perfectly in unison; −1 means one
+  rises as the other falls; 0 means they are completely unrelated.
+
+  The mean absolute correlation across all feature pairs is 0.1481, indicating that the features are
+  on average weakly correlated with each other overall. There are 0 feature pairs with a strong
+  positive correlation (r > 0.5) and 0 pairs with a strong negative correlation (r < −0.5).
+
+  The most strongly correlated pair is '1_2' and '3_3' (r = -0.3801). This negative correlation
+  implies that entities with a low '1_2' tend to have low '3_3'. Similarly, '1_2' and '3_1' are
+  strongly correlated (r = -0.3309), and '2_1' and '3_3' follow the same pattern (r = -0.3258).
+
+  At the opposite end, '3_1' and '3_3' are almost completely uncorrelated (r = +0.0000). This means
+  knowing an entity's value on '3_1' tells you essentially nothing about its value on '3_3'. These
+  two features capture independent aspects of entity design.
+
+  Pairs with high negative correlations are especially interesting in a game-design context: they
+  may reflect deliberate trade-offs where boosting one stat comes at the cost of another, or they
+  may reflect structural differences between melee and ranged archetypes.
+
+────────────────────────────────────────────────────────────────────────────────
+  12.3  Cluster Structure and Profiles
+────────────────────────────────────────────────────────────────────────────────
+  The hierarchical clustering algorithm (using the euclidean metric with average linkage) grouped
+  the 40 entities into 3 top-level clusters. Below is a brief profile of each cluster, explaining
+  what makes it distinctive.
+
+  Cluster 1 — 9 entities (22.5% of the dataset).
+    Example members: O_wins_col_1, O_wins_col_2, O_wins_col_3, O_wins_diag_anti, O_wins_diag_main,
+  O_wins_row_3 …and more.
+    What defines this cluster: its members are most different from the dataset average on these
+  features (sorted by deviation): 'winner' (below dataset average by Δ=0.883, cluster mean=-0.333 vs
+  dataset mean=0.550); '2_1' (above dataset average by Δ=0.828, cluster mean=0.778 vs dataset
+  mean=-0.050); '1_2' (above dataset average by Δ=0.728, cluster mean=0.778 vs dataset mean=0.050);
+  '2_2' (below dataset average by Δ=0.708, cluster mean=-0.333 vs dataset mean=0.375); '3_3' (below
+  dataset average by Δ=0.667, cluster mean=-0.667 vs dataset mean=0.000).
+    What blends in: the features closest to the dataset average within this cluster are '1_3'
+  (Δ=0.0861), '1_1' (Δ=0.1056), '2_3' (Δ=0.1722) — the cluster is unremarkable on these.
+    Cohesion: the cluster is spread out internally (mean intra-cluster std = 0.7872). A lower std
+  means members are very alike; a higher std means there is more internal diversity.
+
+  Cluster 2 — 20 entities (50.0% of the dataset).
+    Example members: O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti, X_wins_col_2+diag_main,
+  X_wins_col_3, X_wins_col_3+diag_anti …and more.
+    What defines this cluster: its members are most different from the dataset average on these
+  features (sorted by deviation): '2_1' (below dataset average by Δ=0.850, cluster mean=-0.900 vs
+  dataset mean=-0.050); '3_3' (above dataset average by Δ=0.400, cluster mean=0.400 vs dataset
+  mean=0.000); '3_2' (above dataset average by Δ=0.375, cluster mean=0.250 vs dataset mean=-0.125);
+  'winner' (above dataset average by Δ=0.250, cluster mean=0.800 vs dataset mean=0.550); '3_1'
+  (above dataset average by Δ=0.225, cluster mean=0.250 vs dataset mean=0.025).
+    What blends in: the features closest to the dataset average within this cluster are '2_2'
+  (Δ=0.0250), '1_1' (Δ=0.0500), '1_2' (Δ=0.0500) — the cluster is unremarkable on these.
+    Cohesion: the cluster is spread out internally (mean intra-cluster std = 0.8387). A lower std
+  means members are very alike; a higher std means there is more internal diversity.
+
+  Cluster 3 — 11 entities (27.5% of the dataset).
+    Example members: O_wins_row_1, X_wins_col_1+diag_anti, X_wins_col_1+diag_main, X_wins_diag_anti,
+  X_wins_diag_main, X_wins_row_2 …and more.
+    What defines this cluster: its members are most different from the dataset average on these
+  features (sorted by deviation): '2_1' (above dataset average by Δ=0.868, cluster mean=0.818 vs
+  dataset mean=-0.050); '1_2' (below dataset average by Δ=0.686, cluster mean=-0.636 vs dataset
+  mean=0.050); '2_2' (above dataset average by Δ=0.625, cluster mean=1.000 vs dataset mean=0.375);
+  '3_2' (below dataset average by Δ=0.330, cluster mean=-0.455 vs dataset mean=-0.125); '1_3' (below
+  dataset average by Δ=0.298, cluster mean=-0.273 vs dataset mean=0.025).
+    What blends in: the features closest to the dataset average within this cluster are '3_1'
+  (Δ=0.0659), '1_1' (Δ=0.1773), '3_3' (Δ=0.1818) — the cluster is unremarkable on these.
+    Cohesion: the cluster is spread out internally (mean intra-cluster std = 0.7630). A lower std
+  means members are very alike; a higher std means there is more internal diversity.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  12.4  Relationships Between Clusters
+────────────────────────────────────────────────────────────────────────────────
+  Cluster centroids are the 'average entity' of each cluster in the normalised feature space. The
+  Euclidean distance between two centroids measures how different the two groups are in terms of
+  their average feature profile.
+
+  Among the 3 top-level clusters, the closest pair of cluster centroids belongs to Cluster 2 and
+  Cluster 3 (centroid distance = 2.2774). These two groups are the most similar overall — their
+  average profiles overlap significantly, suggesting they represent adjacent archetypes in the data.
+
+  The most distinct pair is Cluster 1 and Cluster 2 (centroid distance = 2.7576). This pair
+  represents the two most polarised archetypes in the dataset — their average feature profiles are
+  as far apart as possible in the multi-dimensional space.
+
+  All pairwise centroid distances (ascending):
+    Cluster 2 (e.g. O_wins_row_2) ↔ Cluster 3 (e.g. O_wins_row_1):  centroid distance = 2.2774
+    Cluster 1 (e.g. O_wins_col_1) ↔ Cluster 3 (e.g. O_wins_row_1):  centroid distance = 2.4491
+    Cluster 1 (e.g. O_wins_col_1) ↔ Cluster 2 (e.g. O_wins_row_2):  centroid distance = 2.7576
+
+────────────────────────────────────────────────────────────────────────────────
+  12.5  Category-Level Patterns
+────────────────────────────────────────────────────────────────────────────────
+  Category-level clustering analyses entities on sub-sets of features. The consistency score
+  (Section 8) between two categories measures how often any given pair of entities ends up in the
+  same cluster under both category lenses. A score near 1.0 means the two categories produce nearly
+  identical groupings; near 0.5 is chance level.
+
+  The two most consistent categories are 'Category_1' and 'Category_2' (overlap = 0.4923). Entities
+  that are grouped together by one of these lenses also tend to be grouped together by the other —
+  these dimensions capture correlated aspects of entity design.
+
+  The two least consistent categories are 'Category_1' and 'Category_2' (overlap = 0.4923).
+  Groupings driven by 'Category_1' and 'Category_2' are largely independent of each other — an
+  entity's group in one of these dimensions gives little information about where it will land in the
+  other.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  12.6  Sub-Cluster Structure
+────────────────────────────────────────────────────────────────────────────────
+  The sub-cluster analysis (Sections 7 and 'CLUSTERING WITH SUB-CLUSTERS') recursively splits each
+  top-level cluster into finer groupings. At each level the elbow heuristic looks for the largest
+  gap in merge distances to decide how many sub-groups to form. If a node is too small to split
+  meaningfully, it is marked as 'trivial' and not subdivided further.
+
+  Cluster 1 (9 members) has 3 direct sub-clusters expanding into 6 leaf groups. Its immediate sub-
+  groups are: sub-cluster 1.1 (3 members: X_wins_col_1, X_wins_row_1, X_wins_row_1+col_1); sub-
+  cluster 1.2 (3 members: O_wins_col_3, O_wins_diag_anti, O_wins_row_3); sub-cluster 1.3 (3 members:
+  O_wins_col_1, O_wins_col_2, O_wins_diag_main).
+    At the finest level of subdivision, the 6 leaf groups contain a total of 9 distinct entities.
+  Each leaf group represents the most specific sub-type found within Cluster 1 by the hierarchical
+  clustering algorithm.
+
+  Cluster 2 (20 members) has 4 direct sub-clusters expanding into 10 leaf groups. Its immediate sub-
+  groups are: sub-cluster 2.1 (10 members: O_wins_row_2, X_wins_col_2, X_wins_col_2+diag_anti,
+  X_wins_col_2+diag_main…); sub-cluster 2.2 (3 members: X_wins_row_3, X_wins_row_3+col_1,
+  X_wins_row_3+diag_main); sub-cluster 2.3 (3 members: X_wins_col_3, X_wins_col_3+diag_main,
+  X_wins_row_1+col_3); sub-cluster 2.4 (4 members: X_wins_col_3+diag_anti,
+  X_wins_diag_main+diag_anti, X_wins_row_3+col_3, X_wins_row_3+diag_anti).
+    At the finest level of subdivision, the 10 leaf groups contain a total of 20 distinct entities.
+  Each leaf group represents the most specific sub-type found within Cluster 2 by the hierarchical
+  clustering algorithm.
+
+  Cluster 3 (11 members) has 3 direct sub-clusters expanding into 6 leaf groups. Its immediate sub-
+  groups are: sub-cluster 3.1 (5 members: X_wins_col_1+diag_anti, X_wins_col_1+diag_main,
+  X_wins_diag_anti, X_wins_row_2+col_1…); sub-cluster 3.2 (5 members: X_wins_diag_main,
+  X_wins_row_2, X_wins_row_2+col_2, X_wins_row_2+col_3…); sub-cluster 3.3 (1 members: O_wins_row_1).
+    At the finest level of subdivision, the 6 leaf groups contain a total of 11 distinct entities.
+  Each leaf group represents the most specific sub-type found within Cluster 3 by the hierarchical
+  clustering algorithm.
+
+
+────────────────────────────────────────────────────────────────────────────────
+  12.7  Notable Items — Extreme Entities
+────────────────────────────────────────────────────────────────────────────────
+  The normalised L2 norm of an entity's feature vector is a single number that summarises how
+  'extreme' it is across all features simultaneously. After min-max normalisation each feature lies
+  in [0, 1], so the L2 norm equals the Euclidean distance from the all-zeros origin in the
+  normalised space. A large norm → high values on many features; a small norm → consistently low
+  values.
+
+  Entity 'X_wins_col_1' has the largest normalised feature vector magnitude (L2 = 3.1623), making it
+  the most extreme across all features simultaneously. It sits at the outer edge of the data cloud.
+  Entity 'in_progress' has the smallest magnitude (L2 = 1.7321), suggesting consistently low
+  normalised values across most features.
+
+  Pairwise similarity extremes (from Section 4, using the euclidean metric):
+    Most similar pair : 'O_wins_col_3' and 'O_wins_row_3' (distance = 1.4142). These two entities
+  are almost interchangeable in their normalised feature profile — they could be considered
+  statistical twins.
+    Most dissimilar pair: 'O_wins_row_3' and 'X_wins_row_3+col_3' (distance = 6.0828). These two
+  entities represent opposite extremes in the feature space — their profiles differ the most across
+  all dimensions.
+
+  The mean pairwise euclidean distance across all 780 entity pairs is 4.2122. A lower mean distance
+  suggests entities are generally more similar to each other; a higher value indicates the dataset
+  spans a broader range of profiles.
+
+✓ Results exported to output\tictactoe_with_winner\comprehensive_results_output.json
+
+████████████████████████████████████████████████████████████████████████████████
+                               ANALYSIS COMPLETE                                
+████████████████████████████████████████████████████████████████████████████████
+  All plots saved to:  D:\info\python\Pairing-Finder-with-Genetic-Tree-Visualisation\output\tictactoe_with_winner/
+  Report saved to:     D:\info\python\Pairing-Finder-with-Genetic-Tree-Visualisation\output\tictactoe_with_winner\comprehensive_analysis_report.txt
+  Sections completed:  1 Raw data, 2 Summary, 3 Global stats,
+                       4 Pairwise similarity, 5 Cluster profiles,
+                       6 Category clusters, 7 Sub-clusters,
+                       8 Cross-category, 9 Feature importance,
+                      10 Heatmaps, 11 Dendrograms, 12 Explanations

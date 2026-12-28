@@ -1,0 +1,675 @@
+{
+  "full_clusters": {
+    "cluster_2": [
+      "in_progress",
+      "O_wins_col_3",
+      "O_wins_diag_anti",
+      "O_wins_row_2",
+      "O_wins_row_3",
+      "X_wins_col_1",
+      "X_wins_col_2",
+      "X_wins_col_2+diag_anti",
+      "X_wins_col_2+diag_main",
+      "X_wins_diag_main",
+      "X_wins_diag_main+diag_anti",
+      "X_wins_row_1",
+      "X_wins_row_1+col_1",
+      "X_wins_row_1+col_2",
+      "X_wins_row_1+diag_anti",
+      "X_wins_row_1+diag_main",
+      "X_wins_row_2",
+      "X_wins_row_2+col_2",
+      "X_wins_row_3+col_2",
+      "draw"
+    ],
+    "cluster_3": [
+      "O_wins_col_1",
+      "O_wins_col_2",
+      "O_wins_diag_main",
+      "X_wins_col_1+diag_anti",
+      "X_wins_col_1+diag_main",
+      "X_wins_col_3",
+      "X_wins_col_3+diag_anti",
+      "X_wins_col_3+diag_main",
+      "X_wins_diag_anti",
+      "X_wins_row_1+col_3",
+      "X_wins_row_2+col_1",
+      "X_wins_row_2+col_3",
+      "X_wins_row_2+diag_anti",
+      "X_wins_row_2+diag_main"
+    ],
+    "cluster_1": [
+      "O_wins_row_1",
+      "X_wins_row_3",
+      "X_wins_row_3+col_1",
+      "X_wins_row_3+col_3",
+      "X_wins_row_3+diag_anti",
+      "X_wins_row_3+diag_main"
+    ]
+  },
+  "category_clusters": {
+    "Category_1": {
+      "cluster_1": [
+        "in_progress",
+        "O_wins_col_2",
+        "X_wins_col_1+diag_anti",
+        "O_wins_col_3",
+        "O_wins_diag_anti",
+        "O_wins_row_3",
+        "X_wins_col_1",
+        "X_wins_diag_main",
+        "O_wins_row_2",
+        "X_wins_col_2",
+        "X_wins_col_2+diag_main",
+        "draw",
+        "X_wins_col_1+diag_main",
+        "X_wins_row_2",
+        "X_wins_row_2+col_1",
+        "X_wins_row_2+diag_main",
+        "X_wins_row_3+col_1",
+        "X_wins_row_1",
+        "X_wins_row_1+col_1",
+        "X_wins_row_1+col_2",
+        "X_wins_row_1+col_3",
+        "X_wins_row_1+diag_anti",
+        "X_wins_row_1+diag_main",
+        "X_wins_row_3",
+        "X_wins_row_3+diag_main"
+      ],
+      "cluster_3": [
+        "O_wins_col_1",
+        "X_wins_col_2+diag_anti",
+        "O_wins_diag_main",
+        "X_wins_col_3",
+        "X_wins_col_3+diag_main",
+        "X_wins_diag_anti",
+        "X_wins_diag_main+diag_anti",
+        "X_wins_col_3+diag_anti",
+        "X_wins_row_3+col_3",
+        "X_wins_row_3+diag_anti",
+        "X_wins_row_2+col_3",
+        "X_wins_row_2+diag_anti"
+      ],
+      "cluster_2": [
+        "O_wins_row_1",
+        "X_wins_row_2+col_2",
+        "X_wins_row_3+col_2"
+      ]
+    },
+    "Category_2": {
+      "cluster_3": [
+        "in_progress",
+        "O_wins_col_1",
+        "O_wins_col_2",
+        "O_wins_diag_anti",
+        "O_wins_col_3",
+        "O_wins_diag_main",
+        "O_wins_row_3",
+        "X_wins_col_2",
+        "X_wins_row_2",
+        "X_wins_row_2+col_2",
+        "X_wins_col_2+diag_main",
+        "X_wins_col_3+diag_main",
+        "X_wins_row_2+col_3",
+        "X_wins_row_2+diag_main",
+        "X_wins_diag_main",
+        "X_wins_row_1+diag_main",
+        "X_wins_row_1",
+        "X_wins_row_1+col_2",
+        "X_wins_row_1+col_3"
+      ],
+      "cluster_1": [
+        "O_wins_row_1",
+        "O_wins_row_2",
+        "X_wins_col_2+diag_anti",
+        "X_wins_col_3",
+        "X_wins_row_3",
+        "X_wins_row_3+col_3",
+        "X_wins_row_3+col_1",
+        "X_wins_row_3+col_2",
+        "X_wins_row_3+diag_anti",
+        "X_wins_row_3+diag_main"
+      ],
+      "cluster_2": [
+        "X_wins_col_1",
+        "X_wins_col_1+diag_anti",
+        "X_wins_row_1+diag_anti",
+        "X_wins_col_1+diag_main",
+        "X_wins_diag_main+diag_anti",
+        "X_wins_col_3+diag_anti",
+        "X_wins_diag_anti",
+        "X_wins_row_2+col_1",
+        "X_wins_row_2+diag_anti",
+        "draw",
+        "X_wins_row_1+col_1"
+      ]
+    }
+  },
+  "subcluster_tree": {
+    "cluster_1": {
+      "members": [
+        "O_wins_row_1",
+        "X_wins_row_3",
+        "X_wins_row_3+col_1",
+        "X_wins_row_3+col_3",
+        "X_wins_row_3+diag_anti",
+        "X_wins_row_3+diag_main"
+      ],
+      "subclusters": {
+        "1": {
+          "members": [
+            "X_wins_row_3+col_3",
+            "X_wins_row_3+diag_anti"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_row_3+col_3",
+                "X_wins_row_3+diag_anti"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_row_3+col_3",
+                    "X_wins_row_3+diag_anti"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_row_3+col_3",
+                        "X_wins_row_3+diag_anti"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "members": [
+            "O_wins_row_1",
+            "X_wins_row_3",
+            "X_wins_row_3+col_1",
+            "X_wins_row_3+diag_main"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_row_3",
+                "X_wins_row_3+col_1",
+                "X_wins_row_3+diag_main"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_row_3",
+                    "X_wins_row_3+col_1",
+                    "X_wins_row_3+diag_main"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_row_3",
+                        "X_wins_row_3+col_1",
+                        "X_wins_row_3+diag_main"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "O_wins_row_1"
+              ],
+              "subclusters": {}
+            }
+          }
+        }
+      }
+    },
+    "cluster_2": {
+      "members": [
+        "in_progress",
+        "O_wins_col_3",
+        "O_wins_diag_anti",
+        "O_wins_row_2",
+        "O_wins_row_3",
+        "X_wins_col_1",
+        "X_wins_col_2",
+        "X_wins_col_2+diag_anti",
+        "X_wins_col_2+diag_main",
+        "X_wins_diag_main",
+        "X_wins_diag_main+diag_anti",
+        "X_wins_row_1",
+        "X_wins_row_1+col_1",
+        "X_wins_row_1+col_2",
+        "X_wins_row_1+diag_anti",
+        "X_wins_row_1+diag_main",
+        "X_wins_row_2",
+        "X_wins_row_2+col_2",
+        "X_wins_row_3+col_2",
+        "draw"
+      ],
+      "subclusters": {
+        "1": {
+          "members": [
+            "X_wins_col_2+diag_anti",
+            "X_wins_diag_main+diag_anti",
+            "X_wins_row_1+diag_anti",
+            "X_wins_row_1+diag_main"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_col_2+diag_anti",
+                "X_wins_row_1+diag_anti"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_col_2+diag_anti",
+                    "X_wins_row_1+diag_anti"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_col_2+diag_anti",
+                        "X_wins_row_1+diag_anti"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "X_wins_diag_main+diag_anti",
+                "X_wins_row_1+diag_main"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_diag_main+diag_anti",
+                    "X_wins_row_1+diag_main"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_diag_main+diag_anti",
+                        "X_wins_row_1+diag_main"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "members": [
+            "in_progress",
+            "O_wins_row_2",
+            "X_wins_col_2",
+            "X_wins_col_2+diag_main",
+            "X_wins_row_1+col_2",
+            "X_wins_row_3+col_2",
+            "draw"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "in_progress",
+                "O_wins_row_2",
+                "X_wins_col_2",
+                "X_wins_col_2+diag_main",
+                "X_wins_row_1+col_2",
+                "draw"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "in_progress",
+                    "O_wins_row_2",
+                    "X_wins_col_2",
+                    "X_wins_col_2+diag_main",
+                    "X_wins_row_1+col_2"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "in_progress",
+                        "O_wins_row_2",
+                        "X_wins_col_2+diag_main"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "X_wins_col_2",
+                        "X_wins_row_1+col_2"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "draw"
+                  ],
+                  "subclusters": {}
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "X_wins_row_3+col_2"
+              ],
+              "subclusters": {}
+            }
+          }
+        },
+        "3": {
+          "members": [
+            "X_wins_row_1",
+            "X_wins_row_1+col_1"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_row_1",
+                "X_wins_row_1+col_1"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_row_1",
+                    "X_wins_row_1+col_1"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_row_1",
+                        "X_wins_row_1+col_1"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "4": {
+          "members": [
+            "O_wins_col_3",
+            "O_wins_diag_anti",
+            "O_wins_row_3",
+            "X_wins_col_1",
+            "X_wins_diag_main",
+            "X_wins_row_2",
+            "X_wins_row_2+col_2"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_row_2",
+                "X_wins_row_2+col_2"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_row_2",
+                    "X_wins_row_2+col_2"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_row_2",
+                        "X_wins_row_2+col_2"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "O_wins_col_3",
+                "O_wins_diag_anti",
+                "O_wins_row_3",
+                "X_wins_col_1",
+                "X_wins_diag_main"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "O_wins_diag_anti",
+                    "X_wins_col_1"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "O_wins_diag_anti",
+                        "X_wins_col_1"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "O_wins_col_3",
+                    "O_wins_row_3",
+                    "X_wins_diag_main"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "O_wins_col_3",
+                        "O_wins_row_3"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "X_wins_diag_main"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cluster_3": {
+      "members": [
+        "O_wins_col_1",
+        "O_wins_col_2",
+        "O_wins_diag_main",
+        "X_wins_col_1+diag_anti",
+        "X_wins_col_1+diag_main",
+        "X_wins_col_3",
+        "X_wins_col_3+diag_anti",
+        "X_wins_col_3+diag_main",
+        "X_wins_diag_anti",
+        "X_wins_row_1+col_3",
+        "X_wins_row_2+col_1",
+        "X_wins_row_2+col_3",
+        "X_wins_row_2+diag_anti",
+        "X_wins_row_2+diag_main"
+      ],
+      "subclusters": {
+        "1": {
+          "members": [
+            "X_wins_col_1+diag_anti",
+            "X_wins_col_1+diag_main",
+            "X_wins_col_3+diag_anti",
+            "X_wins_col_3+diag_main",
+            "X_wins_diag_anti",
+            "X_wins_row_2+col_1",
+            "X_wins_row_2+col_3",
+            "X_wins_row_2+diag_anti",
+            "X_wins_row_2+diag_main"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_col_3+diag_anti",
+                "X_wins_col_3+diag_main",
+                "X_wins_diag_anti",
+                "X_wins_row_2+col_3",
+                "X_wins_row_2+diag_anti"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_col_3+diag_anti",
+                    "X_wins_col_3+diag_main",
+                    "X_wins_diag_anti"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_col_3+diag_anti",
+                        "X_wins_col_3+diag_main",
+                        "X_wins_diag_anti"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "X_wins_row_2+col_3",
+                    "X_wins_row_2+diag_anti"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_row_2+col_3",
+                        "X_wins_row_2+diag_anti"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "X_wins_col_1+diag_anti",
+                "X_wins_col_1+diag_main",
+                "X_wins_row_2+col_1",
+                "X_wins_row_2+diag_main"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_col_1+diag_anti",
+                    "X_wins_col_1+diag_main",
+                    "X_wins_row_2+col_1"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_col_1+diag_anti",
+                        "X_wins_col_1+diag_main",
+                        "X_wins_row_2+col_1"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "X_wins_row_2+diag_main"
+                  ],
+                  "subclusters": {}
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "members": [
+            "O_wins_col_2",
+            "X_wins_col_3",
+            "X_wins_row_1+col_3"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "X_wins_col_3",
+                "X_wins_row_1+col_3"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "X_wins_col_3",
+                    "X_wins_row_1+col_3"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "X_wins_col_3",
+                        "X_wins_row_1+col_3"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "O_wins_col_2"
+              ],
+              "subclusters": {}
+            }
+          }
+        },
+        "3": {
+          "members": [
+            "O_wins_col_1",
+            "O_wins_diag_main"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "O_wins_col_1",
+                "O_wins_diag_main"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "O_wins_col_1",
+                    "O_wins_diag_main"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "O_wins_col_1",
+                        "O_wins_diag_main"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

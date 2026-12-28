@@ -1,0 +1,1195 @@
+{
+  "full_clusters": {
+    "cluster_1": [
+      "Albedo",
+      "Alhaitham",
+      "Aloy",
+      "Amber",
+      "Arataki Itto",
+      "Arlecchino",
+      "Baizhu",
+      "Barbara",
+      "Beidou",
+      "Bennett",
+      "Candace",
+      "Charlotte",
+      "Chevreuse",
+      "Chiori",
+      "Chongyun",
+      "Clorinde",
+      "Collei",
+      "Cyno",
+      "Dehya",
+      "Diluc",
+      "Diona",
+      "Dori",
+      "Emilie",
+      "Eula",
+      "Faruzan",
+      "Fischl",
+      "Freminet",
+      "Furina",
+      "Gaming",
+      "Ganyu",
+      "Gorou",
+      "Jean",
+      "Kaedehara Kazuha",
+      "Kaeya",
+      "Kamisato Ayaka",
+      "Kamisato Ayato",
+      "Kaveh",
+      "Keqing",
+      "Kirara",
+      "Klee",
+      "Kujou Sara",
+      "Kuki Shinobu",
+      "Yaoyao",
+      "Layla",
+      "Lisa",
+      "Lynette",
+      "Lyney",
+      "Mika",
+      "Mona",
+      "Nahida",
+      "Navia",
+      "Neuvillette",
+      "Nilou",
+      "Ningguang",
+      "Noelle",
+      "Qiqi",
+      "Raiden Shogun",
+      "Razor",
+      "Rosaria",
+      "Sangonomiya Kokomi",
+      "Sayu",
+      "Sethos",
+      "Shenhe",
+      "Shikanoin Heizou",
+      "Sigewinne",
+      "Sucrose",
+      "Tartaglia",
+      "Thoma",
+      "Tighnari",
+      "Traveler (Aether, Anemo)",
+      "Traveler (Aether, Dendro)",
+      "Traveler (Aether, Electro)",
+      "Traveler (Aether, Geo)",
+      "Traveler (Aether, Hydro)",
+      "Traveler (Lumine, Anemo)",
+      "Traveler (Lumine, Dendro)",
+      "Traveler (Lumine, Electro)",
+      "Traveler (Lumine, Geo)",
+      "Traveler (Lumine, Hydro)",
+      "Venti",
+      "Wanderer",
+      "Wriothesley",
+      "Xiangling",
+      "Xianyun",
+      "Xiao",
+      "Xingqiu",
+      "Xinyan",
+      "Yae Miko",
+      "Yanfei",
+      "Yelan",
+      "Yoimiya",
+      "Yun Jin",
+      "Zhongli"
+    ],
+    "cluster_2": [
+      "Hu Tao"
+    ]
+  },
+  "category_clusters": {
+    "Constitution": {
+      "cluster_6": [
+        "Albedo",
+        "Eula",
+        "Alhaitham",
+        "Baizhu",
+        "Arataki Itto",
+        "Kamisato Ayaka",
+        "Arlecchino",
+        "Keqing",
+        "Tartaglia",
+        "Beidou",
+        "Clorinde",
+        "Diluc",
+        "Emilie",
+        "Kaedehara Kazuha",
+        "Sigewinne",
+        "Raiden Shogun",
+        "Sangonomiya Kokomi",
+        "Wriothesley"
+      ],
+      "cluster_1": [
+        "Aloy",
+        "Candace",
+        "Charlotte",
+        "Chiori",
+        "Chongyun",
+        "Gaming",
+        "Kaeya",
+        "Layla",
+        "Lyney",
+        "Shikanoin Heizou",
+        "Tighnari",
+        "Traveler (Aether, Anemo)",
+        "Traveler (Aether, Dendro)",
+        "Traveler (Aether, Electro)",
+        "Traveler (Aether, Geo)",
+        "Traveler (Aether, Hydro)",
+        "Traveler (Lumine, Anemo)",
+        "Traveler (Lumine, Dendro)",
+        "Traveler (Lumine, Electro)",
+        "Traveler (Lumine, Geo)",
+        "Traveler (Lumine, Hydro)",
+        "Xiangling",
+        "Xinyan",
+        "Yun Jin"
+      ],
+      "cluster_2": [
+        "Amber",
+        "Barbara",
+        "Ningguang",
+        "Sethos",
+        "Collei",
+        "Diona",
+        "Gorou",
+        "Kujou Sara",
+        "Lisa",
+        "Faruzan",
+        "Fischl",
+        "Ganyu",
+        "Klee",
+        "Mona",
+        "Xianyun",
+        "Nahida",
+        "Sucrose",
+        "Thoma",
+        "Venti",
+        "Wanderer",
+        "Xingqiu",
+        "Yae Miko",
+        "Yanfei",
+        "Yoimiya"
+      ],
+      "cluster_5": [
+        "Bennett",
+        "Chevreuse",
+        "Razor",
+        "Cyno",
+        "Dori",
+        "Lynette",
+        "Freminet",
+        "Kaveh",
+        "Kirara",
+        "Kuki Shinobu",
+        "Yaoyao",
+        "Mika",
+        "Navia",
+        "Noelle",
+        "Qiqi",
+        "Rosaria",
+        "Sayu",
+        "Xiao"
+      ],
+      "cluster_4": [
+        "Dehya",
+        "Furina",
+        "Hu Tao",
+        "Nilou"
+      ],
+      "cluster_3": [
+        "Jean",
+        "Zhongli",
+        "Neuvillette",
+        "Yelan"
+      ],
+      "cluster_8": [
+        "Kamisato Ayato"
+      ],
+      "cluster_7": [
+        "Shenhe"
+      ]
+    },
+    "Defense": {
+      "cluster_1": [
+        "Albedo",
+        "Hu Tao",
+        "Cyno"
+      ],
+      "cluster_3": [
+        "Alhaitham",
+        "Arlecchino",
+        "Bennett",
+        "Clorinde",
+        "Diluc",
+        "Kamisato Ayaka",
+        "Eula",
+        "Jean",
+        "Kamisato Ayato",
+        "Kaedehara Kazuha",
+        "Kaeya",
+        "Kaveh",
+        "Kuki Shinobu",
+        "Yaoyao",
+        "Keqing",
+        "Xiao",
+        "Navia",
+        "Noelle",
+        "Xinyan",
+        "Raiden Shogun",
+        "Razor",
+        "Thoma",
+        "Sayu",
+        "Shenhe",
+        "Tartaglia",
+        "Wriothesley",
+        "Xingqiu"
+      ],
+      "cluster_5": [
+        "Aloy",
+        "Barbara",
+        "Xiangling",
+        "Beidou",
+        "Chongyun",
+        "Gorou",
+        "Candace",
+        "Furina",
+        "Layla",
+        "Mona",
+        "Sangonomiya Kokomi",
+        "Shikanoin Heizou",
+        "Traveler (Aether, Anemo)",
+        "Traveler (Aether, Dendro)",
+        "Traveler (Aether, Electro)",
+        "Traveler (Aether, Geo)",
+        "Traveler (Aether, Hydro)",
+        "Traveler (Lumine, Anemo)",
+        "Traveler (Lumine, Dendro)",
+        "Traveler (Lumine, Electro)",
+        "Traveler (Lumine, Geo)",
+        "Traveler (Lumine, Hydro)",
+        "Venti"
+      ],
+      "cluster_8": [
+        "Amber",
+        "Diona",
+        "Chevreuse",
+        "Collei",
+        "Dehya",
+        "Faruzan",
+        "Fischl",
+        "Ganyu",
+        "Klee",
+        "Kujou Sara",
+        "Nahida",
+        "Tighnari",
+        "Wanderer",
+        "Yanfei",
+        "Yoimiya"
+      ],
+      "cluster_2": [
+        "Arataki Itto",
+        "Chiori",
+        "Qiqi"
+      ],
+      "cluster_6": [
+        "Baizhu",
+        "Sigewinne"
+      ],
+      "cluster_7": [
+        "Charlotte",
+        "Kirara",
+        "Lisa",
+        "Ningguang",
+        "Lyney",
+        "Neuvillette",
+        "Sethos",
+        "Xianyun",
+        "Yae Miko",
+        "Yelan"
+      ],
+      "cluster_4": [
+        "Dori",
+        "Emilie",
+        "Freminet",
+        "Gaming",
+        "Sucrose",
+        "Lynette",
+        "Mika",
+        "Nilou",
+        "Rosaria",
+        "Yun Jin",
+        "Zhongli"
+      ]
+    },
+    "Offense": {
+      "cluster_4": [
+        "Albedo",
+        "Dehya",
+        "Fischl",
+        "Sayu",
+        "Freminet",
+        "Rosaria",
+        "Yanfei",
+        "Tighnari",
+        "Venti",
+        "Xinyan",
+        "Zhongli"
+      ],
+      "cluster_3": [
+        "Alhaitham",
+        "Chiori",
+        "Keqing",
+        "Yoimiya",
+        "Cyno",
+        "Gaming",
+        "Klee",
+        "Lyney",
+        "Shenhe",
+        "Wanderer",
+        "Wriothesley"
+      ],
+      "cluster_5": [
+        "Aloy",
+        "Amber",
+        "Chongyun",
+        "Kaeya",
+        "Arataki Itto",
+        "Beidou",
+        "Xiangling",
+        "Candace",
+        "Kuki Shinobu",
+        "Yaoyao",
+        "Diona",
+        "Ningguang",
+        "Traveler (Aether, Anemo)",
+        "Traveler (Aether, Dendro)",
+        "Traveler (Aether, Electro)",
+        "Traveler (Aether, Geo)",
+        "Traveler (Aether, Hydro)",
+        "Traveler (Lumine, Anemo)",
+        "Traveler (Lumine, Dendro)",
+        "Traveler (Lumine, Electro)",
+        "Traveler (Lumine, Geo)",
+        "Traveler (Lumine, Hydro)",
+        "Dori",
+        "Kirara",
+        "Mika",
+        "Furina",
+        "Jean",
+        "Kaveh",
+        "Layla",
+        "Lisa",
+        "Lynette",
+        "Nilou",
+        "Razor",
+        "Sangonomiya Kokomi",
+        "Sethos",
+        "Shikanoin Heizou",
+        "Yelan"
+      ],
+      "cluster_1": [
+        "Arlecchino",
+        "Clorinde",
+        "Diluc",
+        "Ganyu",
+        "Emilie",
+        "Xianyun",
+        "Eula",
+        "Kamisato Ayaka",
+        "Navia",
+        "Raiden Shogun",
+        "Xiao",
+        "Yae Miko"
+      ],
+      "cluster_6": [
+        "Baizhu",
+        "Bennett",
+        "Noelle",
+        "Yun Jin",
+        "Chevreuse",
+        "Collei",
+        "Faruzan",
+        "Gorou",
+        "Kujou Sara",
+        "Neuvillette",
+        "Sigewinne",
+        "Thoma",
+        "Xingqiu"
+      ],
+      "cluster_7": [
+        "Barbara",
+        "Charlotte",
+        "Sucrose"
+      ],
+      "cluster_8": [
+        "Hu Tao"
+      ],
+      "cluster_2": [
+        "Kaedehara Kazuha",
+        "Kamisato Ayato",
+        "Mona",
+        "Qiqi",
+        "Nahida",
+        "Tartaglia"
+      ]
+    }
+  },
+  "subcluster_tree": {
+    "cluster_1": {
+      "members": [
+        "Albedo",
+        "Alhaitham",
+        "Aloy",
+        "Amber",
+        "Arataki Itto",
+        "Arlecchino",
+        "Baizhu",
+        "Barbara",
+        "Beidou",
+        "Bennett",
+        "Candace",
+        "Charlotte",
+        "Chevreuse",
+        "Chiori",
+        "Chongyun",
+        "Clorinde",
+        "Collei",
+        "Cyno",
+        "Dehya",
+        "Diluc",
+        "Diona",
+        "Dori",
+        "Emilie",
+        "Eula",
+        "Faruzan",
+        "Fischl",
+        "Freminet",
+        "Furina",
+        "Gaming",
+        "Ganyu",
+        "Gorou",
+        "Jean",
+        "Kaedehara Kazuha",
+        "Kaeya",
+        "Kamisato Ayaka",
+        "Kamisato Ayato",
+        "Kaveh",
+        "Keqing",
+        "Kirara",
+        "Klee",
+        "Kujou Sara",
+        "Kuki Shinobu",
+        "Layla",
+        "Lisa",
+        "Lynette",
+        "Lyney",
+        "Mika",
+        "Mona",
+        "Nahida",
+        "Navia",
+        "Neuvillette",
+        "Nilou",
+        "Ningguang",
+        "Noelle",
+        "Qiqi",
+        "Raiden Shogun",
+        "Razor",
+        "Rosaria",
+        "Sangonomiya Kokomi",
+        "Sayu",
+        "Sethos",
+        "Shenhe",
+        "Shikanoin Heizou",
+        "Sigewinne",
+        "Sucrose",
+        "Tartaglia",
+        "Thoma",
+        "Tighnari",
+        "Traveler (Aether, Anemo)",
+        "Traveler (Aether, Dendro)",
+        "Traveler (Aether, Electro)",
+        "Traveler (Aether, Geo)",
+        "Traveler (Aether, Hydro)",
+        "Traveler (Lumine, Anemo)",
+        "Traveler (Lumine, Dendro)",
+        "Traveler (Lumine, Electro)",
+        "Traveler (Lumine, Geo)",
+        "Traveler (Lumine, Hydro)",
+        "Venti",
+        "Wanderer",
+        "Wriothesley",
+        "Xiangling",
+        "Xianyun",
+        "Xiao",
+        "Xingqiu",
+        "Xinyan",
+        "Yae Miko",
+        "Yanfei",
+        "Yaoyao",
+        "Yelan",
+        "Yoimiya",
+        "Yun Jin",
+        "Zhongli"
+      ],
+      "subclusters": {
+        "1": {
+          "members": [
+            "Albedo",
+            "Alhaitham",
+            "Arataki Itto",
+            "Arlecchino",
+            "Chiori",
+            "Clorinde",
+            "Cyno",
+            "Diluc",
+            "Emilie",
+            "Eula",
+            "Gaming",
+            "Kaedehara Kazuha",
+            "Kamisato Ayaka",
+            "Kamisato Ayato",
+            "Keqing",
+            "Navia",
+            "Qiqi",
+            "Raiden Shogun",
+            "Shenhe",
+            "Tartaglia",
+            "Wriothesley",
+            "Xiao"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "Alhaitham",
+                "Arlecchino",
+                "Clorinde",
+                "Diluc",
+                "Emilie",
+                "Eula",
+                "Gaming",
+                "Kaedehara Kazuha",
+                "Kamisato Ayaka",
+                "Kamisato Ayato",
+                "Keqing",
+                "Navia",
+                "Raiden Shogun",
+                "Shenhe",
+                "Tartaglia",
+                "Wriothesley",
+                "Xiao"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Alhaitham",
+                    "Arlecchino",
+                    "Clorinde",
+                    "Diluc",
+                    "Emilie",
+                    "Eula",
+                    "Kaedehara Kazuha",
+                    "Kamisato Ayaka",
+                    "Keqing",
+                    "Navia",
+                    "Raiden Shogun",
+                    "Tartaglia",
+                    "Wriothesley",
+                    "Xiao"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Alhaitham",
+                        "Kaedehara Kazuha",
+                        "Keqing",
+                        "Tartaglia",
+                        "Wriothesley"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Arlecchino",
+                        "Clorinde",
+                        "Diluc",
+                        "Eula",
+                        "Kamisato Ayaka",
+                        "Navia",
+                        "Raiden Shogun",
+                        "Xiao"
+                      ],
+                      "subclusters": {}
+                    },
+                    "3": {
+                      "members": [
+                        "Emilie"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Shenhe"
+                  ],
+                  "subclusters": {}
+                },
+                "3": {
+                  "members": [
+                    "Kamisato Ayato"
+                  ],
+                  "subclusters": {}
+                },
+                "4": {
+                  "members": [
+                    "Gaming"
+                  ],
+                  "subclusters": {}
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "Albedo",
+                "Arataki Itto",
+                "Chiori",
+                "Cyno",
+                "Qiqi"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Albedo",
+                    "Arataki Itto"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Albedo",
+                        "Arataki Itto"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Chiori",
+                    "Cyno",
+                    "Qiqi"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Cyno",
+                        "Qiqi"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Chiori"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "members": [
+            "Baizhu",
+            "Beidou",
+            "Chevreuse",
+            "Dehya",
+            "Furina",
+            "Jean",
+            "Kirara",
+            "Neuvillette",
+            "Nilou",
+            "Sangonomiya Kokomi",
+            "Sigewinne",
+            "Yelan",
+            "Zhongli"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "Dehya",
+                "Furina",
+                "Jean",
+                "Nilou",
+                "Zhongli"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Furina",
+                    "Jean",
+                    "Nilou",
+                    "Zhongli"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Jean",
+                        "Zhongli"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Furina",
+                        "Nilou"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Dehya"
+                  ],
+                  "subclusters": {}
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "Baizhu",
+                "Beidou",
+                "Chevreuse",
+                "Kirara",
+                "Neuvillette",
+                "Sangonomiya Kokomi",
+                "Sigewinne",
+                "Yelan"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Beidou",
+                    "Chevreuse",
+                    "Kirara",
+                    "Sangonomiya Kokomi"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Beidou",
+                        "Sangonomiya Kokomi"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Chevreuse",
+                        "Kirara"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Baizhu",
+                    "Neuvillette",
+                    "Sigewinne",
+                    "Yelan"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Baizhu",
+                        "Sigewinne"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Neuvillette",
+                        "Yelan"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "3": {
+          "members": [
+            "Aloy",
+            "Amber",
+            "Barbara",
+            "Bennett",
+            "Candace",
+            "Charlotte",
+            "Chongyun",
+            "Collei",
+            "Diona",
+            "Dori",
+            "Faruzan",
+            "Fischl",
+            "Freminet",
+            "Ganyu",
+            "Gorou",
+            "Kaeya",
+            "Kaveh",
+            "Klee",
+            "Kujou Sara",
+            "Kuki Shinobu",
+            "Layla",
+            "Lisa",
+            "Lynette",
+            "Lyney",
+            "Mika",
+            "Mona",
+            "Nahida",
+            "Ningguang",
+            "Noelle",
+            "Razor",
+            "Rosaria",
+            "Sayu",
+            "Sethos",
+            "Shikanoin Heizou",
+            "Sucrose",
+            "Thoma",
+            "Tighnari",
+            "Traveler (Aether, Anemo)",
+            "Traveler (Aether, Dendro)",
+            "Traveler (Aether, Electro)",
+            "Traveler (Aether, Geo)",
+            "Traveler (Aether, Hydro)",
+            "Traveler (Lumine, Anemo)",
+            "Traveler (Lumine, Dendro)",
+            "Traveler (Lumine, Electro)",
+            "Traveler (Lumine, Geo)",
+            "Traveler (Lumine, Hydro)",
+            "Venti",
+            "Wanderer",
+            "Xiangling",
+            "Xianyun",
+            "Xingqiu",
+            "Xinyan",
+            "Yae Miko",
+            "Yanfei",
+            "Yaoyao",
+            "Yoimiya",
+            "Yun Jin"
+          ],
+          "subclusters": {
+            "1": {
+              "members": [
+                "Ganyu",
+                "Klee",
+                "Lyney",
+                "Mona",
+                "Nahida",
+                "Tighnari",
+                "Venti",
+                "Wanderer",
+                "Xianyun",
+                "Yae Miko",
+                "Yoimiya"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Klee",
+                    "Mona",
+                    "Nahida",
+                    "Tighnari",
+                    "Venti"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Tighnari",
+                        "Venti"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Klee",
+                        "Mona",
+                        "Nahida"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Ganyu",
+                    "Wanderer",
+                    "Xianyun",
+                    "Yae Miko",
+                    "Yoimiya"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Ganyu",
+                        "Wanderer",
+                        "Xianyun",
+                        "Yae Miko"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Yoimiya"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "3": {
+                  "members": [
+                    "Lyney"
+                  ],
+                  "subclusters": {}
+                }
+              }
+            },
+            "2": {
+              "members": [
+                "Aloy",
+                "Bennett",
+                "Candace",
+                "Chongyun",
+                "Dori",
+                "Freminet",
+                "Kaeya",
+                "Kaveh",
+                "Kuki Shinobu",
+                "Layla",
+                "Lynette",
+                "Mika",
+                "Noelle",
+                "Razor",
+                "Rosaria",
+                "Sayu",
+                "Shikanoin Heizou",
+                "Thoma",
+                "Traveler (Aether, Anemo)",
+                "Traveler (Aether, Dendro)",
+                "Traveler (Aether, Electro)",
+                "Traveler (Aether, Geo)",
+                "Traveler (Aether, Hydro)",
+                "Traveler (Lumine, Anemo)",
+                "Traveler (Lumine, Dendro)",
+                "Traveler (Lumine, Electro)",
+                "Traveler (Lumine, Geo)",
+                "Traveler (Lumine, Hydro)",
+                "Xiangling",
+                "Xingqiu",
+                "Xinyan",
+                "Yaoyao",
+                "Yun Jin"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Aloy",
+                    "Candace",
+                    "Chongyun",
+                    "Layla",
+                    "Shikanoin Heizou",
+                    "Thoma",
+                    "Traveler (Aether, Anemo)",
+                    "Traveler (Aether, Dendro)",
+                    "Traveler (Aether, Electro)",
+                    "Traveler (Aether, Geo)",
+                    "Traveler (Aether, Hydro)",
+                    "Traveler (Lumine, Anemo)",
+                    "Traveler (Lumine, Dendro)",
+                    "Traveler (Lumine, Electro)",
+                    "Traveler (Lumine, Geo)",
+                    "Traveler (Lumine, Hydro)",
+                    "Xiangling",
+                    "Xingqiu",
+                    "Yun Jin"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Thoma",
+                        "Xingqiu",
+                        "Yun Jin"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Aloy",
+                        "Candace",
+                        "Chongyun",
+                        "Layla",
+                        "Shikanoin Heizou",
+                        "Traveler (Aether, Anemo)",
+                        "Traveler (Aether, Dendro)",
+                        "Traveler (Aether, Electro)",
+                        "Traveler (Aether, Geo)",
+                        "Traveler (Aether, Hydro)",
+                        "Traveler (Lumine, Anemo)",
+                        "Traveler (Lumine, Dendro)",
+                        "Traveler (Lumine, Electro)",
+                        "Traveler (Lumine, Geo)",
+                        "Traveler (Lumine, Hydro)",
+                        "Xiangling"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Bennett",
+                    "Dori",
+                    "Freminet",
+                    "Kaeya",
+                    "Kaveh",
+                    "Kuki Shinobu",
+                    "Lynette",
+                    "Mika",
+                    "Noelle",
+                    "Razor",
+                    "Rosaria",
+                    "Sayu",
+                    "Xinyan",
+                    "Yaoyao"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Bennett",
+                        "Noelle"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Dori",
+                        "Freminet",
+                        "Kaveh",
+                        "Kuki Shinobu",
+                        "Lynette",
+                        "Mika",
+                        "Razor",
+                        "Rosaria",
+                        "Sayu",
+                        "Yaoyao"
+                      ],
+                      "subclusters": {}
+                    },
+                    "3": {
+                      "members": [
+                        "Kaeya",
+                        "Xinyan"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                }
+              }
+            },
+            "3": {
+              "members": [
+                "Amber",
+                "Barbara",
+                "Charlotte",
+                "Collei",
+                "Diona",
+                "Faruzan",
+                "Fischl",
+                "Gorou",
+                "Kujou Sara",
+                "Lisa",
+                "Ningguang",
+                "Sethos",
+                "Sucrose",
+                "Yanfei"
+              ],
+              "subclusters": {
+                "1": {
+                  "members": [
+                    "Barbara",
+                    "Sucrose"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Barbara",
+                        "Sucrose"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "2": {
+                  "members": [
+                    "Amber",
+                    "Collei",
+                    "Diona",
+                    "Faruzan",
+                    "Fischl",
+                    "Gorou",
+                    "Kujou Sara",
+                    "Lisa",
+                    "Ningguang",
+                    "Sethos",
+                    "Yanfei"
+                  ],
+                  "subclusters": {
+                    "1": {
+                      "members": [
+                        "Collei",
+                        "Faruzan",
+                        "Gorou",
+                        "Kujou Sara"
+                      ],
+                      "subclusters": {}
+                    },
+                    "2": {
+                      "members": [
+                        "Amber",
+                        "Diona",
+                        "Fischl",
+                        "Lisa",
+                        "Ningguang",
+                        "Sethos",
+                        "Yanfei"
+                      ],
+                      "subclusters": {}
+                    }
+                  }
+                },
+                "3": {
+                  "members": [
+                    "Charlotte"
+                  ],
+                  "subclusters": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cluster_2": {
+      "members": [
+        "Hu Tao"
+      ],
+      "subclusters": {}
+    }
+  }
+}
