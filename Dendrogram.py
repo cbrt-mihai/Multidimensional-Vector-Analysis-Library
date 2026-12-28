@@ -18,13 +18,102 @@ class ColorOptions:
 
 
 class Dendrogram:
-    def __init__(self, analyzer, results, title: str = "Dendrogram", save_path_name: str = None, num_clusters: int = 5, per_category_dendrogram: bool = False):
+    def __init__(self, analyzer, results, title: str = "Dendrogram", save_path_name: str = None,
+                 num_clusters: int = 5, per_category_dendrogram: bool = False,
+                 short_label_max: int = 3, out_dir: str = ""):
+        """
+        Parameters
+        ----------
+        short_label_max : int
+            When a dendrogram leaf label represents N extra tied items (e.g. "Ryze (+2)"),
+            expand the bracket with abbreviated extra-member names if N <= short_label_max
+            (small groups fit on the label), e.g. "Ryze (+2)" → "Ryze (+DrMnd, +Rphr)".
+            If N > short_label_max the compact "(+N)" form is kept unchanged (too many to list).
+            Set to 0 or negative to never abbreviate (always show "+N").  Default: 3.
+        out_dir : str
+            Output directory for saved dendrogram PNGs.  When empty the value
+            from ``config.OUTPUT_DIR`` is used (backward-compatible default).
+        """
         self.analyzer = analyzer
         self.results = results
         self.title = title
         self.save_path_name = save_path_name
         self.num_clusters = num_clusters
         self.per_category_dendrogram = per_category_dendrogram
+        self.short_label_max = short_label_max
+        self.out_dir = out_dir
+
+    @staticmethod
+    def _remove_vowels(name: str) -> str:
+        """
+        Return an abbreviated version of *name* by removing interior vowels.
+
+        Rules:
+          - The very first character is always kept as-is.
+          - The very last character is always kept as-is.
+          - All vowels (a e i o u, case-insensitive) in between are dropped.
+        This prevents names like "Ana" from collapsing to just "An" (the final
+        vowel 'a' is preserved).
+        """
+        if not name:
+            return name
+        if len(name) <= 2:
+            return name  # nothing to strip
+        vowels = set('aeiouAEIOU')
+        middle = ''.join(c for c in name[1:-1] if c not in vowels)
+        return name[0] + middle + name[-1]
+
+    def _abbreviate_name(self, name: str) -> str:
+        """Return *name* abbreviated via vowel removal."""
+        return self._remove_vowels(name)
+
+    def _shorten_label(self, label: str, rep_to_members=None) -> str:
+        """
+        Transform a dendrogram leaf label that may carry a ``(+N)`` multiplicity tag.
+
+        Behaviour
+        ---------
+        * If the label is plain (no ``+N`` suffix) → return unchanged.
+        * If ``N <= self.short_label_max`` → expand the bracket by listing abbreviated
+          names for all the extra members (the list is short, so it fits on the label),
+          e.g. ``"Ryze (+2)"`` → ``"Ryze (+DrMnd, +Rphr)"``.
+          The representative name itself is kept as-is; only the extra names are
+          abbreviated. If the member list is not available (rep_to_members is None
+          or the representative is not found), fall back to keeping ``(+N)``.
+        * If ``N > self.short_label_max`` → keep the compact ``(+N)`` form unchanged.
+          (The list is too long to expand readably.)
+        * If ``self.short_label_max <= 0`` → never abbreviate (always keep ``(+N)``).
+        """
+        import re
+        if self.short_label_max <= 0:
+            return label  # abbreviation disabled entirely
+
+        m = re.match(r'^(.+?) \(\+(\d+)\)$', label)
+        if not m:
+            return label  # plain label — nothing to do
+
+        rep_name = m.group(1)
+        count    = int(m.group(2))
+
+        if count > self.short_label_max:
+            # Too many extras → keep the compact numeric (+N) form
+            return label
+
+        # Short enough list → expand with abbreviated extra-member names
+        if rep_to_members is None:
+            return label  # no member data, can't expand
+
+        members = rep_to_members.get(rep_name)
+        if not members or len(members) < 2:
+            return label
+
+        # Extra members = all members except the representative itself
+        extras = [m for m in members if m != rep_name]
+        if not extras:
+            return label
+
+        abbr_parts = ', '.join(f'+{self._abbreviate_name(e)}' for e in extras)
+        return f"{rep_name} ({abbr_parts})"
 
     def _generate_distinct_colors(self, n: int) -> List[str]:
         """
@@ -55,19 +144,69 @@ class Dendrogram:
             cmap = plt.get_cmap('hsv')
             return [cmap(i / float(max(n, 1))) for i in range(n)]
 
+    def _build_rep_to_members(self, raw_names: List[str]) -> dict:
+        """
+        Parse the raw plot-name list (which may contain labels like ``"Ryze (+2)"``)
+        and reconstruct a mapping  ``{representative_name: [rep, extra1, extra2, ...]}``.
+
+        The actual tied-member lists are obtained from the analyzer's normalized
+        data by re-running the same collapse logic used during clustering.
+        Falls back to an empty dict on any error.
+        """
+        import re
+        try:
+            rep_to_members: dict = {}
+            # Use the analyzer's collapse helper to get the original groupings
+            _, _, members_list = self.analyzer._collapse_identical_vectors(
+                self.analyzer.normalized_data
+            )
+            # members_list[i] = list of original names that map to raw_names[i]
+            for label, members in zip(raw_names, members_list):
+                # label is the annotated name, e.g. "Ryze (+2)" or just "Ahri"
+                m = re.match(r'^(.+?) \(\+\d+\)$', label)
+                rep = m.group(1) if m else label
+                rep_to_members[rep] = members
+            return rep_to_members
+        except Exception:
+            return {}
+
+    def _build_cat_rep_to_members(self, category: str, raw_names: List[str]) -> dict:
+        """Same as _build_rep_to_members but for a specific category's normalized data."""
+        import re
+        try:
+            cat_data = self.analyzer.category_normalized_data.get(category, {})
+            if not cat_data:
+                return {}
+            _, _, members_list = self.analyzer._collapse_identical_vectors(cat_data)
+            rep_to_members: dict = {}
+            for label, members in zip(raw_names, members_list):
+                m = re.match(r'^(.+?) \(\+\d+\)$', label)
+                rep = m.group(1) if m else label
+                rep_to_members[rep] = members
+            return rep_to_members
+        except Exception:
+            return {}
+
     def create_plot_dendrogram(self):
         print("\n\n" + "=" * 80)
         print("GENERATING DENDROGRAM")
         print("=" * 80)
 
-        os.makedirs(_config.OUTPUT_DIR, exist_ok=True)
-        out = _config.OUTPUT_DIR
+        out = self.out_dir or _config.OUTPUT_DIR
+        os.makedirs(out, exist_ok=True)
         save_base = os.path.join(out, self.save_path_name)
+
+        # Build representative → members mapping for the full dataset
+        raw_names       = self.results['names']
+        rep_to_members  = self._build_rep_to_members(raw_names)
+
+        # Apply short-label abbreviation to plot names (for tied/duplicate entries)
+        shortened_names = [self._shorten_label(n, rep_to_members) for n in raw_names]
 
         # Default (average linkage) dendrogram
         self.plot_dendrogram(
             self.results['full_linkage'],
-            self.results['names'],
+            shortened_names,
             title=self.title,
             save_path=f"{save_base}.png",
             show=False
@@ -90,7 +229,7 @@ class Dendrogram:
 
             self.plot_dendrogram(
                 self.results['full_linkage'],
-                self.results['names'],
+                shortened_names,
                 title=f"{self.title} (Flat-cluster Colors)",
                 save_path=f"{save_base}_custom.png",
                 color_by='flat',
@@ -102,7 +241,7 @@ class Dendrogram:
             try:
                 self.plot_dendrogram(
                     self.results['full_linkage'],
-                    self.results['names'],
+                    shortened_names,
                     title=f"{self.title} (Distinct Palette)",
                     save_path=f"{save_base}_distinct.png",
                     color_by='flat',
@@ -128,14 +267,22 @@ class Dendrogram:
 
             for category, pair in self.results.get('category_linkage', {}).items():
                 try:
-                    cat_linkage, cat_names = pair
-                    safe_cat = category.replace(' ', '_')
+                    cat_linkage, cat_raw_names = pair
+                    safe_cat   = category.replace(' ', '_')
                     fname_base = os.path.join(out, f"dendrogram_{safe_cat}")
+
+                    # Build representative → members mapping for this category
+                    cat_rep_to_members = self._build_cat_rep_to_members(category, cat_raw_names)
+
+                    # Apply short-label abbreviation to category plot names
+                    short_cat_names = [
+                        self._shorten_label(n, cat_rep_to_members) for n in cat_raw_names
+                    ]
 
                     # Default dendrogram for the category
                     self.plot_dendrogram(
                         cat_linkage,
-                        cat_names,
+                        short_cat_names,
                         title=f"Stats - {category} (Category)",
                         save_path=f"{fname_base}.png",
                         show=False
@@ -150,7 +297,7 @@ class Dendrogram:
                     try:
                         self.plot_dendrogram(
                             cat_linkage,
-                            cat_names,
+                            short_cat_names,
                             title=f"Stats - {category} (Flat-cluster Colors)",
                             save_path=f"{fname_base}_custom.png",
                             color_by='flat',
@@ -447,7 +594,7 @@ class Dendrogram:
         plt.tight_layout()
 
         if save_path:
-            plt.savefig(save_path, dpi=300, bbox_inches='tight')
+            plt.savefig(save_path, dpi=_config.DENDROGRAM_DPI, bbox_inches='tight')
             print(f"✓ Saved dendrogram to {save_path}")
             print(f"  ({num_entities} entities shown with font size {font_size})")
 

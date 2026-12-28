@@ -180,6 +180,8 @@ class MultiDimensionalAnalyzer:
         Args:
             num_categories: Number of categories to create
         """
+        if num_categories is None:
+            num_categories = 3
         total_features = len(self.headers)
         features_per_category = total_features // num_categories
 
@@ -440,7 +442,7 @@ class MultiDimensionalAnalyzer:
         if linkage_method == 'ward':
             linkage_matrix = linkage(vectors, method='ward')
         else:
-            distances = pdist(vectors, metric=metric)
+            distances = pdist(vectors, metric=self._to_scipy_metric(metric))
 
             if np.any(np.isnan(distances)) or np.any(np.isinf(distances)):
                 print("Warning: Found NaN or Inf values in distance matrix!")
@@ -558,7 +560,7 @@ class MultiDimensionalAnalyzer:
         vectors = np.array(rep_vectors)
 
         # Perform clustering
-        distances = pdist(vectors, metric=metric)
+        distances = pdist(vectors, metric=self._to_scipy_metric(metric))
 
         if np.any(~np.isfinite(distances)):
             print(f"Warning: Found non-finite distances. Replacing with maximum distance.")
@@ -1409,6 +1411,27 @@ class MultiDimensionalAnalyzer:
             print(f"\n{'=' * 80}")
             print("CATEGORY AGREEMENT WITHIN OVERALL CLUSTERS")
             print(f"{'=' * 80}")
+            print(
+                "\n  This section asks: for each top-level cluster, how internally consistent\n"
+                "  are its members when viewed through each named category lens?\n"
+                "\n"
+                "  The agreement score is the average pairwise cosine similarity between all\n"
+                "  entity pairs inside the cluster, computed on the *category-specific*\n"
+                "  (sub-set of features) normalised vectors — not the full feature vector.\n"
+                "  A score of 1.0 means every entity in the cluster points in exactly the\n"
+                "  same direction in that category's sub-space (perfect agreement).\n"
+                "  A score near 0 means entities face completely different directions.\n"
+                "  Negative values are possible if entity pairs are anti-correlated.\n"
+                "\n"
+                "  High agreement in a category tells you that the full-feature clustering\n"
+                "  'accidentally' also grouped entities with similar profiles on that\n"
+                "  specific sub-dimension.  Low agreement means the full-feature cluster\n"
+                "  mixes entities that are very different on that category — the category\n"
+                "  captures an independent axis of variation that the overall clustering\n"
+                "  did not use as its primary splitting criterion.\n"
+                "\n"
+                "  A cluster of size 1 always scores 1.0 (trivially — it has no pairs).\n"
+            )
 
             for cluster_id, members in sorted(full_clusters.items()):
                 # Print the complete member list for each cluster (no truncation)
@@ -1422,6 +1445,26 @@ class MultiDimensionalAnalyzer:
             print(f"\n{'=' * 80}")
             print("CROSS-CATEGORY PATTERNS")
             print(f"{'=' * 80}")
+            print(
+                "\n  This section asks: when two categories are each used *independently* to\n"
+                "  cluster the full entity set, how often do they agree on which entities\n"
+                "  belong together?\n"
+                "\n"
+                "  The consistency score (a Rand-like index) is computed by examining every\n"
+                "  possible pair of entities and checking whether they are co-clustered under\n"
+                "  *both* category lenses, or separated under both.\n"
+                "    score = (agreeing pairs) / (total pairs)\n"
+                "  A score of 1.0 → perfect agreement (the two category clusterings are\n"
+                "    identical — entities that look alike on Category A also look alike on B).\n"
+                "  A score of 0.5 → chance level (the two clusterings are independent).\n"
+                "  A score below 0.5 → the two categories are *anti-correlated* in how they\n"
+                "    group entities.\n"
+                "\n"
+                "  High consistency between two categories means they capture the same\n"
+                "  underlying structure in the data.  Low consistency means the categories\n"
+                "  represent largely orthogonal dimensions of entity design — knowing an\n"
+                "  entity's group in one category tells you little about its group in the other.\n"
+            )
 
             categories = list(self.category_definitions.keys())
             for i, cat1 in enumerate(categories):
@@ -1464,7 +1507,7 @@ class MultiDimensionalAnalyzer:
 
         return matching_pairs / total_pairs if total_pairs > 0 else 0
 
-    def feature_importance_analysis(self, num_clusters: int = 5, num_top_features: int = 10, num_characteristics: int = 5):
+    def feature_importance_analysis(self, num_clusters: int = 5, num_top_features: int = 10, num_characteristics: int = 5, out_dir: str = ""):
         """Run comprehensive analysis and print feature importance for each cluster."""
         print("\n\n" + "=" * 80)
         print("EXAMPLE 2: FEATURE IMPORTANCE ANALYSIS")
@@ -1506,6 +1549,9 @@ class MultiDimensionalAnalyzer:
                 mean_val = cluster_mean[feature_idx]
                 print(f"  {feature}: normalized mean = {mean_val:.4f}")
 
+        az_out = out_dir or _config.OUTPUT_DIR
+        self.export_results(results, "feature_importance_results.json", out_dir=az_out)
+
         return results
 
     def print_similar_entities(self, entity_name: str, top_n: int = 5, metric: str = "euclidean"):
@@ -1536,8 +1582,15 @@ class MultiDimensionalAnalyzer:
         except ValueError as e:
             print(f"Error: {e}")
 
-    def export_results(self, results, filename="analysis_results.json"):
-        """Export analysis results to JSON, including sub-clusters when present."""
+    def export_results(self, results, filename="analysis_results.json", out_dir: str = ""):
+        """Export analysis results to JSON, including sub-clusters when present.
+
+        Args:
+            results:  The analysis results dict returned by comprehensive_analysis().
+            filename: Output filename (basename only; directory is controlled by out_dir).
+            out_dir:  Directory to write into.  Defaults to ``_config.OUTPUT_DIR`` when
+                      empty or not provided.
+        """
 
         def _serialise_subcluster_node(node: Dict[str, Any]) -> Dict[str, Any]:
             """Recursively convert a subcluster tree node to a JSON-safe dict."""
@@ -1566,8 +1619,9 @@ class MultiDimensionalAnalyzer:
                 for cid, node in results['subcluster_tree'].items()
             }
 
-        os.makedirs(_config.OUTPUT_DIR, exist_ok=True)
-        filepath = os.path.join(_config.OUTPUT_DIR, filename)
+        target_dir = out_dir or _config.OUTPUT_DIR
+        os.makedirs(target_dir, exist_ok=True)
+        filepath = os.path.join(target_dir, filename)
         with open(filepath, 'w', encoding='utf8') as f:
             json.dump(export_data, f, indent=2)
 
@@ -1914,7 +1968,7 @@ class MultiDimensionalAnalyzer:
         if linkage_method == 'ward':
             sub_linkage = linkage(sub_vecs, method='ward')
         else:
-            sub_dists = pdist(sub_vecs, metric=metric)
+            sub_dists = pdist(sub_vecs, metric=self._to_scipy_metric(metric))
             sub_dists = np.nan_to_num(sub_dists, nan=1.0, posinf=1.0, neginf=1.0)
             sub_linkage = linkage(sub_dists, method=linkage_method)
 
@@ -2118,7 +2172,7 @@ class MultiDimensionalAnalyzer:
         if linkage_method == 'ward':
             top_linkage = linkage(vectors, method='ward')
         else:
-            distances = pdist(vectors, metric=metric)
+            distances = pdist(vectors, metric=self._to_scipy_metric(metric))
             distances = np.nan_to_num(distances, nan=1.0, posinf=1.0, neginf=1.0)
             top_linkage = linkage(distances, method=linkage_method)
 
@@ -2265,6 +2319,11 @@ class MultiDimensionalAnalyzer:
             _print_node(result[cid], str(cid), "")
 
         return result
+
+    @staticmethod
+    def _to_scipy_metric(metric: str) -> str:
+        """Translate internal metric names to scipy-compatible equivalents."""
+        return 'cityblock' if metric == 'partwise' else metric
 
     def collapse_single_names(self, names, rep_members, rep_names):
         if len(names) <= 1:
