@@ -1,5 +1,5 @@
 """
-matchmaker_example.py
+matchmaker_examples.py
 =====================
 End-to-end matchmaking examples across four games:
 
