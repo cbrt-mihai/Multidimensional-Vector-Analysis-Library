@@ -2343,3 +2343,505 @@ class MultiDimensionalAnalyzer:
 
             return clusters, linkage_matrix, plot_names
         return None, None, None
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Entity query / filter
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def query_entities(
+        self,
+        conditions: Dict[str, Any],
+        value_space: str = 'raw',
+    ) -> List[str]:
+        """
+        Filter entities based on column-value conditions.
+
+        Parameters
+        ----------
+        conditions : dict
+            Mapping of ``{column_name: condition}`` where condition is one of:
+
+            * ``(min, max)``        — value must be in [min, max] inclusive
+            * ``('>', threshold)``  — value must be > threshold
+            * ``('<', threshold)``  — value must be < threshold
+            * ``('>=', threshold)`` — value must be >= threshold
+            * ``('<=', threshold)`` — value must be <= threshold
+            * ``('==', value)``     — value must equal (within 1e-9)
+            * ``('!=', value)``     — value must not equal (within 1e-9)
+            * a bare scalar (float/int) — exact equality (within 1e-9)
+
+        value_space : str
+            ``'raw'`` (default) or ``'normalized'``.
+
+        Returns
+        -------
+        List of entity names that satisfy ALL conditions (AND logic).
+
+        Example
+        -------
+        ::
+
+            results = az.query_entities({'HP': (600, 9999), 'Armor': ('>', 35)})
+            print(results)
+        """
+        data = self.normalized_data if value_space == 'normalized' else self.data
+        matching: List[str] = []
+
+        for entity, vector in data.items():
+            passes_all = True
+            for col, cond in conditions.items():
+                if col not in self.headers:
+                    print(f"  ⚠ query_entities: column '{col}' not found, skipping condition.")
+                    continue
+                idx = self.headers.index(col)
+                val = float(vector[idx]) if idx < len(vector) else 0.0
+
+                # Evaluate condition
+                ok = False
+                if isinstance(cond, (tuple, list)) and len(cond) == 2:
+                    first = cond[0]
+                    second = cond[1]
+                    if isinstance(first, str):
+                        # Operator + threshold form: ('>', 35)
+                        op = first
+                        thr = float(second)
+                        if op == '>':
+                            ok = val > thr
+                        elif op == '<':
+                            ok = val < thr
+                        elif op == '>=':
+                            ok = val >= thr
+                        elif op == '<=':
+                            ok = val <= thr
+                        elif op == '==':
+                            ok = abs(val - thr) < 1e-9
+                        elif op == '!=':
+                            ok = abs(val - thr) >= 1e-9
+                        else:
+                            raise ValueError(f"Unknown operator '{op}' in query condition for '{col}'.")
+                    else:
+                        # Range form: (min, max)
+                        lo, hi = float(first), float(second)
+                        ok = lo <= val <= hi
+                elif isinstance(cond, (int, float)):
+                    ok = abs(val - float(cond)) < 1e-9
+                else:
+                    raise ValueError(
+                        f"Unsupported condition type for column '{col}': {cond!r}. "
+                        "Use (min, max), ('op', threshold), or a scalar."
+                    )
+
+                if not ok:
+                    passes_all = False
+                    break
+
+            if passes_all:
+                matching.append(entity)
+
+        return sorted(matching)
+
+    def print_query_results(
+        self,
+        conditions: Dict[str, Any],
+        value_space: str = 'raw',
+        top_n_features: int = 5,
+    ) -> List[str]:
+        """
+        Run a query and print a formatted table of matching entities with their
+        values for the queried columns.
+
+        Parameters
+        ----------
+        conditions : dict
+            Same format as :meth:`query_entities`.
+        value_space : str
+            ``'raw'`` or ``'normalized'``.
+        top_n_features : int
+            Number of additional (non-queried) features to show per entity.
+
+        Returns
+        -------
+        List of matching entity names.
+        """
+        data    = self.normalized_data if value_space == 'normalized' else self.data
+        results = self.query_entities(conditions, value_space=value_space)
+
+        print(f"\n{'=' * 80}")
+        print("ENTITY QUERY RESULTS")
+        print(f"{'=' * 80}")
+        print(f"  Conditions  ({value_space} values):")
+        for col, cond in conditions.items():
+            print(f"    {col:<28} → {cond}")
+        print(f"  Matches     : {len(results)} / {len(data)} entities")
+
+        if not results:
+            print("  No entities matched the query.")
+            return results
+
+        # Print a table: entity name + values for each queried column
+        queried_cols = [c for c in conditions if c in self.headers]
+        col_widths = [max(len(c), 10) for c in queried_cols]
+
+        header = f"  {'Entity':<30} " + "  ".join(f"{c:>{w}}" for c, w in zip(queried_cols, col_widths))
+        print(f"\n{header}")
+        print(f"  {'─' * 30} " + "  ".join("─" * w for w in col_widths))
+
+        for entity in results:
+            vec  = data[entity]
+            vals = []
+            for col in queried_cols:
+                if col in self.headers:
+                    idx = self.headers.index(col)
+                    vals.append(f"{float(vec[idx]):>{col_widths[queried_cols.index(col)]}.2f}")
+                else:
+                    vals.append(f"{'N/A':>{col_widths[queried_cols.index(col)]}}")
+            print(f"  {entity:<30} " + "  ".join(vals))
+
+        return results
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Bootstrap cluster stability
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def bootstrap_cluster_stability(
+        self,
+        n_clusters: int,
+        n_iterations: int = 100,
+        subsample_fraction: float = 0.80,
+        metric: str = 'euclidean',
+        linkage_method: str = 'average',
+        random_seed: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """
+        Estimate cluster stability via bootstrap subsampling.
+
+        For each of *n_iterations* runs, a random subsample of entities
+        (``subsample_fraction`` of the full dataset) is clustered with
+        ``n_clusters`` clusters.  The fraction of runs in which each pair of
+        entities is co-clustered is computed and returned as the **co-clustering
+        frequency matrix**.
+
+        A high co-clustering frequency (close to 1.0) for a pair of entities
+        means they are always grouped together — a stable pair.
+        A frequency near 0.5 means they are grouped together about as often as
+        not — a boundary pair.
+        Near 0.0 means they are almost never grouped together — a reliably
+        separated pair.
+
+        Parameters
+        ----------
+        n_clusters : int
+            Number of top-level clusters used in every iteration.
+        n_iterations : int
+            Number of bootstrap subsampling runs.
+        subsample_fraction : float
+            Fraction of entities to include in each subsample (0 < f < 1).
+        metric : str
+            Distance metric.
+        linkage_method : str
+            Linkage algorithm.
+        random_seed : int or None
+            Seed for reproducibility.
+
+        Returns
+        -------
+        dict with keys:
+            ``'co_cluster_matrix'``  : np.ndarray (n_entities × n_entities),
+                                       entry [i, j] = fraction of runs where
+                                       entity i and entity j were co-clustered.
+            ``'entity_names'``       : list of entity names (row/col order).
+            ``'stability_per_entity'``: dict {entity: mean co-cluster frequency
+                                        with all other entities it appeared with}.
+            ``'n_iterations'``       : int
+            ``'subsample_fraction'`` : float
+            ``'n_clusters'``         : int
+        """
+        rng = np.random.default_rng(seed=random_seed)
+        names   = list(self.normalized_data.keys())
+        N       = len(names)
+        name_idx = {n: i for i, n in enumerate(names)}
+        k        = max(2, min(n_clusters, N))
+        sub_n    = max(k + 1, int(N * subsample_fraction))
+
+        co_count   = np.zeros((N, N), dtype=np.float64)
+        appearance = np.zeros((N, N), dtype=np.float64)
+
+        print(f"\n  Running bootstrap stability ({n_iterations} iterations, "
+              f"{subsample_fraction:.0%} subsample, {n_clusters} clusters) …")
+
+        for it in range(n_iterations):
+            if (it + 1) % 20 == 0 or it == 0:
+                print(f"    Iteration {it + 1}/{n_iterations} …")
+
+            sub_idx   = rng.choice(N, size=sub_n, replace=False)
+            sub_names = [names[i] for i in sub_idx]
+            sub_vecs  = np.array([self.normalized_data[n] for n in sub_names], dtype=float)
+
+            if metric == 'cosine':
+                norms = np.linalg.norm(sub_vecs, axis=1, keepdims=True)
+                sub_vecs = np.where(norms == 0, sub_vecs + 1e-10, sub_vecs)
+
+            try:
+                if linkage_method == 'ward':
+                    lm = linkage(sub_vecs, method='ward')
+                else:
+                    dists = pdist(sub_vecs, metric=self._to_scipy_metric(metric))
+                    dists = np.nan_to_num(dists, nan=1.0, posinf=1.0, neginf=1.0)
+                    lm = linkage(dists, method=linkage_method)
+
+                k_it = min(k, len(sub_names))
+                labels = fcluster(lm, k_it, criterion='maxclust')
+            except Exception:
+                continue
+
+            # Update co-occurrence counts
+            for a_local in range(len(sub_names)):
+                i = name_idx[sub_names[a_local]]
+                for b_local in range(a_local + 1, len(sub_names)):
+                    j = name_idx[sub_names[b_local]]
+                    appearance[i, j] += 1
+                    appearance[j, i] += 1
+                    if labels[a_local] == labels[b_local]:
+                        co_count[i, j] += 1
+                        co_count[j, i] += 1
+
+        # Compute frequency matrix
+        with np.errstate(divide='ignore', invalid='ignore'):
+            freq = np.where(appearance > 0, co_count / appearance, 0.0)
+
+        # Per-entity mean stability (mean co-cluster frequency with all co-appearing entities)
+        stability_per_entity: Dict[str, float] = {}
+        for i, name in enumerate(names):
+            appeared = appearance[i] > 0
+            if appeared.any():
+                stability_per_entity[name] = float(np.mean(freq[i][appeared]))
+            else:
+                stability_per_entity[name] = 0.0
+
+        return {
+            'co_cluster_matrix':    freq,
+            'entity_names':         names,
+            'stability_per_entity': stability_per_entity,
+            'n_iterations':         n_iterations,
+            'subsample_fraction':   subsample_fraction,
+            'n_clusters':           n_clusters,
+        }
+
+    def print_stability_report(
+        self,
+        stability_result: Dict[str, Any],
+        top_n: int = 10,
+    ) -> None:
+        """Pretty-print a bootstrap stability result."""
+        freq    = stability_result['co_cluster_matrix']
+        names   = stability_result['entity_names']
+        stab    = stability_result['stability_per_entity']
+        n_it    = stability_result['n_iterations']
+        sub_frac = stability_result['subsample_fraction']
+
+        print(f"\n{'=' * 80}")
+        print("CLUSTER STABILITY REPORT (Bootstrap)".center(80))
+        print(f"{'=' * 80}")
+        print(f"  Iterations       : {n_it}")
+        print(f"  Subsample frac   : {sub_frac:.0%}")
+        print(f"  Clusters         : {stability_result['n_clusters']}")
+        print(f"  Entities         : {len(names)}")
+
+        stab_sorted = sorted(stab.items(), key=lambda x: x[1], reverse=True)
+        print(f"\n  Top-{top_n} most stable entities (highest mean co-cluster frequency):")
+        print(f"  {'Entity':<30} {'Stability':>12}")
+        print(f"  {'─' * 30} {'─' * 12}")
+        for name, s in stab_sorted[:top_n]:
+            print(f"  {name:<30} {s:>12.4f}")
+
+        print(f"\n  Top-{top_n} most borderline entities (lowest mean co-cluster frequency):")
+        print(f"  {'Entity':<30} {'Stability':>12}")
+        print(f"  {'─' * 30} {'─' * 12}")
+        for name, s in stab_sorted[-top_n:]:
+            print(f"  {name:<30} {s:>12.4f}")
+
+        # Find the most stable and most unstable pairs
+        N = len(names)
+        pair_freqs: List[Tuple[str, str, float]] = []
+        for i in range(N):
+            for j in range(i + 1, N):
+                if freq[i, j] > 0 or freq[j, i] > 0:
+                    pair_freqs.append((names[i], names[j], float(freq[i, j])))
+        pair_freqs.sort(key=lambda x: x[2], reverse=True)
+
+        print(f"\n  Top-{top_n} most stably co-clustered pairs:")
+        print(f"  {'Entity A':<30} {'Entity B':<30} {'Co-cluster freq':>16}")
+        print(f"  {'─' * 30} {'─' * 30} {'─' * 16}")
+        for a, b, f in pair_freqs[:top_n]:
+            print(f"  {a:<30} {b:<30} {f:>16.4f}")
+
+        print(f"\n  Top-{top_n} most borderline pairs (closest to 0.5):")
+        pair_freqs_by_border = sorted(pair_freqs, key=lambda x: abs(x[2] - 0.5))
+        for a, b, f in pair_freqs_by_border[:top_n]:
+            print(f"  {a:<30} {b:<30} {f:>16.4f}")
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Cross-CSV delta analysis
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def compare_csv_delta(
+        self,
+        other: 'MultiDimensionalAnalyzer',
+        n_clusters: int,
+        metric: str = 'euclidean',
+        top_n: int = 10,
+    ) -> Dict[str, Any]:
+        """
+        Compare two analyzer instances (e.g. two different CSV patches/versions)
+        and report what changed between them.
+
+        Parameters
+        ----------
+        other : MultiDimensionalAnalyzer
+            A second, separately loaded and normalized analyzer instance.
+        n_clusters : int
+            Number of clusters to use when clustering both datasets (should be
+            the same for meaningful comparison).
+        metric : str
+            Distance metric.
+        top_n : int
+            Number of top movers / changed entities to report.
+
+        Returns
+        -------
+        dict with keys:
+            ``'added'``          : entities in other but not in self
+            ``'removed'``        : entities in self but not in other
+            ``'common'``         : entities present in both
+            ``'feature_deltas'`` : {entity: {feature: (old_val, new_val, delta)}}
+                                   for common entities
+            ``'top_movers'``     : list of (entity, total_change) sorted desc
+            ``'cluster_changes'``: {entity: (old_cluster_id, new_cluster_id)}
+                                   for entities that changed clusters
+            ``'cluster_summary'``: plain-text summary string
+        """
+        self_names  = set(self.data.keys())
+        other_names = set(other.data.keys())
+        common  = sorted(self_names & other_names)
+        added   = sorted(other_names - self_names)
+        removed = sorted(self_names - other_names)
+
+        # Feature delta for common entities
+        feature_deltas: Dict[str, Dict[str, Tuple[float, float, float]]] = {}
+        top_movers: List[Tuple[str, float]] = []
+
+        # Build a shared feature set (intersection of headers by name)
+        shared_headers = [h for h in self.headers if h in other.headers]
+
+        for entity in common:
+            self_vec  = self.data[entity]
+            other_vec = other.data[entity]
+            entity_deltas: Dict[str, Tuple[float, float, float]] = {}
+            total_change = 0.0
+            for feat in shared_headers:
+                si  = self.headers.index(feat)
+                oi  = other.headers.index(feat)
+                old = float(self_vec[si])  if si < len(self_vec)  else 0.0
+                new = float(other_vec[oi]) if oi < len(other_vec) else 0.0
+                delta = new - old
+                entity_deltas[feat] = (old, new, delta)
+                total_change += abs(delta)
+            feature_deltas[entity] = entity_deltas
+            top_movers.append((entity, total_change))
+
+        top_movers.sort(key=lambda x: x[1], reverse=True)
+
+        # Cluster both and find cluster changes
+        cluster_changes: Dict[str, Tuple[int, int]] = {}
+        try:
+            self_clusters_full, _, _ = self.cluster_full_vectors(
+                n_clusters=n_clusters, metric=metric
+            )
+            other_clusters_full, _, _ = other.cluster_full_vectors(
+                n_clusters=n_clusters, metric=metric
+            )
+            # Build entity → cluster_id maps
+            self_entity_cluster  = {e: cid for cid, members in self_clusters_full.items()
+                                    for e in members}
+            other_entity_cluster = {e: cid for cid, members in other_clusters_full.items()
+                                    for e in members}
+            for entity in common:
+                old_cid = self_entity_cluster.get(entity)
+                new_cid = other_entity_cluster.get(entity)
+                if old_cid != new_cid:
+                    cluster_changes[entity] = (old_cid, new_cid)
+        except Exception as e:
+            print(f"  ⚠ Could not compute cluster changes: {e}")
+
+        # Build cluster summary string
+        summary_lines = [
+            f"  Added   ({len(added):>4}): {', '.join(added[:5])}{'…' if len(added) > 5 else ''}",
+            f"  Removed ({len(removed):>4}): {', '.join(removed[:5])}{'…' if len(removed) > 5 else ''}",
+            f"  Common  ({len(common):>4}): {len(common)} entities compared",
+            f"  Changed clusters: {len(cluster_changes)} / {len(common)} entities",
+        ]
+
+        return {
+            'added':           added,
+            'removed':         removed,
+            'common':          common,
+            'feature_deltas':  feature_deltas,
+            'top_movers':      top_movers,
+            'cluster_changes': cluster_changes,
+            'cluster_summary': '\n'.join(summary_lines),
+            'shared_headers':  shared_headers,
+        }
+
+    def print_csv_delta_report(
+        self,
+        delta: Dict[str, Any],
+        top_n: int = 10,
+        label_a: str = 'Dataset A',
+        label_b: str = 'Dataset B',
+    ) -> None:
+        """Pretty-print a cross-CSV delta report."""
+        print(f"\n{'=' * 80}")
+        print("CROSS-CSV DELTA ANALYSIS".center(80))
+        print(f"{'=' * 80}")
+        print(f"  Comparing: {label_a}  →  {label_b}")
+        print(delta['cluster_summary'])
+
+        added   = delta['added']
+        removed = delta['removed']
+        if added:
+            print(f"\n  Entities ADDED in {label_b}:")
+            for e in added:
+                print(f"    + {e}")
+        if removed:
+            print(f"\n  Entities REMOVED from {label_a}:")
+            for e in removed:
+                print(f"    - {e}")
+
+        movers = delta['top_movers']
+        print(f"\n  Top-{top_n} entities with the largest raw value changes:")
+        print(f"  {'Entity':<30} {'Total change (sum |Δ|)':>24}")
+        print(f"  {'─' * 30} {'─' * 24}")
+        for entity, total in movers[:top_n]:
+            print(f"  {entity:<30} {total:>24.4f}")
+
+        changes = delta['cluster_changes']
+        if changes:
+            print(f"\n  Entities that changed clusters ({len(changes)}):")
+            print(f"  {'Entity':<30} {'Old cluster':>12}  {'New cluster':>12}")
+            print(f"  {'─' * 30} {'─' * 12}  {'─' * 12}")
+            for entity, (old_cid, new_cid) in sorted(changes.items()):
+                print(f"  {entity:<30} {str(old_cid):>12}  {str(new_cid):>12}")
+
+        # Per-entity per-feature changes for top movers
+        fd = delta['feature_deltas']
+        print(f"\n  Feature-level breakdown for top-{min(top_n, 5)} movers:")
+        for entity, total in movers[:min(top_n, 5)]:
+            if entity not in fd:
+                continue
+            # Sort features by abs delta descending
+            feat_deltas = sorted(fd[entity].items(), key=lambda x: abs(x[1][2]), reverse=True)
+            print(f"\n    {entity}  (total |Δ| = {total:.4f})")
+            print(f"    {'Feature':<28} {'Old':>12} {'New':>12} {'Δ':>12}")
+            print(f"    {'─' * 28} {'─' * 12} {'─' * 12} {'─' * 12}")
+            for feat, (old, new, d) in feat_deltas[:8]:
+                print(f"    {feat:<28} {old:>12.4f} {new:>12.4f} {d:>+12.4f}")

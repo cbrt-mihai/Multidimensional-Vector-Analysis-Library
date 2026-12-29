@@ -7,14 +7,17 @@ For a full showcase of every feature and parameter, see mda_examples.py:
     python mda_examples.py
 """
 
+import os
+
 from MultiDimensionalAnalyzerClass import MultiDimensionalAnalyzer
 from Dendrogram import Dendrogram
 from comprehensive_dataset_analysis import run_comprehensive_analysis
+import config as _config
 
 # ── 1. Data source ────────────────────────────────────────────────────────────
 # Path to your CSV file. The first column must contain entity names;
 # all remaining columns should be numeric features.
-CSV_FILE = "patch_16.7.1_champStats.csv"
+CSV_FILE = "patch_16.24.1_champStats.csv"
 
 # ── 2. Category definitions ───────────────────────────────────────────────────
 # Controls how CSV columns are grouped into named categories for analysis.
@@ -61,12 +64,35 @@ category_definitions_by_position = {
 # --- (C) CSV header name strings ---
 category_definitions_by_name = {
     'Tankiness':     ['HP', 'Armor', 'Spell Block'],
-    'Mobility':      'Move Speed',           # single string also works
+    'Mobility':      'Move Speed',                                              # single string also works
     'Offense':       ['Attack Damage', 'Attack Speed', 'Attack Range'],
     'Scaling':       ['HP Per Level', 'Armor Per Level',
                       'Attack Damage Per Level', 'Attack Speed Per Level'],
     'Sustain':       ['HP Regen', 'HP Regen Per Level',
                       'MP Regen', 'MP Regen Per Level'],
+}
+
+category_definitions_by_name_league = {
+    'Tankiness':                ['HP', 'Armor', 'Spell Block'],
+    'Resources':                ['MP'],
+    'Mobility':                 'Move Speed',                                               # single string also works
+    'Offense':                  ['Attack Damage', 'Attack Speed', 'Attack Range'],
+    'Survivability Scaling':    ['HP Per Level', 'Armor Per Level', 'Spell Block Per Level'],
+    'Offense Scaling':          ['Attack Damage Per Level', 'Attack Speed Per Level'],
+    'Resource Scaling':         ['MP Per Level'],
+    'Life Sustain':             ['HP Regen', 'HP Regen Per Level'],
+    'Resource Sustain':         ['MP Regen', 'MP Regen Per Level'],
+}
+
+# Level-ascension steps, lowest to highest
+LEVELS = ['1_20', '20_20', '20_40', '40_40', '40_50', '50_50', '50_60',
+          '60_60', '60_70', '70_70', '70_80', '80_80', '80_90', '90_90']
+
+genshin_category_definitions_by_name = {
+    # 'Constitution':       [f'{stat}_{lv}' for stat in ('hp', 'def') for lv in LEVELS],
+    'Constitution':       [f'hp_{lv}' for lv in LEVELS],
+    'Defense':            [f'def_{lv}' for lv in LEVELS],
+    'Offense':            [f'atk_{lv}' for lv in LEVELS],
 }
 
 # --- (D) range() objects ---
@@ -96,33 +122,282 @@ category_definitions_mixed = {
     'Movement':      ['Move Speed', 4],     # 'Move Speed' and index 4 are the same → deduplicated
 }
 
-category_definitions = category_definitions_by_name   # ← replace with a dict or leave as None for auto-detect
+category_definitions = category_definitions_by_name_league   # ← replace with a dict or leave as None for auto-detect
+
+# ── 2b. Rule-based category definitions ──────────────────────────────────────
+# Optional named archetypes with column-value range rules.
+# When provided, entities are classified into these archetypes instead of (or
+# alongside) the statistical clustering.  Set to None to skip rule classification.
+#
+# Rule format per column (pick any of the following):
+#   (min, max)                              → MUST rule (value must be in range)
+#   ('MUST',     (min, max))                → explicit MUST rule
+#   ('OPTIONAL', (min, max))                → optional — scores but doesn't gate
+#   {'range': (min, max)}                   → MUST rule (dict form)
+#   {'range': (min, max), 'type': 'MUST'}   → explicit MUST rule (dict form)
+#   {'range': (min, max), 'type': 'OPTIONAL'} → optional rule (dict form)
+#
+# An archetype with an empty rule dict {} is the fallback / catch-all category.
+# Entities that match no other archetype land here.
+#
+# Example — League of Legends archetypes:
+#   rule_clusters = {
+#       'Tank': {
+#           'HP':          (800, 9999),    # MUST: high HP
+#           'Armor':       (40, 9999),     # MUST: high Armor
+#           'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},  # optional: melee
+#       },
+#       'Mage': {
+#           'HP':  (0, 700),               # MUST: low HP
+#           'MP':  (350, 9999),            # MUST: high MP
+#       },
+#       'Marksman': {
+#           'Attack Range': (500, 9999),   # MUST: long range
+#       },
+#       'Wildcard': {},  # catch-all — any champion that fits no archetype above
+#   }
+#
+# Match modes:
+#   'strict' → an entity must satisfy ALL MUST rules to qualify for an archetype.
+#              OPTIONAL rules add a bonus score. Best-scoring qualifying archetype wins.
+#              Entities that qualify for no archetype go to the fallback.
+#
+#   'best'   → no hard gates. Every rule contributes a 0–1 score. Each entity is
+#              assigned to the highest-scoring archetype regardless of MUST/OPTIONAL.
+#              The fallback is used only when every archetype scores 0.
+#
+# Value space:
+#   'raw'        → rules are evaluated against the original CSV values  (default)
+#   'normalized' → rules are evaluated against the normalised [0,1] vectors
+
+rule_clusters = {                                                                     # ← set to a dict (like the example above) or leave None
+      'Bruiser': {
+          'HP':          (800, 1200),    # MUST: high HP
+          'Armor':       (40, 80),       # MUST: high Armor
+          'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},  # optional: melee
+      },
+      'True Tank': {
+          'HP':          (1200, 9999),   # MUST: very high HP
+          'Armor':       (80, 9999),     # MUST: very high Armor
+          'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},  # optional: melee
+      },
+      'Mage': {
+          'HP':  (0, 700),               # MUST: low HP
+          'MP':  (350, 9999),            # MUST: high MP
+      },
+      'Marksman': {
+          'Attack Range': (500, 9999),   # MUST: long range
+      },
+      'Wildcard': {},  # catch-all — any champion that fits no archetype above
+}
+
+# ── 2c. Rule-based sub-cluster definitions ───────────────────────────────────
+# Optional named sub-clusters within each top-level rule cluster.
+# When provided, entities inside each top-level rule cluster are further
+# classified into these named sub-clusters instead of using the automatic
+# statistical sub-cluster splitting.  Set to None to keep auto sub-clustering.
+#
+# Format:
+#   rule_subclusters = {
+#       '<TopLevelClusterName>': {
+#           '<SubClusterName>': { <column>: <rule_spec>, … },
+#           …
+#           'Wildcard': {},   # catch-all within this top-level cluster
+#       },
+#       …
+#   }
+#
+# The top-level keys must match the keys in rule_clusters exactly.
+# Each inner dict follows the same rule_spec format as rule_clusters.
+# An empty dict {} is the fallback / catch-all sub-cluster for that parent.
+#
+# Example:
+#   rule_subclusters = {
+#       'Tank': {
+#           'Bruiser': {
+#               'HP':    (800, 1200),
+#               'Armor': (40, 80),
+#               'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},
+#           },
+#           'True Tank': {
+#               'HP':    (1200, 9999),
+#               'Armor': (80, 9999),
+#               'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},
+#           },
+#           'Wildcard': {},
+#       },
+#   }
+
+rule_subclusters = {                                                             # ← set to a dict or None
+    'Bruiser': {
+        'High-HP Bruiser': {
+            'HP':    (1000, 1200),   # MUST: towards the top of Bruiser HP range
+            'Armor': (40, 80),
+        },
+        'Low-HP Bruiser': {
+            'HP':    (800, 1000),    # MUST: lower end of Bruiser HP range
+            'Armor': (40, 80),
+        },
+        'Wildcard Bruiser': {},
+    },
+    'True Tank': {
+        'Juggernaut': {
+            'HP':    (1500, 9999),   # MUST: very high HP
+            'Armor': (80, 9999),
+        },
+        'Vanguard': {
+            'HP':    (1200, 1500),   # MUST: moderate tank HP
+            'Armor': (80, 9999),
+        },
+        'Wildcard True Tank': {},
+    },
+    'Mage': {
+        'Burst Mage': {
+            'HP':  (0, 500),         # MUST: very low HP
+            'MP':  (400, 9999),
+        },
+        'Battle Mage': {
+            'HP':  (500, 700),       # MUST: moderate HP for a mage
+            'MP':  (350, 9999),
+        },
+        'Wildcard Mage': {},
+    },
+    'Marksman': {
+        'Artillery': {
+            'Attack Range': (650, 9999),   # MUST: very long range
+        },
+        'Standard Marksman': {
+            'Attack Range': (500, 650),    # MUST: standard marksman range
+        },
+        'Wildcard Marksman': {},
+    },
+    'Wildcard Cluster': {
+        'Wildcard Sub-cluster': {},  # everything that didn't fit any top-level cluster
+    },
+}
+
+# Match mode for rule_clusters: 'strict' or 'best'
+RULE_MATCH_MODE = 'strict'
+
+# Value space for rule evaluation: 'raw' or 'normalized'
+RULE_VALUE_SPACE = 'raw'
 
 # ── 3. Normalization ──────────────────────────────────────────────────────────
 # Method used to normalize feature values before analysis.
 # Options:
 #   'minmax_positive' → scales each feature to [0, 1]  (recommended)
-#   'minmax'          → scales to [-1, 1]
+#                       Use when all features are non-negative and you want a
+#                       straightforward bounded scale. Best default choice for
+#                       most real-world datasets (e.g. game stats, sensor data).
+#
+#   'minmax_symmetric'  → scales to [-1, 1]
+#                       Use when features can be negative and you want a
+#                       symmetric range, or when you need to preserve the sign
+#                       of values (e.g. profit/loss, temperature deltas).
+#
 #   'zscore'          → standardizes to mean=0, std=1
+#                       Use when the distribution of values matters more than
+#                       the absolute range — e.g. when features have very
+#                       different scales or outliers would dominate minmax
+#                       scaling. Good for statistical / ML workflows.
 NORMALIZATION_METHOD = 'minmax_positive'
 
 # ── 4. Auto-detect settings (only used when category_definitions is None) ─────
 # Number of categories to automatically discover from the data.
 # Increase for finer-grained groupings; decrease for broader ones.
-NUM_AUTO_CATEGORIES = 8
+NUM_AUTO_CATEGORIES = None
 
 # ── 5. Similarity / comparison settings ──────────────────────────────────────
 # Distance metric for similarity calculations.
-# Common options: 'euclidean', 'cosine', 'manhattan'
-METRIC = 'manhattan'
+# Common options: 'euclidean', 'cosine', 'cityblock' (partwise / Manhattan / L1 distance)
+#
+#   'euclidean'  → straight-line distance in feature space (L2 norm).
+#                  Use when the magnitude of differences matters equally across
+#                  all dimensions and outlier features should be penalised more
+#                  (squaring amplifies large gaps). Good general-purpose default.
+#
+#   'cosine'     → measures the angle between two feature vectors, ignoring
+#                  magnitude. Use when you care about the *shape* (relative
+#                  proportions) of an entity's profile rather than its absolute
+#                  values — e.g. comparing whether two champions have a similar
+#                  stat distribution regardless of their raw power level.
+#
+#   'cityblock'  → Manhattan / L1 distance: sum of absolute per-feature
+#                  differences. Use when you want every feature to contribute
+#                  linearly (no squaring), making the metric more robust to
+#                  outlier features than euclidean. Good when features are
+#                  independent and equally meaningful in isolation.
+METRIC = 'euclidean'
+
+# Similarity score threshold used when evaluating pairwise similarity.
+# This value is forwarded to the dendrogram height-cut logic when
+# CLUSTER_SPLIT_THRESHOLD (below) is None, acting as the default cut height
+# for the top-level clustering step.
+#
+#   None   → no threshold applied; the elbow heuristic decides automatically.
+#   float  → cut the dendrogram at this height to determine the number of
+#             top-level clusters. Smaller values → more clusters (finer cuts);
+#             larger values → fewer clusters (coarser cuts). Typical range
+#             depends on the metric: for cosine distances values are 0–2,
+#             for euclidean they depend on the scale of your data.
+#
+#   Example: 0.5 will cut any merge whose height exceeds 0.5, grouping all
+#            merges below that height into the same cluster.
+SIMILARITY_THRESHOLD = None
 
 # Number of nearest neighbours to show in similarity queries.
+# Increase for a broader view of similar entities; decrease to focus on only
+# the closest matches. 10–20 is a sensible range for most datasets.
 TOP_N = 15
 
 # ── 6. Clustering settings ────────────────────────────────────────────────────
 # Number of top-level clusters for the dendrogram and sub-cluster analysis.
 # Set to None to have the elbow heuristic choose automatically.
-N_CLUSTERS = None
+#
+#   None      → recommended starting point; the elbow heuristic inspects the
+#               within-cluster variance curve and picks the "elbow" point
+#               automatically. Use this when you have no prior expectation of
+#               how many groups exist in your data.
+#
+#   int > 1   → fix an exact number of top-level clusters. Use when you have
+#               domain knowledge (e.g. "I know there are 5 archetype roles")
+#               or when you want reproducible, comparable runs across datasets.
+N_CLUSTERS = 3
+
+# Dendrogram height threshold for top-level cluster splitting.
+# When set, overrides the elbow heuristic: the tree is cut at this height
+# and the resulting number of subtrees becomes the number of top-level clusters.
+# Takes precedence over SIMILARITY_THRESHOLD when both are set.
+#
+#   None   → use the elbow heuristic (or N_CLUSTERS if that is also set).
+#   float  → cut the dendrogram at this exact merge height. All merges whose
+#             height exceeds this value are "broken", forming separate clusters.
+#             Smaller values → more clusters; larger values → fewer clusters.
+#
+#   Metric conversion — how to turn an intuitive similarity/distance target
+#   into a threshold value:
+#
+#     'cosine'    → threshold = 1 − similarity
+#                   e.g. "split when similarity drops below 0.75" → threshold = 0.25
+#                   Range: 0–2 (normalized vectors stay 0–1 in practice)
+#
+#     'euclidean' → threshold = desired max straight-line distance between clusters.
+#                   Depends on your data scale; with minmax_positive-normalized data
+#                   (features in [0,1]) a typical useful range is 0.5–3.0.
+#                   e.g. "split when clusters are more than 1.0 apart" → threshold = 1.0
+#
+#     'cityblock' → threshold = desired max sum of per-feature absolute differences.
+#                   Scales with the number of features; with N features normalized to
+#                   [0,1] the maximum possible value is N.
+#                   e.g. with 18 features, "split at 20% average per-feature gap"
+#                   → threshold ≈ 18 × 0.20 = 3.6
+#
+#   When to use:
+#     Use CLUSTER_SPLIT_THRESHOLD when you have a principled cut-off derived
+#     from your domain (e.g. "entities are only the same cluster if their
+#     pairwise distance is below 0.3") and you want that rule to apply
+#     consistently, regardless of dataset size.
+CLUSTER_SPLIT_THRESHOLD = None   # e.g. 0.25 (cosine) · 1.0 (euclidean) · 3.6 (cityblock)
 
 # ── 7. Sub-cluster settings ───────────────────────────────────────────────────
 # depth: total hierarchy levels.
@@ -130,23 +405,122 @@ N_CLUSTERS = None
 #   2 → top level + one sub-level  (default)
 #   3 → top level + two sub-levels
 #   4 → top level + three sub-levels
+#
+# When to increase depth:
+#   Use higher values (3–5) when your dataset is large and you expect meaningful
+#   sub-structure within each top-level cluster (e.g. tank → bruiser vs. pure
+#   tank). Note that very deep hierarchies on small datasets may produce
+#   single-entity leaf nodes that add noise rather than insight.
+# When to keep it low:
+#   depth=1 is useful for a quick, flat overview. depth=2 is a good default
+#   for most medium-sized datasets (100–500 entities).
 DEPTH = 5
 
 # n_subclusters: fixed number of children at every sub-level.
 # Set to None to auto-detect per node using the elbow heuristic.
 #   e.g. 3 → every cluster is split into exactly 3 sub-clusters
+#
+#   None    → recommended; each node is split into however many sub-clusters
+#             the elbow heuristic considers natural. Produces variable fan-out
+#             that reflects the actual structure of the data.
+#
+#   int > 1 → forces a uniform split at every level. Use when you need a
+#             predictable, balanced tree (e.g. for a fixed UI layout) or when
+#             you want to compare hierarchies across different runs with the
+#             same branching factor.
 N_SUBCLUSTERS = None
 
 # max_subclusters_per_level: hard cap on children per node at each sub-level.
 #   int    → e.g. 3 means at most 3 sub-clusters per parent
 #   'auto' → sqrt-based heuristic cap (explicit but equivalent to None)
 #   None   → uncapped (elbow heuristic decides freely)
+#
+#   None / 'auto' → good default for exploratory analysis; lets the data
+#                   determine how wide each node fans out.
+#
+#   int           → use when the tree becomes unwieldy (too many siblings per
+#                   node) and you want to force a more readable hierarchy. Also
+#                   useful when downstream consumers (e.g. a UI) have a fixed
+#                   display limit per level.
 MAX_SUBCLUSTERS_PER_LEVEL = None
+
+# Dendrogram height threshold for sub-level (sub-cluster) splitting.
+# Applied independently at every recursive node below the top level.
+# Works identically to CLUSTER_SPLIT_THRESHOLD but governs sub-cluster splits
+# rather than the initial top-level split.
+#
+#   None   → use the elbow heuristic at each sub-level node independently.
+#   float  → cut each sub-level linkage tree at this height. Because sub-cluster
+#             vectors are a subset of the full dataset, distances tend to be
+#             smaller; you may want a tighter (lower) threshold here than for
+#             the top-level split.
+#
+#   Metric conversion — same rules as CLUSTER_SPLIT_THRESHOLD, but aim lower
+#   because sub-cluster members are already more similar to each other:
+#
+#     'cosine'    → threshold = 1 − similarity
+#                   e.g. "split sub-clusters when similarity drops below 0.90"
+#                   → threshold = 0.10
+#
+#     'euclidean' → threshold = desired max straight-line distance within a sub-cluster.
+#                   e.g. "split when members are more than 0.5 apart" → threshold = 0.5
+#
+#     'cityblock' → threshold = desired max summed per-feature gap within a sub-cluster.
+#                   e.g. with 18 features, "split at 10% average per-feature gap"
+#                   → threshold ≈ 18 × 0.10 = 1.8
+#
+#   When to use:
+#     Set this when you want consistent, threshold-driven splitting at every
+#     level of the hierarchy. Combined with CLUSTER_SPLIT_THRESHOLD you can
+#     fully specify the cut height at every level without relying on heuristics.
+SUBCLUSTER_SPLIT_THRESHOLD = None   # e.g. 0.10 (cosine) · 0.5 (euclidean) · 1.8 (cityblock)
 
 # ── 8. Output file names ──────────────────────────────────────────────────────
 DENDROGRAM_SAVE_NAME = "dendrogram_output"      # saved as a PNG/SVG beside the script
 JSON_RESULTS_NAME    = "results_output.json"    # exported cluster + analysis data
 DENDROGRAM_TITLE     = "Multi-Dimensional Analyzer — Dendrogram"
+
+# ── 9. Report / analysis display settings ─────────────────────────────────────
+# Number of top/bottom correlated feature pairs displayed in Section 3.
+# Increase to see more of the correlation landscape; decrease for a tighter
+# summary. 10–20 is usually enough to spot the most important relationships.
+TOP_PAIRS = 15
+
+# Total number of entities shown in the pairwise cosine similarity heatmap (10c).
+# Pinned entities (HEATMAP_ENTITIES) are included first; random fill reaches N_PAIRS.
+# Keep this small enough for the heatmap to remain readable (≤ 60 recommended).
+# Increase if you want broader coverage at the cost of a denser, harder-to-read plot.
+N_PAIRS = 40
+
+# Optional list of entity names that must appear in the pairwise similarity heatmap.
+# Random entities are added to reach a total of N_PAIRS.
+# Set to None for a fully random selection.
+#
+#   None              → random sample; useful for a general overview of the dataset.
+#   ['A', 'B', ...]   → pin specific entities you care about (e.g. outliers or
+#                       key representatives) so they always appear in the heatmap,
+#                       regardless of the random fill.
+HEATMAP_ENTITIES = None   # e.g. ['Ahri', 'Zed', 'Thresh']
+
+# Random seed for the heatmap entity sample.
+# Controls which random entities fill the remaining slots in the pairwise cosine
+# similarity heatmap (Section 10c) when the total dataset is larger than N_PAIRS.
+#
+#   None   → different random selection every run  (non-deterministic, default)
+#   int    → fixed seed for a reproducible selection across runs  e.g. 42
+HEATMAP_RANDOM_SEED = None
+
+# Dendrogram abbreviation threshold:
+#   N <= DENDROGRAM_SHORT_LABEL_MAX  → expand bracket with abbreviated names, e.g. (+DrMnd, +Rphr)
+#                                      (small group, worth listing the actual members)
+#   N >  DENDROGRAM_SHORT_LABEL_MAX  → keep compact (+N) form unchanged
+#                                      (large group, listing every name would clutter the label)
+# Set to 0 to never abbreviate (always show the compact +N count).
+#
+# Increase this value if your entity names are short and you want more of them
+# listed inline on the dendrogram. Lower it (or set to 0) for cleaner labels
+# when names are long or clusters are large.
+DENDROGRAM_SHORT_LABEL_MAX = 3
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -154,6 +528,10 @@ DENDROGRAM_TITLE     = "Multi-Dimensional Analyzer — Dendrogram"
 # ═════════════════════════════════════════════════════════════════════════════
 
 def run_analysis() -> None:
+    # ── Resolve dataset-specific output directory ─────────────────────────────
+    out_dir = _config.get_output_dir(CSV_FILE)
+    os.makedirs(out_dir, exist_ok=True)
+
     # ── Load & prepare data ───────────────────────────────────────────────────
     az = MultiDimensionalAnalyzer(category_definitions)
     az.load_data_from_csv(CSV_FILE)
@@ -165,7 +543,7 @@ def run_analysis() -> None:
     az.normalize_all_data(method=NORMALIZATION_METHOD)
 
     # ── Feature importance analysis ───────────────────────────────────────────
-    results = az.feature_importance_analysis()
+    results = az.feature_importance_analysis(out_dir=out_dir)
 
     # ── Dendrogram ────────────────────────────────────────────────────────────
     dg = Dendrogram(
@@ -173,6 +551,7 @@ def run_analysis() -> None:
         title=DENDROGRAM_TITLE,
         save_path_name=DENDROGRAM_SAVE_NAME,
         num_clusters=N_CLUSTERS,
+        out_dir=out_dir,
     )
     dg.create_plot_dendrogram()
 
@@ -182,14 +561,16 @@ def run_analysis() -> None:
         n_subclusters=N_SUBCLUSTERS,
         max_subclusters_per_level=MAX_SUBCLUSTERS_PER_LEVEL,
         depth=DEPTH,
+        cluster_threshold=CLUSTER_SPLIT_THRESHOLD,
+        subcluster_threshold=SUBCLUSTER_SPLIT_THRESHOLD,
         metric=METRIC,
     )
 
     # ── Export results ────────────────────────────────────────────────────────
     results['subcluster_tree'] = subcluster_tree
-    az.export_results(results, JSON_RESULTS_NAME)
+    az.export_results(results, JSON_RESULTS_NAME, out_dir=out_dir)
 
-    print(f"\n✓ Saved '{DENDROGRAM_SAVE_NAME}' and '{JSON_RESULTS_NAME}'")
+    print(f"\n✓ Saved dendrogram and results to '{out_dir}/'")
 
     # ── Comprehensive analysis ─────────────────────────────────────────────────
     run_comprehensive_analysis(
@@ -202,8 +583,18 @@ def run_analysis() -> None:
         sample_pairs=TOP_N,
         n_subclusters=N_SUBCLUSTERS,
         max_subclusters_per_level=MAX_SUBCLUSTERS_PER_LEVEL,
+        cluster_threshold=CLUSTER_SPLIT_THRESHOLD,
+        subcluster_threshold=SUBCLUSTER_SPLIT_THRESHOLD,
         dendrogram_title=DENDROGRAM_TITLE,
         dendrogram_save_name=DENDROGRAM_SAVE_NAME,
+        top_pairs=TOP_PAIRS,
+        n_pairs=N_PAIRS,
+        dendrogram_short_label_max=DENDROGRAM_SHORT_LABEL_MAX,
+        heatmap_entities=HEATMAP_ENTITIES,
+        rule_categories=rule_clusters,
+        rule_subclusters=rule_subclusters,
+        rule_match_mode=RULE_MATCH_MODE,
+        rule_value_space=RULE_VALUE_SPACE,
     )
 
 

@@ -193,8 +193,9 @@ class Dendrogram:
         print("=" * 80)
 
         out = self.out_dir or _config.OUTPUT_DIR
-        os.makedirs(out, exist_ok=True)
-        save_base = os.path.join(out, self.save_path_name)
+        dendrograms_dir = os.path.join(out, "dendrograms")
+        os.makedirs(dendrograms_dir, exist_ok=True)
+        save_base = os.path.join(dendrograms_dir, self.save_path_name)
 
         # Build representative → members mapping for the full dataset
         raw_names       = self.results['names']
@@ -269,7 +270,7 @@ class Dendrogram:
                 try:
                     cat_linkage, cat_raw_names = pair
                     safe_cat   = category.replace(' ', '_')
-                    fname_base = os.path.join(out, f"dendrogram_{safe_cat}")
+                    fname_base = os.path.join(dendrograms_dir, f"dendrogram_{safe_cat}")
 
                     # Build representative → members mapping for this category
                     cat_rep_to_members = self._build_cat_rep_to_members(category, cat_raw_names)
