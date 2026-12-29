@@ -527,25 +527,71 @@ DENDROGRAM_SHORT_LABEL_MAX = 3
 # Analysis — edit below this line only if you need custom behaviour
 # ═════════════════════════════════════════════════════════════════════════════
 
-def run_analysis() -> None:
-    # ── Resolve dataset-specific output directory ─────────────────────────────
-    out_dir = _config.get_output_dir(CSV_FILE)
-    os.makedirs(out_dir, exist_ok=True)
+def setup_analyzer() -> MultiDimensionalAnalyzer:
+    """
+    Load and normalize data, returning a ready-to-use MultiDimensionalAnalyzer.
 
-    # ── Load & prepare data ───────────────────────────────────────────────────
+    Call this to get an ``az`` instance you can query independently — no full
+    analysis pipeline is triggered.  Every public method on the analyzer is
+    immediately available after this call:
+
+        az = setup_analyzer()
+
+        # Compare two entities without running a full analysis
+        az.compare_entities('Ahri', 'Lux', metric=METRIC)
+
+        # Find similar entities
+        az.find_similar_entities('Thresh', top_n=TOP_N, metric=METRIC)
+
+        # Print sub-clusters directly
+        az.print_subclusters(n_clusters=N_CLUSTERS, depth=DEPTH, metric=METRIC)
+
+        # Query entities by raw stat ranges
+        az.print_query_results({'HP': (800, 9999), 'Armor': ('>', 40)})
+
+        # Print group stats
+        az.print_group_data(['Ahri', 'Lux', 'Syndra'], group_name='Mages')
+
+        # Bootstrap cluster stability
+        result = az.bootstrap_cluster_stability(n_clusters=N_CLUSTERS)
+        az.print_stability_report(result)
+    """
     az = MultiDimensionalAnalyzer(category_definitions)
     az.load_data_from_csv(CSV_FILE)
 
     if category_definitions is None:
-        # Auto-detect categories when no definitions are provided
         az.auto_detect_categories(num_categories=NUM_AUTO_CATEGORIES)
 
     az.normalize_all_data(method=NORMALIZATION_METHOD)
+    return az
 
-    # ── Feature importance analysis ───────────────────────────────────────────
+
+def setup_dendrogram(az: MultiDimensionalAnalyzer) -> tuple:
+    """
+    Run feature-importance analysis and construct a Dendrogram instance.
+
+    Returns ``(dg, results)`` so both can be used independently:
+
+        az = setup_analyzer()
+        dg, results = setup_dendrogram(az)
+
+        # Generate the dendrogram without running the full analysis pipeline
+        dg.create_plot_dendrogram()
+
+        # Or plot with custom options
+        dg.plot_dendrogram(
+            results['full_linkage'],
+            results['names'],
+            title='My Custom Title',
+            color_by='flat',
+            n_clusters=N_CLUSTERS,
+        )
+    """
+    out_dir = _config.get_output_dir(CSV_FILE)
+    os.makedirs(out_dir, exist_ok=True)
+
     results = az.feature_importance_analysis(out_dir=out_dir)
 
-    # ── Dendrogram ────────────────────────────────────────────────────────────
     dg = Dendrogram(
         az, results,
         title=DENDROGRAM_TITLE,
@@ -553,6 +599,19 @@ def run_analysis() -> None:
         num_clusters=N_CLUSTERS,
         out_dir=out_dir,
     )
+    return dg, results
+
+
+def run_analysis() -> None:
+    # ── Resolve dataset-specific output directory ─────────────────────────────
+    out_dir = _config.get_output_dir(CSV_FILE)
+    os.makedirs(out_dir, exist_ok=True)
+
+    # ── Load & prepare data ───────────────────────────────────────────────────
+    az = setup_analyzer()
+
+    # ── Feature importance analysis + Dendrogram ──────────────────────────────
+    dg, results = setup_dendrogram(az)
     dg.create_plot_dendrogram()
 
     # ── Hierarchical sub-cluster analysis ─────────────────────────────────────
@@ -599,4 +658,46 @@ def run_analysis() -> None:
 
 
 if __name__ == "__main__":
+    # ── Full pipeline ─────────────────────────────────────────────────────────
     run_analysis()
+
+    # ── Individual operations (uncomment any block to use standalone) ─────────
+    #
+    # az = setup_analyzer()   # loads + normalizes data; no analysis triggered
+    #
+    # # Compare two entities
+    # az.compare_entities('Ahri', 'Lux', metric=METRIC)
+    #
+    # # Find the most similar entities to one entity
+    # az.find_similar_entities('Thresh', top_n=TOP_N, metric=METRIC)
+    #
+    # # Print hierarchical sub-clusters
+    # az.print_subclusters(
+    #     n_clusters=N_CLUSTERS,
+    #     n_subclusters=N_SUBCLUSTERS,
+    #     max_subclusters_per_level=MAX_SUBCLUSTERS_PER_LEVEL,
+    #     depth=DEPTH,
+    #     cluster_threshold=CLUSTER_SPLIT_THRESHOLD,
+    #     subcluster_threshold=SUBCLUSTER_SPLIT_THRESHOLD,
+    #     metric=METRIC,
+    # )
+    #
+    # # Generate a dendrogram without running a full analysis
+    # dg, results = setup_dendrogram(az)
+    # dg.create_plot_dendrogram()
+    #
+    # # Compare entity to a group
+    # az.compare_entity_to_group('Ahri', ['Lux', 'Syndra', 'Orianna'], metric=METRIC)
+    #
+    # # Compare two groups
+    # az.compare_group_to_group(['Ahri', 'Lux'], ['Thresh', 'Leona'], metric=METRIC)
+    #
+    # # Query entities by raw stat values
+    # az.print_query_results({'HP': (800, 9999), 'Armor': ('>', 40)})
+    #
+    # # Print stats for a custom group
+    # az.print_group_data(['Ahri', 'Lux', 'Syndra'], group_name='Mages', top_n=10)
+    #
+    # # Bootstrap cluster stability
+    # stability = az.bootstrap_cluster_stability(n_clusters=N_CLUSTERS, n_iterations=100)
+    # az.print_stability_report(stability, top_n=10)

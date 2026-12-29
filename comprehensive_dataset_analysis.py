@@ -75,6 +75,11 @@ from analysis_sections.heatmaps import _generate_heatmaps
 from analysis_sections.dendrograms import _generate_dendrograms
 from analysis_sections.explanations import _generate_explanations
 from analysis_sections.rule_classification import _build_rule_subcluster_tree, _run_rule_classification
+from analysis_sections.radar_charts import _generate_radar_charts
+from analysis_sections.archetype_fit import _run_archetype_fit_and_export
+from analysis_sections.entity_query import _run_entity_query_section
+from analysis_sections.delta_analysis import _run_delta_analysis_section
+from analysis_sections.cluster_comparison import _run_comparison_toolset
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -104,6 +109,21 @@ def run_comprehensive_analysis(
     rule_subclusters:          Optional[Dict]             = None,
     rule_match_mode:           str                        = 'strict',
     rule_value_space:          str                        = 'raw',
+    # ── New feature parameters ────────────────────────────────────────────────
+    sections_enabled:          Optional[Dict[int, bool]]  = None,
+    entity_query_conditions:   Optional[Dict]             = None,
+    entity_query_value_space:  str                        = 'raw',
+    bootstrap_n_iterations:    int                        = _config.BOOTSTRAP_N_ITERATIONS,
+    bootstrap_subsample_frac:  float                      = _config.BOOTSTRAP_SUBSAMPLE_FRACTION,
+    bootstrap_random_seed:     Optional[int]              = None,
+    delta_csv_file_b:          Optional[str]              = None,
+    delta_category_definitions: Optional[Dict]            = None,
+    delta_label_a:             str                        = '',
+    delta_label_b:             str                        = '',
+    archetype_fit_metric:      str                        = 'euclidean',
+    archetype_fit_top_n:       int                        = _config.ARCHETYPE_FIT_TOP_N,
+    comparison_requests:       Optional[List[Dict]]       = None,
+    radar_max_axes:            int                        = _config.RADAR_MAX_AXES,
 ) -> None:
     """
     Run the full 12-section comprehensive dataset analysis.
@@ -182,10 +202,65 @@ def run_comprehensive_analysis(
     rule_value_space : str
         ``'raw'``        (default) — evaluate rules against original CSV values.
         ``'normalized'``           — evaluate rules against normalised vectors.
+    sections_enabled : dict or None
+        Per-section on/off toggles, e.g. ``{10: False, 1: False}``.  Any section
+        absent from the dict falls back to the value in ``config.SECTIONS_ENABLED``.
+        Pass ``None`` to use the config defaults for all sections.
+    entity_query_conditions : dict or None
+        Column-filter dict for Section 14 (entity search / query).
+        Format: ``{column_name: condition}`` — see ``MultiDimensionalAnalyzer.query_entities``
+        for supported condition types (range tuple, operator tuple, scalar).
+        Example: ``{'HP': ('>', 600), 'Armor': ('>', 30)}``.
+        Pass ``None`` to skip the section with a notice.
+    entity_query_value_space : str
+        ``'raw'`` (default) or ``'normalized'``.
+    bootstrap_n_iterations : int
+        Number of bootstrap subsampling iterations for Section 16 stability report.
+        Defaults to ``config.BOOTSTRAP_N_ITERATIONS`` (100).
+    bootstrap_subsample_frac : float
+        Fraction of entities to include in each bootstrap subsample (default 0.80).
+    bootstrap_random_seed : int or None
+        Optional random seed for reproducible bootstrap results.
+    delta_csv_file_b : str or None
+        Second CSV filename (inside the input directory) to compare against
+        *csv_file* in Section 17 (cross-CSV delta analysis).  Pass ``None`` to
+        skip Section 17.
+    delta_category_definitions : dict or None
+        Category definitions to use when loading *delta_csv_file_b*.  Defaults
+        to the same ``category_definitions`` as the primary dataset.
+    delta_label_a : str
+        Human-readable label for the baseline dataset in the delta report.
+        Defaults to the csv_file basename when empty.
+    delta_label_b : str
+        Human-readable label for the comparison dataset in the delta report.
+        Defaults to the delta_csv_file_b basename when empty.
+    archetype_fit_metric : str
+        Distance metric used for Section 18 archetype fit scores (default
+        ``'euclidean'``).
+    archetype_fit_top_n : int
+        Number of top cluster fits to show per entity in Section 18.
+    comparison_requests : list of dict or None
+        Explicit comparison requests for Section 20.  Each dict must have a
+        ``'type'`` key — see ``_run_comparison_toolset`` for supported formats.
+        Pass ``None`` to run only the automatic cluster-vs-cluster overview.
+    radar_max_axes : int
+        Maximum number of feature axes displayed on radar charts (Section 15).
+        The most variable features are selected automatically when the dataset
+        has more features than this limit.
     """
     out_dir = _config.get_output_dir(csv_file)
     _ensure_output(out_dir)
     report_path = os.path.join(out_dir, _config.REPORT_FILE_NAME)
+
+    # ── Build effective section-enable map ────────────────────────────────────
+    # Start from config defaults, then overlay any caller-supplied overrides.
+    _sec: Dict[int, bool] = dict(_config.SECTIONS_ENABLED)
+    if sections_enabled:
+        _sec.update(sections_enabled)
+
+    def _sec_on(n: int) -> bool:
+        """Return True if section *n* should run."""
+        return bool(_sec.get(n, True))
 
     # Inject heatmap config into _generate_heatmaps via function attributes (avoids
     # changing the internal signature while keeping the public API clean).
@@ -203,18 +278,30 @@ def run_comprehensive_analysis(
         az.load_data_from_csv(csv_file)
         az.normalize_all_data(method=norm_method)
 
+        # ── Section 14: Entity query (pre-clustering, raw data) ───────────────
+        if _sec_on(14):
+            _run_entity_query_section(
+                az=az,
+                query_conditions=entity_query_conditions,
+                value_space=entity_query_value_space,
+            )
+
         # ── Section 1: Raw data ───────────────────────────────────────────────
-        _print_raw_data(az, csv_file)
+        if _sec_on(1):
+            _print_raw_data(az, csv_file)
 
         # ── Section 2: Formatted summary ─────────────────────────────────────
-        feat_stats = _print_formatted_summary(az)
+        feat_stats = _print_formatted_summary(az) if _sec_on(2) else {}
 
         # ── Section 3: Global statistics ─────────────────────────────────────
-        _print_global_statistics(az, feat_stats, top_pairs=top_pairs)
+        if _sec_on(3):
+            _print_global_statistics(az, feat_stats, top_pairs=top_pairs)
 
         # ── Section 4: Pairwise similarity ───────────────────────────────────
-        pairs_all = _print_pairwise_similarity(az, metric=metric,
-                                               sample_pairs=sample_pairs)
+        pairs_all = (
+            _print_pairwise_similarity(az, metric=metric, sample_pairs=sample_pairs)
+            if _sec_on(4) else []
+        )
 
         # ── Run comprehensive analysis (Sections 5, 6, 8 share this result) ──
         _banner("RUNNING COMPREHENSIVE ANALYSIS (CLUSTERING + CATEGORIES)", char='-')
@@ -227,7 +314,7 @@ def run_comprehensive_analysis(
         # clusters replace the statistical ones throughout when active.
         rule_int_clusters: Optional[Dict[int, List[str]]] = None
         rule_id_to_name:   Optional[Dict[int, str]]       = None
-        if rule_categories is not None:
+        if rule_categories is not None and _sec_on(13):
             rule_int_clusters, rule_id_to_name = _run_rule_classification(
                 az=az,
                 rule_categories=rule_categories,
@@ -245,7 +332,8 @@ def run_comprehensive_analysis(
         plot_id_to_name  = rule_id_to_name if rule_id_to_name is not None else {}
 
         # ── Section 6: Per-category clustering ───────────────────────────────
-        _print_category_clusters(category_clusters)
+        if _sec_on(6):
+            _print_category_clusters(category_clusters)
 
         # ── Section 7: Sub-cluster hierarchy ─────────────────────────────────
         _banner("RUNNING SUB-CLUSTER ANALYSIS", char='-')
@@ -271,44 +359,122 @@ def run_comprehensive_analysis(
                 subcluster_threshold=subcluster_threshold,
                 metric=metric,
             )
-        _print_subcluster_hierarchy(subcluster_tree, depth=subcluster_depth)
+        if _sec_on(7):
+            _print_subcluster_hierarchy(subcluster_tree, depth=subcluster_depth)
 
         # ── Section 5: Cluster profiles ──────────────────────────────────────
         # Placed after sub-clustering so rule-based sub-cluster data is available.
-        _print_cluster_profiles(
-            az,
-            clusters,
-            rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
-            subcluster_tree=subcluster_tree if rule_int_clusters is not None else None,
-            rule_subclusters=rule_subclusters if rule_int_clusters is not None else None,
-        )
+        if _sec_on(5):
+            _print_cluster_profiles(
+                az,
+                clusters,
+                rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
+                subcluster_tree=subcluster_tree if rule_int_clusters is not None else None,
+                rule_subclusters=rule_subclusters if rule_int_clusters is not None else None,
+            )
 
         # ── Section 8: Cross-category patterns ───────────────────────────────
-        _print_cross_category_patterns(az, category_clusters)
+        if _sec_on(8):
+            _print_cross_category_patterns(az, category_clusters)
 
         # ── Section 9: Feature importance ────────────────────────────────────
-        _print_feature_importance(az, clusters)
+        if _sec_on(9):
+            _print_feature_importance(az, clusters)
 
         # ── Section 10: Heatmaps ─────────────────────────────────────────────
-        _generate_heatmaps(az, plot_clusters, category_clusters=category_clusters,
-                           out_dir=out_dir, datasets=[az])
+        if _sec_on(10):
+            _generate_heatmaps(az, plot_clusters, category_clusters=category_clusters,
+                               out_dir=out_dir, datasets=[az])
 
         # ── Section 11: Dendrograms ───────────────────────────────────────────
         # Build a results dict that carries the right cluster naming for the dendrogram.
         # When rule-based clusters are available, patch the full_clusters key so the
         # Dendrogram helper uses the archetype names for colouring.
-        dendro_results = dict(results)
-        dendro_results['full_clusters'] = plot_clusters
-        _generate_dendrograms(az, dendro_results,
-                              n_clusters=len(plot_clusters),
-                              dendrogram_title=dendrogram_title,
-                              dendrogram_save_name=dendrogram_save_name,
-                              short_label_max=dendrogram_short_label_max,
-                              out_dir=out_dir)
+        if _sec_on(11):
+            dendro_results = dict(results)
+            dendro_results['full_clusters'] = plot_clusters
+            _generate_dendrograms(az, dendro_results,
+                                  n_clusters=len(plot_clusters),
+                                  dendrogram_title=dendrogram_title,
+                                  dendrogram_save_name=dendrogram_save_name,
+                                  short_label_max=dendrogram_short_label_max,
+                                  out_dir=out_dir)
 
         # ── Section 12: Auto-generated explanations ───────────────────────────
-        _generate_explanations(az, feat_stats, plot_clusters, category_clusters,
-                               subcluster_tree, pairs_all, metric=metric)
+        if _sec_on(12):
+            _generate_explanations(az, feat_stats, plot_clusters, category_clusters,
+                                   subcluster_tree, pairs_all, metric=metric)
+
+        # ── Section 15: Radar / spider charts ────────────────────────────────
+        if _sec_on(15):
+            _generate_radar_charts(
+                az=az,
+                clusters=plot_clusters,
+                out_dir=out_dir,
+                id_to_name=plot_id_to_name if plot_id_to_name else None,
+                max_axes=radar_max_axes,
+            )
+
+        # ── Section 16: Bootstrap cluster stability ───────────────────────────
+        if _sec_on(16):
+            from helpers import _banner as _b
+            _b("SECTION 16 — CLUSTER STABILITY / BOOTSTRAP CONFIDENCE")
+            print(
+                "  Running bootstrap subsampling to estimate how stable the cluster\n"
+                "  assignments are.  Pairs of entities that are always co-clustered are\n"
+                "  'stably together'; pairs that sometimes split are boundary cases.\n"
+            )
+            stability_result = az.bootstrap_cluster_stability(
+                n_clusters=n_clusters,
+                n_iterations=bootstrap_n_iterations,
+                subsample_fraction=bootstrap_subsample_frac,
+                metric=metric,
+                random_seed=bootstrap_random_seed,
+            )
+            az.print_stability_report(stability_result)
+
+        # ── Section 17: Cross-CSV delta analysis ─────────────────────────────
+        if _sec_on(17) and delta_csv_file_b:
+            _label_a = delta_label_a or os.path.splitext(os.path.basename(csv_file))[0]
+            _label_b = delta_label_b or os.path.splitext(os.path.basename(delta_csv_file_b))[0]
+            az_b = MultiDimensionalAnalyzer(
+                delta_category_definitions if delta_category_definitions is not None
+                else category_definitions
+            )
+            az_b.load_data_from_csv(delta_csv_file_b)
+            az_b.normalize_all_data(method=norm_method)
+            _run_delta_analysis_section(
+                az_a=az,
+                az_b=az_b,
+                n_clusters=n_clusters,
+                metric=metric,
+                label_a=_label_a,
+                label_b=_label_b,
+                out_dir=out_dir,
+            )
+
+        # ── Sections 18 & 19: Archetype fit scores + classification CSV ───────
+        _run_archetype_fit_and_export(
+            az=az,
+            clusters=plot_clusters,
+            out_dir=out_dir,
+            id_to_name=plot_id_to_name if plot_id_to_name else None,
+            metric=archetype_fit_metric,
+            top_n=archetype_fit_top_n,
+            run_section_18=_sec_on(18),
+            run_section_19=_sec_on(19),
+        )
+
+        # ── Section 20: Comparison toolset ───────────────────────────────────
+        if _sec_on(20):
+            _run_comparison_toolset(
+                az=az,
+                clusters=plot_clusters,
+                id_to_name=plot_id_to_name if plot_id_to_name else None,
+                metric=metric,
+                comparisons=comparison_requests,
+                top_n=5,
+            )
 
         # ── Export JSON results (includes sub-clusters) ───────────────────────
         results['subcluster_tree'] = subcluster_tree
@@ -335,6 +501,10 @@ def run_comprehensive_analysis(
         print(f"                       8 Cross-category, 9 Feature importance,")
         print(f"                      10 Heatmaps, 11 Dendrograms, 12 Explanations"
               f"{rule_section_note}")
+        print(f"                      14 Entity query, 15 Radar charts,")
+        print(f"                      16 Bootstrap stability, 17 Delta analysis,")
+        print(f"                      18 Archetype fit scores, 19 Classification CSV,")
+        print(f"                      20 Comparison toolset")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

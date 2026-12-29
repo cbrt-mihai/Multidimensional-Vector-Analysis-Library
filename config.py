@@ -58,3 +58,76 @@ REPORT_FILE_NAME: str = "comprehensive_analysis_report.txt"
 
 # Filename for the JSON results file produced by the comprehensive analysis.
 COMPREHENSIVE_JSON_NAME: str = "comprehensive_results_output.json"
+
+# ── Section toggles ───────────────────────────────────────────────────────────
+
+# Set any section to False to skip it entirely.  Useful for large datasets where
+# some sections are slow (Section 10 heatmaps) or noisy (Section 1 raw dump).
+#
+# Section numbers:
+#   1  – Raw data dump
+#   2  – Formatted summary table
+#   3  – Global statistics
+#   4  – Pairwise similarity
+#   5  – Cluster profiles
+#   6  – Per-category clustering
+#   7  – Sub-cluster analysis
+#   8  – Cross-category patterns
+#   9  – Feature importance
+#  10  – Heatmaps
+#  11  – Dendrograms
+#  12  – Auto-generated explanations
+#  13  – Rule-based classification (skipped automatically when no rules given)
+#  14  – Entity query / filter results
+#  15  – Radar / spider charts per cluster
+#  16  – Cluster stability bootstrap report
+#  17  – Cross-CSV delta analysis
+#  18  – Archetype fit scores (per-entity distance to every cluster centroid)
+#  19  – Per-entity classification CSV export
+#  20  – Entity / Group / Cluster comparison toolset
+SECTIONS_ENABLED: dict = {
+    1:  True,
+    2:  True,
+    3:  True,
+    4:  True,
+    5:  True,
+    6:  True,
+    7:  True,
+    8:  True,
+    9:  True,
+    10: True,
+    11: True,
+    12: True,
+    13: True,
+    14: True,
+    15: True,
+    16: True,
+    17: True,
+    18: True,
+    19: True,
+    20: True,
+}
+
+# ── Bootstrap stability defaults ──────────────────────────────────────────────
+
+# Number of bootstrap subsampling iterations for Section 16.
+BOOTSTRAP_N_ITERATIONS: int = 100
+
+# Fraction of entities to include in each bootstrap subsample.
+BOOTSTRAP_SUBSAMPLE_FRACTION: float = 0.80
+
+# ── Radar chart defaults ──────────────────────────────────────────────────────
+
+# Maximum number of features (axes) to show on a single radar chart.
+# If the dataset has more features the top-N most variable ones are selected.
+RADAR_MAX_AXES: int = 12
+
+# ── Archetype fit score defaults ──────────────────────────────────────────────
+
+# Number of top cluster fits to show per entity in Section 18.
+ARCHETYPE_FIT_TOP_N: int = 3
+
+# ── Classification CSV export defaults ───────────────────────────────────────
+
+# Filename for the per-entity classification CSV produced by Section 19.
+CLASSIFICATION_CSV_NAME: str = "entity_classification.csv"

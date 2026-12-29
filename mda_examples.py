@@ -1,12 +1,975 @@
 """
 mda_examples.py
 ===============
-A full showcase of MultiDimensionalAnalyzer features, covering every
-category-selector type and sub-clustering configuration.
+Self-contained showcase of EVERY feature offered by:
 
-Run this file directly to browse the interactive example menu:
+  • MultiDimensionalAnalyzer  (all selector types, normalization, clustering,
+                                similarity, compare, group-stats, sub-clusters,
+                                query, bootstrap stability, cross-CSV delta)
+  • Dendrogram                (threshold / flat coloring, all palettes,
+                                per-category dendrograms)
+  • Heatmaps                  (overview, category, detail, membership)
+  • RuleBasedClassifier       (strict / best mode, MUST / OPTIONAL rules, CSV export)
+  • comprehensive_analysis    (all 20 sections via default_configuration)
+
+No external CSV is required – every example builds its own synthetic data.
+
+Run:
     python mda_examples.py
+and choose a section from the menu, or pass a number directly:
+    python mda_examples.py 3
 """
+
+from __future__ import annotations
+
+import os
+import sys
+import textwrap
+from typing import Any, Dict, List
+
+import numpy as np
+
+# ── Project imports ────────────────────────────────────────────────────────────
+from MultiDimensionalAnalyzerClass import MultiDimensionalAnalyzer
+from Dendrogram import Dendrogram
+from RuleBasedClassifier import RuleBasedClassifier
+
+# ── Output directory used by all examples ─────────────────────────────────────
+_OUT = os.path.join("output", "mda_examples")
+os.makedirs(_OUT, exist_ok=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SYNTHETIC DATA FACTORY
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _make_synthetic_data(seed: int = 42) -> tuple[Dict[str, List[float]], List[str]]:
+    """
+    Return (data, headers) for a synthetic dataset of 20 'champions' with
+    15 numerical stats grouped logically into three sections:
+
+        Offense  (5 features): Attack, AbilityPower, AttackSpeed, CritChance, ArmorPen
+        Defense  (5 features): HP, Armor, MagicResist, HPRegen, Tenacity
+        Utility  (5 features): Mana, CDR, Range, MoveSpeed, Lifesteal
+    """
+    rng = np.random.default_rng(seed)
+    headers = [
+        # Offense
+        "Attack", "AbilityPower", "AttackSpeed", "CritChance", "ArmorPen",
+        # Defense
+        "HP", "Armor", "MagicResist", "HPRegen", "Tenacity",
+        # Utility
+        "Mana", "CDR", "Range", "MoveSpeed", "Lifesteal",
+    ]
+
+    # Archetypes: (mean vector, label)
+    archetypes = {
+        "Marksman":  [65, 20, 0.70, 0.25, 15,  520, 25, 30, 6,  10, 350, 15, 550, 330, 12],
+        "Mage":      [52, 90, 0.55, 0.05,  5,  510, 22, 32, 7,  10, 800, 30, 575, 325,  2],
+        "Tank":      [58, 10, 0.50, 0.00,  5, 980, 60, 52, 14, 30, 400, 10, 150, 340,  3],
+        "Assassin":  [72, 40, 0.65, 0.10, 20,  540, 28, 32, 7,  10, 350, 20, 125, 345,  5],
+        "Support":   [48, 55, 0.50, 0.00,  5,  575, 35, 38, 10, 20, 700, 25, 525, 330,  8],
+    }
+    names_per_arch = 4  # 5 archetypes × 4 = 20 champions
+    data: Dict[str, List[float]] = {}
+    for archetype, means in archetypes.items():
+        for i in range(names_per_arch):
+            noise = rng.normal(0, 1, len(headers)) * np.array(means) * 0.08
+            vec = [max(0.0, float(means[j] + noise[j])) for j in range(len(headers))]
+            champion_name = f"{archetype[:3]}{i + 1}"
+            data[champion_name] = vec
+    return data, headers
+
+
+def _make_analyzer(
+    category_definitions=None,
+    seed: int = 42,
+    normalize: bool = True,
+    method: str = "minmax_symmetric",
+) -> MultiDimensionalAnalyzer:
+    """Create and return a fully loaded (and optionally normalized) analyzer."""
+    az = MultiDimensionalAnalyzer(category_definitions=category_definitions)
+    data, headers = _make_synthetic_data(seed)
+    az.load_data_from_dict(data, headers)
+    if normalize:
+        az.normalize_all_data(method=method)
+    return az
+
+
+def _section_header(title: str) -> None:
+    bar = "═" * 80
+    print(f"\n{bar}")
+    print(f"  {title}")
+    print(bar)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 1 – MultiDimensionalAnalyzer: loading & normalization
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_loading_and_normalization():
+    """
+    Demonstrates:
+      • load_data_from_dict          – in-memory loading
+      • No categories (single group) – passing an empty dict
+      • Auto-inferred categories     – passing None
+      • minmax_symmetric / minmax_positive / standard normalization
+    """
+    _section_header("1 · Loading & Normalization")
+
+    # 1a. No categories (single-group mode)
+    print("\n--- 1a. Single-group mode (category_definitions={}) ---")
+    az1 = MultiDimensionalAnalyzer(category_definitions={})
+    data, headers = _make_synthetic_data()
+    az1.load_data_from_dict(data, headers)
+    az1.normalize_all_data(method="minmax_symmetric")
+    sample_entity = list(az1.normalized_data.keys())[0]
+    print(f"  Sample normalized vector ({sample_entity}): "
+          f"[{', '.join(f'{v:.3f}' for v in az1.normalized_data[sample_entity][:5])} ...]")
+
+    # 1b. Auto-inferred categories
+    print("\n--- 1b. Auto-inferred categories (category_definitions=None) ---")
+    az2 = MultiDimensionalAnalyzer(category_definitions=None)
+    az2.load_data_from_dict(data, headers)
+    az2.normalize_all_data(method="minmax_positive")
+    print(f"  Auto-detected categories: {list(az2.category_definitions.keys())}")
+
+    # 1c. All three normalization methods
+    for method in ("minmax_symmetric", "minmax_positive", "standard"):
+        print(f"\n--- 1c. Normalization method: '{method}' ---")
+        az = _make_analyzer(normalize=True, method=method)
+        vals = az.normalized_data[sample_entity][:5]
+        print(f"  First 5 normalized values for '{sample_entity}': "
+              f"[{', '.join(f'{v:.3f}' for v in vals)}]")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 2 – Category selector types
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_category_selectors():
+    """
+    Demonstrates every supported category-selector type:
+      • (start, end) tuple         – classic range tuple
+      • (start, end, step) tuple   – range with step
+      • range() object             – Python range
+      • str                        – column header name
+      • int                        – single column index
+      • list mixing all of above   – mixed selector list
+      • multiple disjoint ranges   – list of tuples
+    """
+    _section_header("2 · Category Selector Types")
+    data, headers = _make_synthetic_data()
+
+    examples: List[tuple[str, Any]] = [
+        ("Tuple (start,end)",          {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}),
+        ("Tuple with step (0,15,3)",   {"EvenFeatures": (0, 15, 3)}),
+        ("range() object",             {"First5": range(0, 5), "Last5": range(10, 15)}),
+        ("String header names",        {"Economy": ["Mana", "CDR", "Lifesteal"]}),
+        ("Single int index",           {"FirstFeature": 0}),
+        ("Mixed list",                 {"Mixed": [(0, 3), "HP", 11, range(13, 15)]}),
+        ("Disjoint ranges (list)",     {"Offense": [(0, 5)], "Defense": [(5, 10)], "Util": [(10, 15)]}),
+    ]
+
+    for label, cat_defs in examples:
+        print(f"\n  Selector type: {label}")
+        try:
+            az = MultiDimensionalAnalyzer(category_definitions=cat_defs)
+            az.load_data_from_dict(data, headers)
+            az.normalize_all_data()
+            print(f"    ✓ Categories resolved: {list(az.category_definitions.keys())}")
+            for cat, indices in {k: az._resolve_category_indices(v)
+                                  for k, v in cat_defs.items()}.items():
+                print(f"      {cat}: column indices {indices}")
+        except Exception as exc:
+            print(f"    ✗ Error: {exc}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 3 – Clustering (full vectors & per-category)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_clustering():
+    """
+    Demonstrates:
+      • cluster_full_vectors     – cosine / euclidean / manhattan metrics
+      • cluster_by_category      – per named category
+      • cluster_entities         – alias method
+      • linkage methods          – average, complete, ward
+    """
+    _section_header("3 · Clustering")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+
+    # 3a. Full-vector clustering
+    print("\n--- 3a. Full vector clustering (cosine, 5 clusters) ---")
+    clusters, lm, names = az.cluster_full_vectors(n_clusters=5, metric="cosine")
+    print(f"  Returned {len(clusters)} cluster(s).")
+
+    # 3b. Different metrics
+    for metric in ("euclidean", "cosine", "manhattan"):
+        print(f"\n--- 3b. metric='{metric}', linkage='average' ---")
+        c, _, _ = az.cluster_full_vectors(n_clusters=4, metric=metric, linkage_method="average")
+        print(f"  Cluster sizes: {[len(v) for v in c.values()]}")
+
+    # 3c. Linkage methods
+    for lm_method in ("average", "complete", "ward"):
+        print(f"\n--- 3c. linkage_method='{lm_method}' ---")
+        c, _, _ = az.cluster_full_vectors(n_clusters=4, metric="euclidean", linkage_method=lm_method)
+        print(f"  Cluster sizes: {[len(v) for v in c.values()]}")
+
+    # 3d. Per-category clustering
+    for cat in cat_defs:
+        print(f"\n--- 3d. cluster_by_category('{cat}', n_clusters=3) ---")
+        c, _, _ = az.cluster_by_category(cat, n_clusters=3, metric="cosine")
+        print(f"  Cluster sizes: {[len(v) for v in c.values()]}")
+
+    # 3e. Auto k (n_clusters=None)
+    print("\n--- 3e. Auto k (n_clusters=None) ---")
+    c, _, _ = az.cluster_full_vectors(n_clusters=None, metric="euclidean")
+    print(f"  Auto-detected k={len(c)} cluster(s).")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 4 – Similarity & comparison
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_similarity_and_comparison():
+    """
+    Demonstrates:
+      • find_similar_entities      – cosine / euclidean / partwise, global & per-category
+      • compare_entities           – all three metrics
+      • compare_entity_to_group    – entity vs group centroid
+      • compare_group_to_group     – centroid vs centroid
+      • print_similar_entities / print_compare_* convenience wrappers
+    """
+    _section_header("4 · Similarity & Comparison")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    entities = list(az.data.keys())
+    target = entities[0]
+
+    # 4a. find_similar_entities
+    for metric in ("cosine", "euclidean", "partwise"):
+        print(f"\n--- 4a. find_similar_entities('{target}', metric='{metric}') ---")
+        az.find_similar_entities(target, top_n=3, metric=metric)
+
+    # 4b. find_similar_entities scoped to a category
+    print(f"\n--- 4b. find_similar_entities scoped to 'Offense' ---")
+    az.find_similar_entities(target, top_n=3, use_category="Offense", metric="cosine")
+
+    # 4c. compare_entities
+    b = entities[1]
+    for metric in ("cosine", "euclidean", "partwise"):
+        print(f"\n--- 4c. compare_entities('{target}', '{b}', metric='{metric}') ---")
+        az.compare_entities(target, b, top_n_features=5, metric=metric)
+
+    # 4d. compare_entity_to_group
+    group = entities[2:7]
+    print(f"\n--- 4d. compare_entity_to_group('{target}', group of {len(group)}) ---")
+    az.compare_entity_to_group(target, group, top_n_features=5, metric="cosine")
+
+    # 4e. compare_group_to_group
+    group_a = entities[:5]
+    group_b = entities[10:15]
+    print(f"\n--- 4e. compare_group_to_group (5 vs 5 entities) ---")
+    az.compare_group_to_group(group_a, group_b, top_n_features=5, metric="euclidean")
+
+    # 4f. Convenience wrappers
+    print(f"\n--- 4f. Convenience wrappers ---")
+    az.print_similar_entities(target, top_n=3, metric="euclidean")
+    az.print_compare_entities(target, b, top_n=5, metric="cosine")
+    az.print_compare_entity_to_group(target, group, top_n=3, metric="euclidean")
+    az.print_compare_group_to_group(group_a, group_b, top_n=3, metric="cosine")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 5 – Group data & feature importance
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_group_stats_and_feature_importance():
+    """
+    Demonstrates:
+      • print_group_data         – four within/vs-dataset sections
+      • analyze_feature_importance
+      • feature_importance_analysis  (full pipeline helper)
+    """
+    _section_header("5 · Group Stats & Feature Importance")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    entities = list(az.data.keys())
+
+    # 5a. print_group_data with top_n=5
+    group = entities[:6]
+    print(f"\n--- 5a. print_group_data (top 5 features per section) ---")
+    az.print_group_data(group, group_name="SampleGroup", top_n=5)
+
+    # 5b. print_group_data with print_all_features=True
+    print(f"\n--- 5b. print_group_data (all features) ---")
+    az.print_group_data(group[:3], group_name="SmallGroup", print_all_features=True)
+
+    # 5c. analyze_feature_importance for a cluster
+    print(f"\n--- 5c. analyze_feature_importance ---")
+    clusters, _, _ = az.cluster_full_vectors(n_clusters=4, metric="euclidean")
+    for cid in list(clusters.keys())[:2]:
+        importance = az.analyze_feature_importance(cid, clusters)
+        top5 = list(importance.items())[:5]
+        print(f"  Cluster {cid}: top-5 distinguishing features:")
+        for feat, score in top5:
+            print(f"    {feat}: {score:.4f}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 6 – Sub-clustering (all modes & parameters)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_subclustering():
+    """
+    Demonstrates cluster_with_subclusters / print_subclusters with:
+      • depth 1, 2, 3
+      • mode='flat' and mode='dendrogram'
+      • n_subclusters fixed vs auto (None)
+      • max_subclusters_per_level as int / 'auto' / None
+      • cluster_threshold and subcluster_threshold
+      • ward linkage
+    """
+    _section_header("6 · Sub-Clustering")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+
+    # 6a. depth=1 (top-level only)
+    print("\n--- 6a. depth=1 (top-level clusters only) ---")
+    az.print_subclusters(n_clusters=5, depth=1)
+
+    # 6b. depth=2, mode='flat', auto sub-clusters
+    print("\n--- 6b. depth=2, mode='flat', auto sub-clusters ---")
+    az.print_subclusters(n_clusters=5, depth=2, mode="flat")
+
+    # 6c. depth=2, mode='flat', fixed n_subclusters=2
+    print("\n--- 6c. depth=2, mode='flat', n_subclusters=2 ---")
+    az.print_subclusters(n_clusters=5, n_subclusters=2, depth=2, mode="flat")
+
+    # 6d. depth=3, mode='flat', max_subclusters_per_level=3
+    print("\n--- 6d. depth=3, mode='flat', max_subclusters_per_level=3 ---")
+    az.print_subclusters(n_clusters=4, depth=3, max_subclusters_per_level=3, mode="flat")
+
+    # 6e. depth=3, mode='flat', max_subclusters_per_level='auto'
+    print("\n--- 6e. depth=3, mode='flat', max_subclusters_per_level='auto' ---")
+    az.print_subclusters(n_clusters=4, depth=3, max_subclusters_per_level="auto", mode="flat")
+
+    # 6f. mode='dendrogram', depth=2
+    print("\n--- 6f. mode='dendrogram', depth=2 ---")
+    az.print_subclusters(n_clusters=5, depth=2, mode="dendrogram")
+
+    # 6g. mode='dendrogram', depth=3
+    print("\n--- 6g. mode='dendrogram', depth=3 ---")
+    az.print_subclusters(n_clusters=5, depth=3, mode="dendrogram")
+
+    # 6h. subcluster_threshold
+    print("\n--- 6h. subcluster_threshold=0.3 ---")
+    az.print_subclusters(n_clusters=5, depth=2, subcluster_threshold=0.3, mode="flat")
+
+    # 6i. ward linkage
+    print("\n--- 6i. linkage_method='ward' ---")
+    az.print_subclusters(n_clusters=5, depth=2, linkage_method="ward", mode="flat")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 7 – Entity query / filter
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_query():
+    """
+    Demonstrates:
+      • query_entities           – range, operator, scalar conditions
+      • print_query_results      – formatted table output
+      • raw vs normalized value_space
+    """
+    _section_header("7 · Entity Query / Filter")
+    az = _make_analyzer(category_definitions=None)
+
+    # 7a. Range condition
+    print("\n--- 7a. Range condition: HP in [600, 9999] ---")
+    res = az.print_query_results({"HP": (600, 9999)}, value_space="raw")
+    print(f"  → {len(res)} match(es)")
+
+    # 7b. Operator conditions
+    print("\n--- 7b. Operator conditions: Armor > 50 AND MoveSpeed >= 340 ---")
+    res = az.print_query_results(
+        {"Armor": (">", 50), "MoveSpeed": (">=", 340)},
+        value_space="raw"
+    )
+    print(f"  → {len(res)} match(es)")
+
+    # 7c. Combined range + operator
+    print("\n--- 7c. Combined: HP > 700 AND AbilityPower < 30 ---")
+    res = az.print_query_results(
+        {"HP": (">", 700), "AbilityPower": ("<", 30)},
+        value_space="raw"
+    )
+    print(f"  → {len(res)} match(es)")
+
+    # 7d. Not-equal operator
+    print("\n--- 7d. Not-equal: Tenacity != 10 ---")
+    res = az.query_entities({"Tenacity": ("!=", 10)}, value_space="raw")
+    print(f"  → Entities with Tenacity ≠ 10: {len(res)}")
+
+    # 7e. Normalized value space
+    print("\n--- 7e. Normalized value space: Attack in [-0.5, 0.5] ---")
+    res = az.print_query_results({"Attack": (-0.5, 0.5)}, value_space="normalized")
+    print(f"  → {len(res)} match(es)")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 8 – Bootstrap cluster stability
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_bootstrap_stability():
+    """
+    Demonstrates:
+      • bootstrap_cluster_stability  – 50 iterations for speed
+      • print_stability_report
+    """
+    _section_header("8 · Bootstrap Cluster Stability")
+    az = _make_analyzer()
+
+    result = az.bootstrap_cluster_stability(
+        n_clusters=5,
+        n_iterations=50,
+        subsample_fraction=0.80,
+        metric="euclidean",
+        linkage_method="average",
+        random_seed=0,
+    )
+    az.print_stability_report(result, top_n=5)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 9 – Cross-CSV delta analysis
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_cross_csv_delta():
+    """
+    Demonstrates compare_csv_delta / print_csv_delta_report by creating a
+    second analyzer with slightly perturbed data simulating a 'patch'.
+    """
+    _section_header("9 · Cross-CSV Delta Analysis")
+    az_v1 = _make_analyzer(seed=42)
+
+    # 'Patch': add noise to seed=99, drop two entities, add two new ones
+    data2, headers2 = _make_synthetic_data(seed=99)
+    keys = list(data2.keys())
+    # Remove two entities (simulate entities removed in a patch)
+    data2.pop(keys[0], None)
+    data2.pop(keys[1], None)
+    # Add two entirely new entities
+    rng2 = np.random.default_rng(7)
+    data2["NewChamp1"] = list(rng2.uniform(10, 100, len(headers2)))
+    data2["NewChamp2"] = list(rng2.uniform(10, 100, len(headers2)))
+
+    az_v2 = MultiDimensionalAnalyzer(category_definitions=None)
+    az_v2.load_data_from_dict(data2, headers2)
+    az_v2.normalize_all_data()
+
+    delta = az_v1.compare_csv_delta(az_v2, n_clusters=5, metric="euclidean", top_n=5)
+    az_v1.print_csv_delta_report(delta, top_n=5, label_a="Patch v1", label_b="Patch v2")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 10 – Comprehensive analysis
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_comprehensive_analysis():
+    """
+    Demonstrates comprehensive_analysis which exercises:
+      • Full-vector clustering
+      • Per-category clustering
+      • Category agreement within clusters
+      • Cross-category pattern consistency
+    """
+    _section_header("10 · Comprehensive Analysis")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+
+    results = az.comprehensive_analysis(n_clusters=5, metric="cosine")
+    print(f"\n  Full clusters  : {len(results['full_clusters'])}")
+    print(f"  Category linkages returned for: {list(results['category_linkage'].keys())}")
+    print(f"  Category clusters returned for: {list(results['category_clusters'].keys())}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 11 – Dendrograms
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_dendrograms():
+    """
+    Demonstrates Dendrogram with:
+      • Default threshold coloring
+      • Flat-cluster coloring with the Okabe-Ito palette
+      • Flat-cluster coloring with the 'distinct' generated palette
+      • Flat-cluster coloring with 'tab20' palette
+      • Flat-cluster coloring with a custom user-supplied palette
+      • Per-category dendrograms (per_category_dendrogram=True)
+      • short_label_max=0 (no abbreviation)
+      • short_label_max=5 (expand +N labels)
+      • Custom ColorOptions object
+    """
+    _section_header("11 · Dendrograms")
+    from Dendrogram import ColorOptions
+
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    results = az.comprehensive_analysis(n_clusters=5, metric="cosine")
+
+    # 11a. Default dendrogram (threshold coloring)
+    print("\n--- 11a. Default threshold coloring ---")
+    d = Dendrogram(az, results, title="Demo Default", save_path_name="demo_default",
+                   num_clusters=5, out_dir=_OUT)
+    d.create_plot_dendrogram()
+
+    # 11b. Flat coloring – Okabe-Ito (auto palette)
+    print("\n--- 11b. Flat coloring, auto palette (Okabe-Ito) ---")
+    d2 = Dendrogram(az, results, title="Demo Flat Okabe", save_path_name="demo_flat_okabe",
+                    num_clusters=5, out_dir=_OUT)
+    d2.plot_dendrogram(
+        results["full_linkage"], results["names"],
+        title="Flat Coloring – Okabe-Ito",
+        save_path=os.path.join(_OUT, "dendrograms", "demo_flat_okabe.png"),
+        color_by="flat", n_clusters=5,
+        show=False,
+    )
+
+    # 11c. Flat coloring – 'distinct' palette
+    print("\n--- 11c. Flat coloring, 'distinct' palette ---")
+    d2.plot_dendrogram(
+        results["full_linkage"], results["names"],
+        title="Flat Coloring – Distinct Palette",
+        save_path=os.path.join(_OUT, "dendrograms", "demo_flat_distinct.png"),
+        color_by="flat", n_clusters=5, palette_name="distinct",
+        show=False,
+    )
+
+    # 11d. Flat coloring – 'tab20' palette
+    print("\n--- 11d. Flat coloring, 'tab20' palette ---")
+    d2.plot_dendrogram(
+        results["full_linkage"], results["names"],
+        title="Flat Coloring – Tab20",
+        save_path=os.path.join(_OUT, "dendrograms", "demo_flat_tab20.png"),
+        color_by="flat", n_clusters=5, palette_name="tab20",
+        show=False,
+    )
+
+    # 11e. Flat coloring – custom user-supplied palette
+    print("\n--- 11e. Flat coloring, custom palette ---")
+    custom_palette = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7"]
+    d2.plot_dendrogram(
+        results["full_linkage"], results["names"],
+        title="Flat Coloring – Custom Palette",
+        save_path=os.path.join(_OUT, "dendrograms", "demo_flat_custom_palette.png"),
+        color_by="flat", n_clusters=5, palette=custom_palette,
+        show=False,
+    )
+
+    # 11f. Threshold coloring with explicit color_threshold
+    print("\n--- 11f. Threshold coloring with explicit color_threshold=0.5 ---")
+    d2.plot_dendrogram(
+        results["full_linkage"], results["names"],
+        title="Threshold Coloring (0.5)",
+        save_path=os.path.join(_OUT, "dendrograms", "demo_threshold.png"),
+        color_by="threshold", color_threshold=0.5,
+        show=False,
+    )
+
+    # 11g. short_label_max=0 (disable +N expansion)
+    print("\n--- 11g. short_label_max=0 (no abbreviation) ---")
+    d3 = Dendrogram(az, results, title="No Abbreviation", save_path_name="demo_no_abbrev",
+                    num_clusters=5, short_label_max=0, out_dir=_OUT)
+    d3.create_plot_dendrogram()
+
+    # 11h. short_label_max=5 (expand +N labels up to 5 extras)
+    print("\n--- 11h. short_label_max=5 ---")
+    d4 = Dendrogram(az, results, title="Expand +N Labels", save_path_name="demo_expand_labels",
+                    num_clusters=5, short_label_max=5, out_dir=_OUT)
+    d4.create_plot_dendrogram()
+
+    # 11i. Per-category dendrograms
+    print("\n--- 11i. Per-category dendrograms ---")
+    d5 = Dendrogram(az, results, title="Per-Category", save_path_name="demo_per_cat",
+                    num_clusters=5, per_category_dendrogram=True, out_dir=_OUT)
+    d5.create_plot_dendrogram()
+
+    # 11j. Using a ColorOptions object directly
+    print("\n--- 11j. ColorOptions object – flat + distinct palette ---")
+    co = ColorOptions()
+    co.color_by = "flat"
+    co.n_clusters = 5
+    co.palette_name = "distinct"
+    d2.plot_dendrogram(
+        results["full_linkage"], results["names"],
+        title="ColorOptions Object Demo",
+        save_path=os.path.join(_OUT, "dendrograms", "demo_color_options.png"),
+        coloring=co,
+        show=False,
+    )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 12 – Heatmaps
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_heatmaps():
+    """
+    Demonstrates every heatmap module:
+      • heatmaps_overview          – full-dataset correlation / feature matrix
+      • heatmaps_category          – per-category correlation matrices
+      • heatmaps_category_detail   – per-entity per-category feature breakdown
+      • heatmaps_category_membership – cluster membership heatmap
+    All plots are saved to _OUT/heatmaps/.
+    """
+    _section_header("12 · Heatmaps")
+    try:
+        from analysis_sections.heatmaps_overview import plot_heatmaps_overview
+        from analysis_sections.heatmaps_category import plot_heatmaps_category
+        from analysis_sections.heatmaps_category_detail import plot_heatmaps_category_detail
+        from analysis_sections.heatmaps_category_membership import plot_heatmaps_category_membership
+    except ImportError as exc:
+        print(f"  ⚠ Could not import heatmap modules: {exc}")
+        return
+
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    results = az.comprehensive_analysis(n_clusters=5, metric="cosine")
+
+    hm_dir = os.path.join(_OUT, "heatmaps")
+    os.makedirs(hm_dir, exist_ok=True)
+
+    # 12a. Overview heatmap
+    print("\n--- 12a. Overview heatmap ---")
+    try:
+        plot_heatmaps_overview(az, results, out_dir=hm_dir)
+        print("  ✓ Overview heatmap saved.")
+    except Exception as exc:
+        print(f"  ⚠ Overview heatmap failed: {exc}")
+
+    # 12b. Category heatmaps
+    print("\n--- 12b. Per-category heatmaps ---")
+    try:
+        plot_heatmaps_category(az, results, out_dir=hm_dir)
+        print("  ✓ Category heatmaps saved.")
+    except Exception as exc:
+        print(f"  ⚠ Category heatmaps failed: {exc}")
+
+    # 12c. Category-detail heatmaps
+    print("\n--- 12c. Category-detail heatmaps ---")
+    try:
+        plot_heatmaps_category_detail(az, results, out_dir=hm_dir)
+        print("  ✓ Category-detail heatmaps saved.")
+    except Exception as exc:
+        print(f"  ⚠ Category-detail heatmaps failed: {exc}")
+
+    # 12d. Category-membership heatmap
+    print("\n--- 12d. Category-membership heatmap ---")
+    try:
+        plot_heatmaps_category_membership(az, results, out_dir=hm_dir)
+        print("  ✓ Category-membership heatmap saved.")
+    except Exception as exc:
+        print(f"  ⚠ Category-membership heatmap failed: {exc}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 13 – Rule-based classification
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_rule_based():
+    """
+    Demonstrates RuleBasedClassifier with:
+      • 'strict' mode — MUST rules gate assignment, OPTIONAL add score
+      • 'best' mode   — all rules contribute to score, highest wins
+      • MUST + OPTIONAL rules mixed
+      • Fallback / catch-all sub-cluster
+      • export_csv
+      • clusters_from_report / int_clusters_from_report
+      • raw vs normalized value_space
+    """
+    _section_header("13 · Rule-Based Classification")
+    az = _make_analyzer(category_definitions=None, normalize=True)
+
+    # --- Rules (using raw feature values) ------------------------------------
+    rules_strict = {
+        "Tank": {
+            "HP":    (700, 9999),
+            "Armor": {"range": (45, 9999), "type": "MUST"},
+            "CDR":   {"range": (0, 20),    "type": "OPTIONAL"},
+        },
+        "Mage": {
+            "AbilityPower": (60, 9999),
+            "Mana":         (600, 9999),
+            "HP":           {"range": (0, 700), "type": "OPTIONAL"},
+        },
+        "Marksman": {
+            "Attack":      (58, 9999),
+            "AttackSpeed": (0.60, 9999),
+            "Range":       (450, 9999),
+            "Lifesteal":   {"range": (8, 9999), "type": "OPTIONAL"},
+        },
+        "Assassin": {
+            "Attack":    (60, 9999),
+            "ArmorPen":  (12, 9999),
+            "HP":        {"range": (0, 650), "type": "OPTIONAL"},
+        },
+        "Support": {
+            "Mana":  (550, 9999),
+            "CDR":   (20, 9999),
+            "Range": {"range": (450, 9999), "type": "OPTIONAL"},
+        },
+        "Other": {},  # catch-all fallback
+    }
+
+    # 13a. Strict mode
+    print("\n--- 13a. Strict mode ---")
+    clf_strict = RuleBasedClassifier(
+        rules_strict,
+        cluster_name="AllChampions",
+        match_mode="strict",
+        value_space="raw",
+    )
+    report_strict = clf_strict.fit(az)
+    clf_strict.print_report(report_strict, top_n_borderline=5)
+    clf_strict.export_csv(report_strict, "rule_strict.csv", out_dir=_OUT)
+
+    named = clf_strict.clusters_from_report(report_strict)
+    print(f"\n  Named sub-cluster sizes: { {k: len(v) for k, v in named.items()} }")
+
+    int_c, id_map = clf_strict.int_clusters_from_report(report_strict)
+    print(f"  Integer cluster IDs: {id_map}")
+
+    # 13b. Best mode (same rules, no gates)
+    print("\n--- 13b. Best mode ---")
+    clf_best = RuleBasedClassifier(
+        rules_strict,
+        cluster_name="AllChampions",
+        match_mode="best",
+        value_space="raw",
+    )
+    report_best = clf_best.fit(az)
+    clf_best.print_report(report_best, top_n_borderline=5)
+    clf_best.export_csv(report_best, "rule_best.csv", out_dir=_OUT)
+
+    # 13c. Normalized value space
+    print("\n--- 13c. Normalized value space ---")
+    rules_norm = {
+        "HighOffense":  {"Attack": (-1.0, 0.5)},
+        "HighDefense":  {"HP":     (0.0,  1.0), "Armor": (0.0, 1.0)},
+        "Balanced":     {},
+    }
+    clf_norm = RuleBasedClassifier(
+        rules_norm,
+        cluster_name="AllChampions",
+        match_mode="strict",
+        value_space="normalized",
+    )
+    report_norm = clf_norm.fit(az)
+    clf_norm.print_report(report_norm, top_n_borderline=5)
+
+    # 13d. OPTIONAL-only rules (should never block in strict mode)
+    print("\n--- 13d. OPTIONAL-only rules (strict mode, never blocks) ---")
+    rules_opt = {
+        "High-CDR":    {"CDR":  {"range": (20, 9999), "type": "OPTIONAL"}},
+        "High-Range":  {"Range": {"range": (400, 9999), "type": "OPTIONAL"}},
+        "Other":       {},
+    }
+    clf_opt = RuleBasedClassifier(rules_opt, match_mode="strict", value_space="raw")
+    report_opt = clf_opt.fit(az)
+    summary = clf_opt.clusters_from_report(report_opt)
+    print(f"  OPTIONAL-only assignment counts: { {k: len(v) for k, v in summary.items()} }")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 14 – default_configuration_comprehensive (all 20 sections)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_default_configuration_comprehensive():
+    """
+    Runs the full default_configuration_comprehensive pipeline which exercises
+    all 20 analysis sections end-to-end using the synthetic data written to a
+    temporary CSV so the pipeline's CSV-loading path is exercised.
+    """
+    _section_header("14 · default_configuration_comprehensive (all 20 sections)")
+
+    try:
+        from default_configuration_comprehensive import run_comprehensive_analysis
+    except ImportError as exc:
+        print(f"  ⚠ Could not import default_configuration_comprehensive: {exc}")
+        _run_comprehensive_fallback()
+        return
+
+    # Build a temporary CSV from synthetic data
+    import csv as _csv
+    tmp_csv = os.path.join("input", "_mda_examples_synthetic.csv")
+    os.makedirs("input", exist_ok=True)
+    data, headers = _make_synthetic_data()
+    with open(tmp_csv, "w", newline="", encoding="utf-8") as f:
+        writer = _csv.writer(f)
+        writer.writerow(["Name"] + headers)
+        for name, vec in data.items():
+            writer.writerow([name] + [f"{v:.4f}" for v in vec])
+    print(f"  ✓ Synthetic CSV written to {tmp_csv}")
+
+    try:
+        run_comprehensive_analysis(
+            csv_file="_mda_examples_synthetic.csv",
+            category_definitions={
+                "Offense": (0, 5),
+                "Defense": (5, 10),
+                "Utility": (10, 15),
+            },
+            n_clusters=5,
+            out_dir=_OUT,
+        )
+    except TypeError:
+        # Older signature – try without out_dir
+        try:
+            run_comprehensive_analysis(
+                csv_file="_mda_examples_synthetic.csv",
+                category_definitions={
+                    "Offense": (0, 5),
+                    "Defense": (5, 10),
+                    "Utility": (10, 15),
+                },
+                n_clusters=5,
+            )
+        except Exception as exc2:
+            print(f"  ⚠ Comprehensive analysis failed: {exc2}")
+            _run_comprehensive_fallback()
+    except Exception as exc:
+        print(f"  ⚠ Comprehensive analysis failed: {exc}")
+        _run_comprehensive_fallback()
+
+
+def _run_comprehensive_fallback():
+    """
+    Fallback: manually invoke comprehensive_analysis when
+    default_configuration_comprehensive is unavailable or fails.
+    """
+    print("\n  Running fallback: comprehensive_analysis() directly …")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    az.comprehensive_analysis(n_clusters=5, metric="cosine")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 15 – analyze_category_agreement (standalone)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_category_agreement():
+    """
+    Demonstrates analyze_category_agreement for every cluster × every category.
+    """
+    _section_header("15 · Category Agreement within Clusters")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    clusters, _, _ = az.cluster_full_vectors(n_clusters=5, metric="cosine")
+
+    for cid, members in sorted(clusters.items()):
+        print(f"\n  Cluster {cid} ({len(members)} members):")
+        for cat in cat_defs:
+            agr = az.analyze_category_agreement(members, cat)
+            print(f"    {cat} agreement: {agr:.4f}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SECTION 16 – export_results (JSON export)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def demo_export():
+    """Demonstrates export_results writing the full cluster hierarchy to JSON."""
+    _section_header("16 · Export Results to JSON")
+    cat_defs = {"Offense": (0, 5), "Defense": (5, 10), "Utility": (10, 15)}
+    az = _make_analyzer(category_definitions=cat_defs)
+    results = az.comprehensive_analysis(n_clusters=5, metric="cosine")
+    az.export_results(results, filename="demo_export.json", out_dir=_OUT)
+    print(f"  ✓ JSON exported to {os.path.join(_OUT, 'demo_export.json')}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  MENU
+# ══════════════════════════════════════════════════════════════════════════════
+
+_DEMOS = [
+    (1,  "Loading & Normalization",                    demo_loading_and_normalization),
+    (2,  "Category Selector Types",                    demo_category_selectors),
+    (3,  "Clustering (full & per-category)",           demo_clustering),
+    (4,  "Similarity & Comparison",                    demo_similarity_and_comparison),
+    (5,  "Group Stats & Feature Importance",           demo_group_stats_and_feature_importance),
+    (6,  "Sub-Clustering (all modes & params)",        demo_subclustering),
+    (7,  "Entity Query / Filter",                      demo_query),
+    (8,  "Bootstrap Cluster Stability",                demo_bootstrap_stability),
+    (9,  "Cross-CSV Delta Analysis",                   demo_cross_csv_delta),
+    (10, "Comprehensive Analysis",                     demo_comprehensive_analysis),
+    (11, "Dendrograms (all coloring & palettes)",      demo_dendrograms),
+    (12, "Heatmaps (all types)",                       demo_heatmaps),
+    (13, "Rule-Based Classification",                  demo_rule_based),
+    (14, "default_configuration_comprehensive (all 20 sections)", demo_default_configuration_comprehensive),
+    (15, "Category Agreement within Clusters",         demo_category_agreement),
+    (16, "Export Results to JSON",                     demo_export),
+    (0,  "Run ALL demos",                              None),
+]
+
+
+def _print_menu() -> None:
+    print("\n" + "═" * 80)
+    print("  mda_examples.py  –  MultiDimensionalAnalyzer Feature Showcase")
+    print("═" * 80)
+    for num, label, _ in _DEMOS:
+        tag = " (run everything)" if num == 0 else ""
+        print(f"  [{num:>2}]  {label}{tag}")
+    print("═" * 80)
+
+
+def main() -> None:
+    # Allow passing the demo number directly on the command line
+    if len(sys.argv) > 1:
+        try:
+            choice = int(sys.argv[1])
+        except ValueError:
+            print(f"Usage: python mda_examples.py [demo_number]")
+            sys.exit(1)
+    else:
+        _print_menu()
+        raw = input("\nEnter demo number (or press Enter for menu): ").strip()
+        if not raw:
+            _print_menu()
+            return
+        try:
+            choice = int(raw)
+        except ValueError:
+            print("Invalid input.")
+            return
+
+    if choice == 0:
+        for num, label, fn in _DEMOS:
+            if fn is not None:
+                print(f"\n\n{'▶' * 3}  Running demo {num}: {label}  {'◀' * 3}")
+                try:
+                    fn()
+                except Exception as exc:
+                    print(f"  ✗ Demo {num} raised an exception: {exc}")
+        print("\n\n✓ All demos completed.")
+        return
+
+    matching = [(num, label, fn) for num, label, fn in _DEMOS if num == choice]
+    if not matching:
+        print(f"Demo {choice} not found.")
+        return
+
+    num, label, fn = matching[0]
+    print(f"\n▶  Running demo {num}: {label}")
+    fn()
+    print(f"\n✓ Demo {num} completed.")
+
+
+if __name__ == "__main__":
+    main()
 
 from MultiDimensionalAnalyzerClass import MultiDimensionalAnalyzer
 from Dendrogram import Dendrogram
