@@ -188,7 +188,7 @@ rule_clusters = {                                                               
       'Marksman': {
           'Attack Range': (500, 9999),   # MUST: long range
       },
-      'Wildcard': {},  # catch-all — any champion that fits no archetype above
+      'Upper Wildcard': {},  # catch-all — any champion that fits no archetype above
 }
 
 # ── 2c. Rule-based sub-cluster definitions ───────────────────────────────────
@@ -271,8 +271,8 @@ rule_subclusters = {                                                            
         },
         'Wildcard Marksman': {},
     },
-    'Wildcard Cluster': {
-        'Wildcard Sub-cluster': {},  # everything that didn't fit any top-level cluster
+    'Upper Wildcard': {
+        'Lower Wildcard': {},  # everything that didn't fit any top-level cluster
     },
 }
 
@@ -486,6 +486,12 @@ DENDROGRAM_TITLE     = "Multi-Dimensional Analyzer — Dendrogram"
 # summary. 10–20 is usually enough to spot the most important relationships.
 TOP_PAIRS = 15
 
+# Maximum number of feature axes displayed on radar / spider charts (Section 15).
+# When the dataset has more features than this limit, the most variable features
+# are selected automatically.  Increase for finer-grained profiles; decrease for
+# cleaner, less cluttered charts.  12 is a sensible default for most datasets.
+RADAR_MAX_AXES = 12
+
 # Total number of entities shown in the pairwise cosine similarity heatmap (10c).
 # Pinned entities (HEATMAP_ENTITIES) are included first; random fill reaches N_PAIRS.
 # Keep this small enough for the heatmap to remain readable (≤ 60 recommended).
@@ -654,6 +660,7 @@ def run_analysis() -> None:
         rule_subclusters=rule_subclusters,
         rule_match_mode=RULE_MATCH_MODE,
         rule_value_space=RULE_VALUE_SPACE,
+        radar_max_axes=RADAR_MAX_AXES,
     )
 
 

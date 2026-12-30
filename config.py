@@ -125,7 +125,10 @@ RADAR_MAX_AXES: int = 12
 # ── Archetype fit score defaults ──────────────────────────────────────────────
 
 # Number of top cluster fits to show per entity in Section 18.
-ARCHETYPE_FIT_TOP_N: int = 3
+ARCHETYPE_FIT_TOP_N: int = 5
+
+# Number of top sub-cluster fits to show per entity in Section 18 sub-cluster analysis.
+ARCHETYPE_FIT_SUB_TOP_N: int = 5
 
 # ── Classification CSV export defaults ───────────────────────────────────────
 

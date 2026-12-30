@@ -24,14 +24,12 @@ from __future__ import annotations
 
 import os
 import sys
-import textwrap
 from typing import Any, Dict, List
 
 import numpy as np
 
 # ── Project imports ────────────────────────────────────────────────────────────
 from MultiDimensionalAnalyzerClass import MultiDimensionalAnalyzer
-from Dendrogram import Dendrogram
 from RuleBasedClassifier import RuleBasedClassifier
 
 # ── Output directory used by all examples ─────────────────────────────────────
