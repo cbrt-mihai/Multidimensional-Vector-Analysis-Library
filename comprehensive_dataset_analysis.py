@@ -451,6 +451,7 @@ def run_comprehensive_analysis(
                 out_dir=out_dir,
                 id_to_name=plot_id_to_name if plot_id_to_name else None,
                 max_axes=radar_max_axes,
+                subcluster_tree=subcluster_tree,
             )
 
         # ── Section 16: Bootstrap cluster stability ───────────────────────────
