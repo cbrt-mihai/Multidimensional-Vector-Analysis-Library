@@ -263,16 +263,57 @@ def _run_rule_classification(
         # Convert to pipeline-compatible int clusters
         int_clusters, id_to_name = clf.int_clusters_from_report(report)
 
+        # ── Sub-cluster definitions overview ─────────────────────────────────
+        if rule_subclusters:
+            _sub_banner("13.E — Sub-Cluster Definitions Overview")
+            print(_wrap(
+                "The following are all named sub-cluster rule definitions, grouped by their "
+                "parent top-level cluster.  Each sub-cluster lists its MUST and OPTIONAL "
+                "range rules.  An empty rule dict marks the fallback catch-all sub-cluster."
+            ))
+            print()
+            for cluster_name, sub_rules_for_cluster in rule_subclusters.items():
+                if not sub_rules_for_cluster:
+                    continue
+                print(f"  {'─' * 80}")
+                print(f"  Cluster: {cluster_name}")
+                print(f"  {'─' * 80}")
+                for sc_name, sc_rules in sub_rules_for_cluster.items():
+                    if not sc_rules:
+                        print(f"  {sc_name}  <- FALLBACK: (no rules -- catch-all)")
+                    else:
+                        print(f"  {sc_name}:")
+                        for col, spec in sc_rules.items():
+                            # Parse the rule spec to extract range and type
+                            try:
+                                if isinstance(spec, dict):
+                                    rng   = spec['range']
+                                    rtype = str(spec.get('type', 'MUST')).upper()
+                                elif (isinstance(spec, (tuple, list)) and len(spec) == 2
+                                      and isinstance(spec[0], str)):
+                                    rtype = spec[0].upper()
+                                    rng   = spec[1]
+                                else:
+                                    rng   = spec
+                                    rtype = 'MUST'
+                                lo, hi = float(rng[0]), float(rng[1])
+                                print(f"    [{rtype:<8}] {col:<30} in [{lo:>10.3f}, {hi:>10.3f}]")
+                            except Exception:
+                                print(f"    [????????] {col:<30} (unparseable rule spec)")
+                print()
+
         # Print a compact summary banner
         named_clusters = clf.clusters_from_report(report)
         _sub_banner("Rule Classification Summary — Named Clusters")
-        print(f"  {'Archetype':<26} {'Count':>7}  Members (first 8)")
-        print(f"  {'─' * 26} {'─' * 7}  {'─' * 50}")
+        total_classified = sum(len(m) for m in named_clusters.values())
+        print(f"  {'Archetype':<26} {'Count':>7}  {'%':>7}  Members (first 8)")
+        print(f"  {'─' * 26} {'─' * 7}  {'─' * 7}  {'─' * 50}")
         for arch_name, members in named_clusters.items():
             cnt     = len(members)
+            pct     = (cnt / total_classified * 100) if total_classified else 0.0
             preview = ', '.join(sorted(members)[:8]) + (f" … +{cnt - 8} more" if cnt > 8 else "")
             fb_tag  = "  [fallback]" if arch_name in report['fallback_subclusters'] else ""
-            print(f"  {arch_name:<26} {cnt:>7}  {preview}{fb_tag}")
+            print(f"  {arch_name:<26} {cnt:>7}  {pct:>6.1f}%  {preview}{fb_tag}")
         print(f"\n  Classification CSV → {csv_path}")
         print()
 

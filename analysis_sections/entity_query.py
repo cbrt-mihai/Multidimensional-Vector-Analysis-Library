@@ -27,6 +27,7 @@ def _run_entity_query_section(
     query_conditions: Optional[Dict[str, Any]],
     value_space: str = "raw",
     top_n_features: int = 5,
+    print_header: bool = True,
 ) -> List[str]:
     """
     Section 14 — Entity Query / Filter.
@@ -51,18 +52,21 @@ def _run_entity_query_section(
                        Pass ``None`` to skip the section with a notice.
     value_space      : ``'raw'`` (default) or ``'normalized'``.
     top_n_features   : number of additional (non-queried) features to show per entity.
+    print_header     : when ``False``, skip printing the section banner and
+                       description (used when multiple queries are run back-to-back).
 
     Returns
     -------
     List of matching entity names.
     """
-    _banner("SECTION 14 — ENTITY QUERY / FILTER")
-    print(
-        "  This section provides a filtered view of raw entity data before any\n"
-        "  normalisation or clustering.  Results are determined solely by the\n"
-        "  original CSV values, making it ideal for exploratory pre-analysis.\n"
-        "  Example: 'Find all entities where HP > 600 AND Armor > 30'.\n"
-    )
+    if print_header:
+        _banner("SECTION 14 — ENTITY QUERY / FILTER")
+        print(
+            "  This section provides a filtered view of raw entity data before any\n"
+            "  normalisation or clustering.  Results are determined solely by the\n"
+            "  original CSV values, making it ideal for exploratory pre-analysis.\n"
+            "  Example: 'Find all entities where HP > 600 AND Armor > 30'.\n"
+        )
 
     if not query_conditions:
         print("  No query conditions provided.  Pass 'entity_query_conditions' to\n"

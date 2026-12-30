@@ -111,7 +111,7 @@ def run_comprehensive_analysis(
     rule_value_space:          str                        = 'raw',
     # ── New feature parameters ────────────────────────────────────────────────
     sections_enabled:          Optional[Dict[int, bool]]  = None,
-    entity_query_conditions:   Optional[Dict]             = None,
+    entity_query_conditions:   Optional[List[Dict]]       = None,
     entity_query_value_space:  str                        = 'raw',
     bootstrap_n_iterations:    int                        = _config.BOOTSTRAP_N_ITERATIONS,
     bootstrap_subsample_frac:  float                      = _config.BOOTSTRAP_SUBSAMPLE_FRACTION,
@@ -209,11 +209,12 @@ def run_comprehensive_analysis(
         Per-section on/off toggles, e.g. ``{10: False, 1: False}``.  Any section
         absent from the dict falls back to the value in ``config.SECTIONS_ENABLED``.
         Pass ``None`` to use the config defaults for all sections.
-    entity_query_conditions : dict or None
-        Column-filter dict for Section 14 (entity search / query).
-        Format: ``{column_name: condition}`` — see ``MultiDimensionalAnalyzer.query_entities``
+    entity_query_conditions : list of dict, or None
+        One or more column-filter dicts for Section 14 (entity search / query).
+        Each dict in the list is run as a separate query.
+        Format: ``[{column_name: condition}, …]`` — see ``MultiDimensionalAnalyzer.query_entities``
         for supported condition types (range tuple, operator tuple, scalar).
-        Example: ``{'HP': ('>', 600), 'Armor': ('>', 30)}``.
+        Example: ``[{'HP': ('>', 600), 'Armor': ('>', 30)}, {'Attack Range': ('>', 500)}]``.
         Pass ``None`` to skip the section with a notice.
     entity_query_value_space : str
         ``'raw'`` (default) or ``'normalized'``.
@@ -299,11 +300,20 @@ def run_comprehensive_analysis(
 
         # ── Section 14: Entity query (pre-clustering, raw data) ───────────────
         if _sec_on(14):
-            _run_entity_query_section(
-                az=az,
-                query_conditions=entity_query_conditions,
-                value_space=entity_query_value_space,
-            )
+            if entity_query_conditions:
+                for _idx, _query in enumerate(entity_query_conditions):
+                    _run_entity_query_section(
+                        az=az,
+                        query_conditions=_query,
+                        value_space=entity_query_value_space,
+                        print_header=(_idx == 0),
+                    )
+            else:
+                _run_entity_query_section(
+                    az=az,
+                    query_conditions=None,
+                    value_space=entity_query_value_space,
+                )
 
         # ── Section 1: Raw data ───────────────────────────────────────────────
         if _sec_on(1):

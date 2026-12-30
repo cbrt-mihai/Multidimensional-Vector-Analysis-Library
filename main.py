@@ -170,25 +170,14 @@ category_definitions = category_definitions_by_name_league   # ← replace with 
 #   'raw'        → rules are evaluated against the original CSV values  (default)
 #   'normalized' → rules are evaluated against the normalised [0,1] vectors
 
-rule_clusters = {                                                                     # ← set to a dict (like the example above) or leave None
-      'Bruiser': {
-          'HP':          (800, 1200),    # MUST: high HP
-          'Armor':       (40, 80),       # MUST: high Armor
-          'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},  # optional: melee
-      },
-      'True Tank': {
-          'HP':          (1200, 9999),   # MUST: very high HP
-          'Armor':       (80, 9999),     # MUST: very high Armor
-          'Attack Range': {'range': (0, 350), 'type': 'OPTIONAL'},  # optional: melee
-      },
-      'Mage': {
-          'HP':  (0, 700),               # MUST: low HP
-          'MP':  (350, 9999),            # MUST: high MP
-      },
-      'Marksman': {
-          'Attack Range': (500, 9999),   # MUST: long range
-      },
-      'Upper Wildcard': {},  # catch-all — any champion that fits no archetype above
+rule_clusters = {
+    'Marksman':       {'Attack Range': (425, 9999), 'MP': (0, 399),    'Attack Damage': (57, 999)},
+    'Caster':         {'Attack Range': (425, 9999), 'MP': (400, 9999)},
+    'Ranged Utility': {'Attack Range': (425, 9999), 'MP': (0, 399),    'Attack Damage': (0, 56)},
+    'Low-Mana Melee': {'Attack Range': (0, 350),    'MP': (0, 200)},
+    'Durable Melee':  {'Attack Range': (0, 350),    'MP': (201, 9999), 'Armor': (36, 999)},
+    'Other Melee':    {'Attack Range': (0, 350),    'MP': (201, 9999), 'Armor': (0, 35)},
+    'Upper Wildcard': {},
 }
 
 # ── 2c. Rule-based sub-cluster definitions ───────────────────────────────────
@@ -228,52 +217,34 @@ rule_clusters = {                                                               
 #       },
 #   }
 
-rule_subclusters = {                                                             # ← set to a dict or None
-    'Bruiser': {
-        'High-HP Bruiser': {
-            'HP':    (1000, 1200),   # MUST: towards the top of Bruiser HP range
-            'Armor': (40, 80),
-        },
-        'Low-HP Bruiser': {
-            'HP':    (800, 1000),    # MUST: lower end of Bruiser HP range
-            'Armor': (40, 80),
-        },
-        'Wildcard Bruiser': {},
-    },
-    'True Tank': {
-        'Juggernaut': {
-            'HP':    (1500, 9999),   # MUST: very high HP
-            'Armor': (80, 9999),
-        },
-        'Vanguard': {
-            'HP':    (1200, 1500),   # MUST: moderate tank HP
-            'Armor': (80, 9999),
-        },
-        'Wildcard True Tank': {},
-    },
-    'Mage': {
-        'Burst Mage': {
-            'HP':  (0, 500),         # MUST: very low HP
-            'MP':  (400, 9999),
-        },
-        'Battle Mage': {
-            'HP':  (500, 700),       # MUST: moderate HP for a mage
-            'MP':  (350, 9999),
-        },
-        'Wildcard Mage': {},
-    },
+rule_subclusters = {
     'Marksman': {
-        'Artillery': {
-            'Attack Range': (650, 9999),   # MUST: very long range
-        },
-        'Standard Marksman': {
-            'Attack Range': (500, 650),    # MUST: standard marksman range
-        },
-        'Wildcard Marksman': {},
+        'Long Range':     {'Attack Range': (575, 9999)},
+        'Standard Range': {'Attack Range': (500, 574)},
+        'Short Range':    {'Attack Range': (0, 499)},
     },
-    'Upper Wildcard': {
-        'Lower Wildcard': {},  # everything that didn't fit any top-level cluster
+    'Caster': {
+        'Deep Mana':      {'MP': (450, 9999)},
+        'Standard Mana':  {'MP': (0, 449)},
     },
+    'Ranged Utility': {
+        'Very Low AD':    {'Attack Damage': (0, 52)},
+        'Low AD':         {'Attack Damage': (53, 56)},
+    },
+    'Low-Mana Melee': {
+        'Energy':         {'MP Regen': (40, 99)},
+        'Other Low-Mana': {'MP Regen': (0, 39)},
+    },
+    'Durable Melee': {
+        'Heavy Armor':    {'Armor': (39, 999)},
+        'High HP':        {'Armor': (36, 38), 'HP': (650, 9999)},
+        'Standard':       {'Armor': (36, 38), 'HP': (0, 649)},
+    },
+    'Other Melee': {
+        'High Damage':    {'Attack Damage': (63, 999)},
+        'Lower Damage':   {'Attack Damage': (0, 62)},
+    },
+    'Upper Wildcard': {'Lower Wildcard': {}},
 }
 
 # Match mode for rule_clusters: 'strict' or 'best'
@@ -508,6 +479,32 @@ N_PAIRS = 40
 #                       regardless of the random fill.
 HEATMAP_ENTITIES = None   # e.g. ['Ahri', 'Zed', 'Thresh']
 
+# ── 9b. Entity query conditions (Section 14) ──────────────────────────────────
+# A list of query dicts to run in Section 14 (entity search / filter).
+# Each dict maps column names to filter conditions; matching entities are printed.
+#
+# Supported condition formats per column:
+#   (min, max)         → inclusive range      e.g. 'HP': (800, 1200)
+#   ('>', value)       → greater than         e.g. 'Armor': ('>', 40)
+#   ('<', value)       → less than            e.g. 'HP': ('<', 600)
+#   ('>=', value)      → greater than or eq
+#   ('<=', value)      → less than or eq
+#   ('==', value)      → exact equality
+#   ('!=', value)      → inequality
+#   scalar             → exact equality       e.g. 'Attack Range': 550
+#
+# Set to None to skip Section 14 entirely.
+#
+# Examples:
+#   ENTITY_QUERY_CONDITIONS = [
+#       {'HP': ('>', 600), 'Armor': ('>', 30)},          # tanky bruisers
+#       {'Attack Range': ('>', 500), 'HP': ('<', 650)},  # squishy marksmen
+#   ]
+ENTITY_QUERY_CONDITIONS = [
+      {'HP': ('>', 600), 'Armor': ('>', 30)},          # tanky bruisers
+      {'Attack Range': ('>', 500), 'HP': ('<', 650)},  # squishy marksmen
+]
+
 # Random seed for the heatmap entity sample.
 # Controls which random entities fill the remaining slots in the pairwise cosine
 # similarity heatmap (Section 10c) when the total dataset is larger than N_PAIRS.
@@ -661,6 +658,7 @@ def run_analysis() -> None:
         rule_match_mode=RULE_MATCH_MODE,
         rule_value_space=RULE_VALUE_SPACE,
         radar_max_axes=RADAR_MAX_AXES,
+        entity_query_conditions=ENTITY_QUERY_CONDITIONS,
     )
 
 
