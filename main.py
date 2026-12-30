@@ -170,13 +170,20 @@ category_definitions = category_definitions_by_name_league   # ← replace with 
 #   'raw'        → rules are evaluated against the original CSV values  (default)
 #   'normalized' → rules are evaluated against the normalised [0,1] vectors
 
+RANGED = (350, 9999)
+MELEE  = (0, 349)
+MANA   = (1, 39)
+
 rule_clusters = {
-    'Marksman':       {'Attack Range': (425, 9999), 'MP': (0, 399),    'Attack Damage': (57, 999)},
-    'Caster':         {'Attack Range': (425, 9999), 'MP': (400, 9999)},
-    'Ranged Utility': {'Attack Range': (425, 9999), 'MP': (0, 399),    'Attack Damage': (0, 56)},
-    'Low-Mana Melee': {'Attack Range': (0, 350),    'MP': (0, 200)},
-    'Durable Melee':  {'Attack Range': (0, 350),    'MP': (201, 9999), 'Armor': (36, 999)},
-    'Other Melee':    {'Attack Range': (0, 350),    'MP': (201, 9999), 'Armor': (0, 35)},
+    # Spell Block 33 marks the ranged attack-damage carries in this patch
+    'Marksman':          {'Attack Range': RANGED, 'Spell Block': (33, 33)},
+    'High-Regen Caster': {'Attack Range': RANGED, 'Spell Block': (0, 32), 'MP Regen': (10, 39)},
+    'Mage':              {'Attack Range': RANGED, 'Spell Block': (0, 32), 'MP Regen': (0, 9)},
+    'Energy Melee':      {'Attack Range': MELEE, 'MP Regen': (40, 99)},
+    'Resourceless Melee':{'Attack Range': MELEE, 'MP Regen': (0, 0)},
+    'Durable Melee':     {'Attack Range': MELEE, 'MP Regen': MANA, 'Armor': (36, 999)},
+    'Fighter':           {'Attack Range': MELEE, 'MP Regen': MANA, 'Armor': (0, 35), 'Attack Damage': (62, 999)},
+    'Skirmisher':        {'Attack Range': MELEE, 'MP Regen': MANA, 'Armor': (0, 35), 'Attack Damage': (0, 61)},
     'Upper Wildcard': {},
 }
 
@@ -219,30 +226,50 @@ rule_clusters = {
 
 rule_subclusters = {
     'Marksman': {
-        'Long Range':     {'Attack Range': (575, 9999)},
-        'Standard Range': {'Attack Range': (500, 574)},
-        'Short Range':    {'Attack Range': (0, 499)},
+        'Long Range':    {'Attack Range': (575, 9999)},
+        'Short Range':   {'Attack Range': (350, 499)},
+        'Speed Scaling': {'Attack Range': (500, 574), 'Attack Speed Per Level': (3, 99)},
+        'Heavy Hitter':  {'Attack Range': (500, 574), 'Attack Speed Per Level': (0, 2), 'Attack Damage': (59, 999)},
+        'Utility Carry': {'Attack Range': (500, 574), 'Attack Speed Per Level': (0, 2), 'Attack Damage': (0, 58)},
+        'Wildcard': {},
     },
-    'Caster': {
-        'Deep Mana':      {'MP': (450, 9999)},
-        'Standard Mana':  {'MP': (0, 449)},
+    'High-Regen Caster': {
+        'Enchanter':     {'Attack Damage': (0, 54)},
+        'Battle Caster': {'Attack Damage': (55, 999)},
+        'Wildcard': {},
     },
-    'Ranged Utility': {
-        'Very Low AD':    {'Attack Damage': (0, 52)},
-        'Low AD':         {'Attack Damage': (53, 56)},
+    'Mage': {
+        'Alternate Resource': {'MP Regen': (0, 0)},
+        'Short Range':        {'MP Regen': (1, 9), 'Attack Range': (350, 499)},
+        'Deep Mana':          {'MP Regen': (1, 9), 'Attack Range': (500, 9999), 'MP': (450, 9999)},
+        'Standard Mana':      {'MP Regen': (1, 9), 'Attack Range': (500, 9999), 'MP': (0, 449)},
+        'Wildcard': {},
     },
-    'Low-Mana Melee': {
-        'Energy':         {'MP Regen': (40, 99)},
-        'Other Low-Mana': {'MP Regen': (0, 39)},
+    'Energy Melee': {
+        'Sturdy':        {'Armor': (34, 999)},
+        'Agile':         {'Armor': (0, 33)},
+        'Wildcard': {},
+    },
+    'Resourceless Melee': {
+        'Juggernaut':    {'Armor': (35, 999)},
+        'Duelist':       {'Armor': (0, 34)},
+        'Wildcard': {},
     },
     'Durable Melee': {
-        'Heavy Armor':    {'Armor': (39, 999)},
-        'High HP':        {'Armor': (36, 38), 'HP': (650, 9999)},
-        'Standard':       {'Armor': (36, 38), 'HP': (0, 649)},
+        'Heavy Armor':   {'Armor': (39, 999)},
+        'Bruiser':       {'Armor': (36, 38), 'Attack Damage': (63, 999)},
+        'Frontline':     {'Armor': (36, 38), 'Attack Damage': (0, 62)},
+        'Wildcard': {},
     },
-    'Other Melee': {
-        'High Damage':    {'Attack Damage': (63, 999)},
-        'Lower Damage':   {'Attack Damage': (0, 62)},
+    'Fighter': {
+        'High Damage':   {'Attack Damage': (66, 999)},
+        'Balanced':      {'Attack Damage': (62, 65)},
+        'Wildcard': {},
+    },
+    'Skirmisher': {
+        'Fragile':       {'Armor': (0, 29)},
+        'Sturdy':        {'Armor': (30, 35)},
+        'Wildcard': {},
     },
     'Upper Wildcard': {'Lower Wildcard': {}},
 }

@@ -389,7 +389,11 @@ def run_comprehensive_analysis(
                 metric=metric,
             )
         if _sec_on(7):
-            _print_subcluster_hierarchy(subcluster_tree, depth=subcluster_depth)
+            _print_subcluster_hierarchy(
+                subcluster_tree,
+                depth=subcluster_depth,
+                id_to_name=plot_id_to_name if plot_id_to_name else None,
+            )
 
         # ── Section 5: Cluster profiles ──────────────────────────────────────
         # Placed after sub-clustering so rule-based sub-cluster data is available.

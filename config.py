@@ -135,6 +135,21 @@ ARCHETYPE_FIT_SUB_TOP_N: int = 5
 # Filename for the per-entity classification CSV produced by Section 19.
 CLASSIFICATION_CSV_NAME: str = "entity_classification.csv"
 
+# ── RuleBasedClassifier report defaults ──────────────────────────────────────
+
+# Section 2 (Cluster Summary): number of member names to preview per sub-cluster row.
+# Entities beyond this count are shown as "+N more".
+REPORT_SUMMARY_PREVIEW_N: int = 8
+
+# Section 6 (Borderline & Overlap): number of entities to show in the borderline table.
+# Entities are ranked by the smallest gap between their best and 2nd-best sub-cluster scores.
+REPORT_BORDERLINE_TOP_N: int = 15
+
+# Section 6 (Borderline & Overlap): number of *extra* sub-cluster columns to show per row,
+# beyond the assigned (best-scoring) sub-cluster.
+# 1 = show assigned + 2nd-best; 2 = additionally show 3rd-best; etc.
+REPORT_BORDERLINE_EXTRA_SUBCLUSTERS: int = 2
+
 # ── Section 20 — Comparison toolset defaults ─────────────────────────────────
 
 # When True, Section 20 automatically compares every pair of sub-clusters that

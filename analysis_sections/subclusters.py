@@ -1,6 +1,6 @@
 """Section 7: sub-cluster hierarchy."""
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from helpers import _banner, _sub_banner, _wrap
 
 
@@ -65,8 +65,24 @@ def _format_subcluster_pretty(subcluster_tree: Dict[int, Any]) -> None:
 
 
 def _print_subcluster_hierarchy(subcluster_tree: Dict[int, Any],
-                                 depth: int) -> None:
+                                 depth: int,
+                                 id_to_name: Optional[Dict[int, str]] = None) -> None:
     _banner(f"SECTION 7 — SUB-CLUSTER HIERARCHY (depth {depth})")
+
+    # ── Legend ────────────────────────────────────────────────────────────────
+    _sub_banner("Cluster & Sub-Cluster Legend")
+    for cid in sorted(subcluster_tree.keys()):
+        node         = subcluster_tree[cid]
+        cluster_name = (id_to_name or {}).get(cid, node.get('name', ''))
+        label_str    = f"[{cid}] {cluster_name}" if cluster_name else f"[{cid}]"
+        print(label_str)
+        sub = node.get('subclusters', {})
+        for sid in sorted(sub.keys()):
+            sub_node  = sub[sid]
+            sub_name  = sub_node.get('name', '')
+            sub_label = f"[{cid}.{sid}] {sub_name}" if sub_name else f"[{cid}.{sid}]"
+            print(f"  └─ {sub_label}")
+    print()
 
     def _recurse(node: Dict, label: str, indent: str) -> None:
         members = node['members']

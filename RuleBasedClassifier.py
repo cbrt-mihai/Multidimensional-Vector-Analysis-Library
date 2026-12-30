@@ -396,8 +396,8 @@ class RuleBasedClassifier:
     def print_report(
         self,
         report: Dict[str, Any],
-        top_n_borderline: int = 10,
-        borderline_top_n_subclusters: int = 1,
+        top_n_borderline: Optional[int] = None,
+        borderline_top_n_subclusters: Optional[int] = None,
     ) -> None:
         """
         Pretty-print the full classification report to stdout.
@@ -409,12 +409,14 @@ class RuleBasedClassifier:
         top_n_borderline : int, optional
             How many entities to show in section 6 (the borderline / overlap
             table).  Entities are ranked by the smallest gap between their
-            best and 2nd-best sub-cluster scores.  Default: 10.
+            best and 2nd-best sub-cluster scores.
+            Defaults to ``config.REPORT_BORDERLINE_TOP_N``.
         borderline_top_n_subclusters : int, optional
             How many *extra* sub-cluster columns to show per row in section 6,
-            beyond the assigned (best-scoring) sub-cluster.  For example, the
-            default of 1 shows the assigned sub-cluster plus the 2nd-best;
-            passing 2 would additionally show the 3rd-best.  Default: 1.
+            beyond the assigned (best-scoring) sub-cluster.  For example, a
+            value of 1 shows the assigned sub-cluster plus the 2nd-best;
+            passing 2 would additionally show the 3rd-best.
+            Defaults to ``config.REPORT_BORDERLINE_EXTRA_SUBCLUSTERS``.
 
         Sections
         --------
@@ -426,6 +428,10 @@ class RuleBasedClassifier:
         6. Borderline / overlap entities (smallest gap between top-2 scores)
         7. Fallback entities and their closest non-fallback sub-cluster
         """
+        if top_n_borderline is None:
+            top_n_borderline = _config.REPORT_BORDERLINE_TOP_N
+        if borderline_top_n_subclusters is None:
+            borderline_top_n_subclusters = _config.REPORT_BORDERLINE_EXTRA_SUBCLUSTERS
         borderline_top_n_subclusters = max(1, borderline_top_n_subclusters)
         assignments          = report['assignments']
         scores               = report['scores']
@@ -465,12 +471,13 @@ class RuleBasedClassifier:
         _S("2. CLUSTER SUMMARY")
         print(f"  {'Cluster':<26} {'Count':>7} {'% Total':>9}  Members (first 6)")
         print(f"  {'-' * 26} {'-' * 7} {'-' * 9}  {'-' * 40}")
+        _preview_n = _config.REPORT_SUMMARY_PREVIEW_N
         for sc in subclusters:
             members = named_subclusters.get(sc, [])
             cnt     = len(members)
             pct     = 100.0 * cnt / total if total else 0.0
             fb_tag  = " <- fallback" if sc in fallback_subclusters else ""
-            preview = ', '.join(members[:6]) + (f" +{cnt - 6} more" if cnt > 6 else "")
+            preview = ', '.join(members[:_preview_n]) + (f" +{cnt - _preview_n} more" if cnt > _preview_n else "")
             print(f"  {sc:<26} {cnt:>7} {pct:>8.1f}%  {preview}{fb_tag}")
         fb_total = sum(1 for a in assignments.values() if a in fallback_subclusters)
         print(f"\n  Total entities      : {total}")
@@ -560,7 +567,7 @@ class RuleBasedClassifier:
         )
         print(
             "  Entities closest to multiple sub-clusters -- "
-            "smallest gap between best and 2nd-best."
+            "smallest gap between assigned and 2nd-best."
         )
 
         # Build dynamic column headers: "Best" + up to borderline_top_n_subclusters extras
@@ -570,17 +577,28 @@ class RuleBasedClassifier:
         _ASGN_W   = 22
 
         # Header row
+        def _ordinal(n: int) -> str:
+            """Return the ordinal string for integer n (e.g. 1->1st, 2->2nd, 11->11th)."""
+            if 11 <= (n % 100) <= 13:
+                suffix = "th"
+            else:
+                suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+            return f"{n}{suffix}"
+
         hdr6 = f"  {'Entity':<{_ENT_W}} {'Assigned':<{_ASGN_W}} {'Best Score':>{_SC_VAL_W}}"
         for rank in range(1, borderline_top_n_subclusters + 1):
-            ordinal = {1: "2nd", 2: "3rd", 3: "4th", 4: "5th"}.get(rank, f"{rank + 1}th")
+            ordinal = _ordinal(rank + 1)
             hdr6 += f"  {f'{ordinal} Sub-Cluster':<{_SC_COL_W}} {f'{ordinal} Score':>{_SC_VAL_W}}"
-        hdr6 += f"  {'Gap':>{_SC_VAL_W}}"
+        for rank in range(1, borderline_top_n_subclusters + 1):
+            ordinal = _ordinal(rank + 1)
+            hdr6 += f"  {f'Gap (vs {ordinal})':>{_SC_VAL_W}}"
         print(hdr6)
 
         sep6 = f"  {'-' * _ENT_W} {'-' * _ASGN_W} {'-' * _SC_VAL_W}"
         for _ in range(borderline_top_n_subclusters):
             sep6 += f"  {'-' * _SC_COL_W} {'-' * _SC_VAL_W}"
-        sep6 += f"  {'-' * _SC_VAL_W}"
+        for _ in range(borderline_top_n_subclusters):
+            sep6 += f"  {'-' * _SC_VAL_W}"
         print(sep6)
 
         # Build rows: collect sorted sub-cluster scores per entity
@@ -598,15 +616,15 @@ class RuleBasedClassifier:
                     extras.append(sorted_sc[i])
                 else:
                     extras.append(('-', 0.0))
-            # Gap = best score minus the last-shown extra score
-            last_extra_val = extras[-1][1] if extras else 0.0
-            gap = best_sc_val - last_extra_val
+            # Gaps = best score minus each extra sub-cluster score individually
+            gaps = [best_sc_val - sc_val for _, sc_val in extras]
             borderline_rows.append(
-                (entity, assignments[entity], best_sc_val, extras, gap)
+                (entity, assignments[entity], best_sc_val, extras, gaps)
             )
 
-        borderline_rows.sort(key=lambda x: x[4])
-        for entity, assigned, best_val, extras, gap in borderline_rows[:top_n_borderline]:
+        # Sort by the smallest gap (assigned vs 2nd-best)
+        borderline_rows.sort(key=lambda x: x[4][0] if x[4] else 0.0)
+        for entity, assigned, best_val, extras, gaps in borderline_rows[:top_n_borderline]:
             fb_mark = " *" if assigned in fallback_subclusters else "  "
             row6 = (
                 f"  {entity:<{_ENT_W}} {assigned:<{_ASGN_W}}{fb_mark} "
@@ -614,7 +632,8 @@ class RuleBasedClassifier:
             )
             for sc_name, sc_val in extras:
                 row6 += f"  {sc_name:<{_SC_COL_W}} {sc_val:>{_SC_VAL_W}.3f}"
-            row6 += f"  {gap:>{_SC_VAL_W}.3f}"
+            for gap_val in gaps:
+                row6 += f"  {gap_val:>{_SC_VAL_W}.3f}"
             print(row6)
 
         # ── 7. Fallback entities ──────────────────────────────────────────────
