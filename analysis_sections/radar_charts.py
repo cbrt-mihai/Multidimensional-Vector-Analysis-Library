@@ -80,9 +80,14 @@ def _make_radar_chart(
     labels = [az.headers[i] for i in axis_indices]
     N = len(labels)
 
-    if N < 3:
-        print("  ⚠ Radar chart skipped — need at least 3 feature axes.")
+    if N < 2:
+        print("  ⚠ Radar chart skipped — need at least 2 feature axes.")
         return
+    # Radar charts need ≥ 3 axes; pad a 2-axis set by repeating the first axis.
+    if N == 2:
+        axis_indices = axis_indices + [axis_indices[0]]
+        labels = labels + [labels[0]]
+        N = 3
 
     # Angles for each axis (evenly spaced, closed loop)
     angles = np.linspace(0, 2 * np.pi, N, endpoint=False).tolist()
@@ -313,8 +318,14 @@ def _make_radar_chart_from_dict(
 
     labels = [headers[i] if i < len(headers) else f"f{i}" for i in axis_indices]
     N = len(labels)
-    if N < 3:
+    if N < 2:
         return
+    # A radar chart needs at least 3 axes to render; pad a 2-axis category by
+    # repeating the first axis so the polygon closes properly.
+    if N == 2:
+        axis_indices = axis_indices + [axis_indices[0]]
+        labels = labels + [labels[0]]
+        N = 3
 
     angles = np.linspace(0, 2 * np.pi, N, endpoint=False).tolist()
     angles += angles[:1]
