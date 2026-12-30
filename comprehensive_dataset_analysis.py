@@ -123,6 +123,9 @@ def run_comprehensive_analysis(
     archetype_fit_metric:      str                        = 'euclidean',
     archetype_fit_top_n:       int                        = _config.ARCHETYPE_FIT_TOP_N,
     comparison_requests:       Optional[List[Dict]]       = None,
+    comparison_features:       Optional[List[str]]        = _config.COMPARISON_FEATURES,
+    comparison_top_n_features: Optional[int]              = _config.COMPARISON_TOP_N_FEATURES,
+    auto_compare_subclusters:  bool                       = _config.COMPARISON_AUTO_SUBCLUSTERS,
     radar_max_axes:            int                        = _config.RADAR_MAX_AXES,
 ) -> None:
     """
@@ -243,6 +246,22 @@ def run_comprehensive_analysis(
         Explicit comparison requests for Section 20.  Each dict must have a
         ``'type'`` key — see ``_run_comparison_toolset`` for supported formats.
         Pass ``None`` to run only the automatic cluster-vs-cluster overview.
+    comparison_features : list of str or None
+        Explicit ordered list of feature names used in every Section 20
+        comparison.  When set, overrides ``comparison_top_n_features`` and
+        the per-comparison ``top_n`` heuristic.
+        Defaults to ``config.COMPARISON_FEATURES``.
+    comparison_top_n_features : int or None
+        When ``comparison_features`` is unset, automatically select the N
+        most variable features (by std across the whole dataset) for every
+        Section 20 comparison.  ``None`` falls back to the per-comparison
+        ``top_n`` heuristic (default 5).
+        Defaults to ``config.COMPARISON_TOP_N_FEATURES``.
+    auto_compare_subclusters : bool
+        When ``True`` (default), Section 20 also compares every pair of
+        sub-clusters that share the same parent cluster, in addition to the
+        automatic top-level cluster-vs-cluster overview.
+        Defaults to ``config.COMPARISON_AUTO_SUBCLUSTERS``.
     radar_max_axes : int
         Maximum number of feature axes displayed on radar charts (Section 15).
         The most variable features are selected automatically when the dataset
@@ -379,7 +398,12 @@ def run_comprehensive_analysis(
 
         # ── Section 9: Feature importance ────────────────────────────────────
         if _sec_on(9):
-            _print_feature_importance(az, clusters)
+            _print_feature_importance(
+                az,
+                clusters,
+                rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
+                subcluster_tree=subcluster_tree,
+            )
 
         # ── Section 10: Heatmaps ─────────────────────────────────────────────
         if _sec_on(10):
@@ -473,7 +497,11 @@ def run_comprehensive_analysis(
                 id_to_name=plot_id_to_name if plot_id_to_name else None,
                 metric=metric,
                 comparisons=comparison_requests,
+                auto_compare_clusters=True,
                 top_n=5,
+                subcluster_tree=subcluster_tree if auto_compare_subclusters else None,
+                comparison_features=comparison_features or None,
+                comparison_top_n_features=comparison_top_n_features,
             )
 
         # ── Export JSON results (includes sub-clusters) ───────────────────────

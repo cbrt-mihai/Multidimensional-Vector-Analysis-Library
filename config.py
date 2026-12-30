@@ -134,3 +134,21 @@ ARCHETYPE_FIT_SUB_TOP_N: int = 5
 
 # Filename for the per-entity classification CSV produced by Section 19.
 CLASSIFICATION_CSV_NAME: str = "entity_classification.csv"
+
+# ── Section 20 — Comparison toolset defaults ─────────────────────────────────
+
+# When True, Section 20 automatically compares every pair of sub-clusters that
+# share the same parent cluster (in addition to the top-level cluster pairs).
+COMPARISON_AUTO_SUBCLUSTERS: bool = True
+
+# Explicit list of feature names to use in every Section 20 comparison.
+# When set, this overrides COMPARISON_TOP_N_FEATURES and the per-comparison top_n.
+# Set to [] or None to disable.
+#   Example: ["HP", "Armor", "AttackDamage"]
+COMPARISON_FEATURES: list | None = None
+
+# Number of most-variable features to select automatically for every Section 20
+# comparison.  Only used when COMPARISON_FEATURES is empty / None.
+# Set to None to fall back to the per-comparison top_n heuristic (default 5).
+#   Example: 8  → pick the 8 features with the highest std across the dataset
+COMPARISON_TOP_N_FEATURES: int | None = None

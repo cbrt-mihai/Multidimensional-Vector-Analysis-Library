@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# SECTION 18 — ARCHETYPE FIT SCORES
+# SECTION 18 — ARCHETYPE FIT SCORES  (full names, configurable top-N, + sub-cluster analysis)
 # ═══════════════════════════════════════════════════════════════════════════════
 
 def _compute_centroids(
@@ -89,6 +89,8 @@ def _print_archetype_fit_report(
     id_to_name: Optional[Dict[int, str]] = None,
     metric: str = "euclidean",
     top_n: int = _config.ARCHETYPE_FIT_TOP_N,
+    subcluster_tree: Optional[Dict] = None,
+    rule_subclusters: Optional[Dict] = None,
 ) -> Dict[str, List[Tuple[int, str, float]]]:
     """Section 18 entry-point."""
     _banner("SECTION 18 — PER-ENTITY ARCHETYPE FIT SCORES")
@@ -102,15 +104,20 @@ def _print_archetype_fit_report(
 
     fit_scores = _archetype_fit_scores(az, clusters, id_to_name=id_to_name, metric=metric)
     n_clusters = len(clusters)
+    n_cols = min(top_n, n_clusters)
+
+    # Determine column width from full cluster names (no truncation)
+    all_names = [(id_to_name or {}).get(cid, f"Cluster {cid}") for cid in clusters]
+    col_w = max(max((len(n) for n in all_names), default=10), 10)
 
     # Header
-    rank_cols = "  ".join(f"{'Rank '+str(r):>18}" for r in range(1, min(top_n, n_clusters) + 1))
+    rank_cols = "  ".join(f"{'Rank '+str(r):>{col_w + 9}}" for r in range(1, n_cols + 1))
     print(f"  {'Entity':<30}  {rank_cols}")
-    print(f"  {'─' * 30}  " + "  ".join("─" * 18 for _ in range(min(top_n, n_clusters))))
+    print(f"  {'─' * 30}  " + "  ".join("─" * (col_w + 9) for _ in range(n_cols)))
 
     for entity in sorted(fit_scores.keys()):
         scores = fit_scores[entity][:top_n]
-        cols = "  ".join(f"{s[1][:10]:>10}={s[2]:>7.4f}" for s in scores)
+        cols = "  ".join(f"{s[1]:>{col_w}}={s[2]:>7.4f}" for s in scores)
         print(f"  {entity:<30}  {cols}")
 
     # Also print a summary: for each cluster, which entities fit it best / worst
@@ -135,6 +142,121 @@ def _print_archetype_fit_report(
             if worst:
                 print(f"    Most outlying: " +
                       ", ".join(f"{e} ({d:.4f})" for e, d in reversed(worst)))
+
+    # ── Sub-cluster fit scores ─────────────────────────────────────────────────
+    if subcluster_tree and id_to_name:
+        _sub_banner("Sub-cluster archetype fit scores")
+        print(
+            "  For each top-level cluster, the entities are ranked by their distance\n"
+            "  to every sub-cluster centroid within that cluster.\n"
+        )
+
+        for cid in sorted(clusters.keys()):
+            cluster_name = id_to_name.get(cid, f"Cluster {cid}")
+            node = subcluster_tree.get(cid, {})
+            sub_nodes = node.get("subclusters", {})
+            if not sub_nodes:
+                continue
+
+            # Build sub-cluster name mapping from rule_subclusters if available
+            parent_arch = cluster_name
+            sub_id_to_name: Dict[int, str] = {}
+            for sid, snode in sub_nodes.items():
+                # Try to get name from rule_subclusters definition order
+                if rule_subclusters and parent_arch in rule_subclusters:
+                    sc_names = list(rule_subclusters[parent_arch].keys())
+                    if isinstance(sid, int) and sid <= len(sc_names):
+                        sub_id_to_name[sid] = sc_names[sid - 1]
+                    else:
+                        sub_id_to_name[sid] = f"Sub-cluster {sid}"
+                else:
+                    sub_id_to_name[sid] = f"Sub-cluster {sid}"
+
+            # Build sub-cluster membership dict
+            sub_clusters: Dict[int, List[str]] = {
+                sid: snode.get("members", [])
+                for sid, snode in sub_nodes.items()
+            }
+
+            # Only include entities that belong to this top-level cluster
+            cluster_members = clusters.get(cid, [])
+            if not cluster_members:
+                continue
+
+            # Compute sub-cluster centroids
+            sub_centroids: Dict[int, np.ndarray] = {}
+            for sid, sc_members in sub_clusters.items():
+                vecs = [az.normalized_data[m] for m in sc_members if m in az.normalized_data]
+                if vecs:
+                    sub_centroids[sid] = np.mean(np.array(vecs), axis=0)
+
+            if not sub_centroids:
+                continue
+
+            # Determine display column width for sub-cluster names
+            sc_all_names = [sub_id_to_name.get(sid, f"Sub-cluster {sid}") for sid in sub_clusters]
+            sc_col_w = max(max((len(n) for n in sc_all_names), default=12), 12)
+            n_sc = len(sub_centroids)
+            n_sc_cols = min(top_n, n_sc)
+
+            print(f"\n  ── {cluster_name}  ({len(cluster_members)} members) ──\n")
+            rank_cols = "  ".join(
+                f"{'Rank '+str(r):>{sc_col_w + 9}}" for r in range(1, n_sc_cols + 1)
+            )
+            print(f"  {'Entity':<30}  {rank_cols}")
+            print(f"  {'─' * 30}  " + "  ".join("─" * (sc_col_w + 9) for _ in range(n_sc_cols)))
+
+            for entity in sorted(cluster_members):
+                vec = az.normalized_data.get(entity)
+                if vec is None:
+                    continue
+                v = np.array(vec, dtype=float)
+                sc_scores: List[Tuple[int, str, float]] = []
+                for sid, centroid in sub_centroids.items():
+                    c = centroid.astype(float)
+                    if metric == "cosine":
+                        nv, nc = np.linalg.norm(v), np.linalg.norm(c)
+                        dist = (1.0 - float(np.dot(v, c) / (nv * nc))
+                                if nv > 0 and nc > 0 else 1.0)
+                    else:
+                        dist = float(np.linalg.norm(v - c))
+                    sc_scores.append((sid, sub_id_to_name.get(sid, f"Sub-cluster {sid}"), dist))
+                sc_scores.sort(key=lambda x: x[2])
+                cols = "  ".join(
+                    f"{s[1]:>{sc_col_w}}={s[2]:>7.4f}" for s in sc_scores[:top_n]
+                )
+                print(f"  {entity:<30}  {cols}")
+
+            # Summary per sub-cluster
+            print()
+            _sub_banner(f"Sub-cluster fit summary — {cluster_name}")
+            for sid in sorted(sub_clusters.keys()):
+                sc_members = sub_clusters[sid]
+                sc_name = sub_id_to_name.get(sid, f"Sub-cluster {sid}")
+                sc_dists = []
+                for entity in sc_members:
+                    vec = az.normalized_data.get(entity)
+                    if vec is None or sid not in sub_centroids:
+                        continue
+                    v = np.array(vec, dtype=float)
+                    c = sub_centroids[sid].astype(float)
+                    if metric == "cosine":
+                        nv, nc = np.linalg.norm(v), np.linalg.norm(c)
+                        dist = (1.0 - float(np.dot(v, c) / (nv * nc))
+                                if nv > 0 and nc > 0 else 1.0)
+                    else:
+                        dist = float(np.linalg.norm(v - c))
+                    sc_dists.append((entity, dist))
+                sc_dists.sort(key=lambda x: x[1])
+                print(f"\n  {sc_name}  ({len(sc_members)} members)")
+                if sc_dists:
+                    best = sc_dists[:3]
+                    worst = sc_dists[-3:] if len(sc_dists) > 3 else []
+                    print(f"    Most central : " +
+                          ", ".join(f"{e} ({d:.4f})" for e, d in best))
+                    if worst:
+                        print(f"    Most outlying: " +
+                              ", ".join(f"{e} ({d:.4f})" for e, d in reversed(worst)))
 
     return fit_scores
 
@@ -210,6 +332,8 @@ def _run_archetype_fit_and_export(
     top_n: int = _config.ARCHETYPE_FIT_TOP_N,
     run_section_18: bool = True,
     run_section_19: bool = True,
+    subcluster_tree: Optional[Dict] = None,
+    rule_subclusters: Optional[Dict] = None,
 ) -> None:
     """Combined entry-point for Sections 18 and 19."""
     fit_scores: Optional[Dict] = None
@@ -221,6 +345,8 @@ def _run_archetype_fit_and_export(
             id_to_name=id_to_name,
             metric=metric,
             top_n=top_n,
+            subcluster_tree=subcluster_tree,
+            rule_subclusters=rule_subclusters,
         )
 
     if run_section_19:
@@ -271,6 +397,96 @@ def _setup_az_and_clusters(
         clusters = _clusters
 
     return az, clusters
+
+
+def _fit_scores_table(
+    entities: list,
+    centroid_map: dict,          # {name: centroid_vector (np.ndarray)}
+    top_n: int,
+    metric: str,
+    section_label: str,
+    description_lines: list[str],
+) -> str:
+    """
+    Generic helper: build a per-entity archetype-fit score table.
+
+    Parameters
+    ----------
+    entities      : list of (entity_name, feature_vector) tuples
+    centroid_map  : dict mapping archetype/sub-cluster name → centroid vector
+    top_n         : how many ranked fits to show per entity
+    metric        : distance metric name (for the header)
+    section_label : printed at the top of the block
+    description_lines : extra lines printed after the section header
+    """
+    import numpy as np
+    from scipy.spatial.distance import cdist
+
+    names = list(centroid_map.keys())
+    centroids = np.array([centroid_map[n] for n in names])
+
+    entity_names = [e[0] for e in entities]
+    entity_vecs  = np.array([e[1] for e in entities])
+
+    dists = cdist(entity_vecs, centroids, metric=metric)   # (n_entities, n_clusters)
+
+    top_n_actual = min(top_n, len(names))
+
+    # Determine column width from the longest name + "= X.XXXX"
+    max_name_len = max(len(n) for n in names)
+    col_w = max_name_len + 9   # e.g. "Upper Wildcard= 0.8243"
+    col_w = max(col_w, 24)
+
+    sep_line = "  " + "─" * 48 + "  " + ("─" * col_w + "  ") * top_n_actual
+
+    header_entity = f"  {'Entity':<48}"
+    header_ranks  = "".join(
+        f"  {'Rank ' + str(r + 1):>{col_w}}" for r in range(top_n_actual)
+    )
+
+    lines = []
+    lines.append(section_label)
+    lines.extend(description_lines)
+    lines.append("")
+    lines.append(header_entity + header_ranks)
+    lines.append(sep_line)
+
+    # Per-entity rows
+    for i, ename in enumerate(entity_names):
+        row_dists = dists[i]
+        ranked_idx = np.argsort(row_dists)[:top_n_actual]
+        row_str = f"  {ename:<48}"
+        for idx in ranked_idx:
+            cell = f"{names[idx]}= {row_dists[idx]:.4f}"
+            row_str += f"  {cell:>{col_w}}"
+        lines.append(row_str)
+
+    lines.append("")
+
+    # Summary: most / least central per archetype
+    lines.append(
+        "  " + "─" * 76 + "\n"
+        "    Archetype fit summary — most / least central members per archetype\n"
+        "  " + "─" * 76
+    )
+    for ci, cname in enumerate(names):
+        col_dists = dists[:, ci]
+        sorted_idx = np.argsort(col_dists)
+        members_in = [entity_names[j] for j in sorted_idx]
+        most_central  = [(members_in[j], col_dists[sorted_idx[j]]) for j in range(min(3, len(members_in)))]
+        most_outlying = [(members_in[j], col_dists[sorted_idx[j]]) for j in range(len(members_in) - 1, max(len(members_in) - 4, -1), -1)]
+        lines.append(f"\n  {cname}")
+        lines.append(
+            "    Most central : "
+            + ", ".join(f"{n} ({d:.4f})" for n, d in most_central)
+        )
+        lines.append(
+            "    Most outlying: "
+            + ", ".join(f"{n} ({d:.4f})" for n, d in most_outlying)
+        )
+
+    lines.append("")
+    return "\n".join(lines)
 
 
 def run_archetype_fit(

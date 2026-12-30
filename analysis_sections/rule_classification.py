@@ -74,8 +74,9 @@ def _build_rule_subcluster_tree(
 
                 # Recursively build leaf nodes (no deeper sub-clusters here)
                 for sid in sorted(sub_int_clusters.keys()):
-                    sub_members  = sub_int_clusters[sid]
+                    sub_members = sub_int_clusters[sid]
                     node['subclusters'][sid] = {
+                        'name':        sub_id_to_name.get(sid, f"Sub-cluster {sid}"),
                         'members':     list(sub_members),
                         'subclusters': {},
                     }
