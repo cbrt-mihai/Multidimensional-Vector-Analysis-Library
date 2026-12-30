@@ -113,21 +113,22 @@ def _print_global_statistics(az: MultiDimensionalAnalyzer,
     for n, v in norm_sorted[-top_pairs:]:
         print(f"    {n:<30} L2={v:.2f}")
 
-    means = np.mean(vectors, axis=0)
-    stds  = np.std(vectors, axis=0)
-    stds  = np.where(stds == 0, 1, stds)
-    z     = np.abs((vectors - means) / stds)
+    means  = np.mean(vectors, axis=0)
+    stds   = np.std(vectors, axis=0)
+    stds   = np.where(stds == 0, 1, stds)
+    z_signed = (vectors - means) / stds
+    z        = np.abs(z_signed)
     print(f"\n  Outlier report (entities with at least one feature > 3σ from mean):")
     print(f"  (3σ rule: a z-score > 3.0 means the value is more than 3 standard deviations")
     print(f"   from the feature's dataset mean — a statistically rare occurrence.)")
     found_any = False
     for i, name in enumerate(names):
-        flags = [(az.headers[j], float(z[i, j]), float(vectors[i, j]))
+        flags = [(az.headers[j], float(z_signed[i, j]), float(vectors[i, j]))
                  for j in range(n_feat) if z[i, j] > 3.0]
         if flags:
             found_any = True
             flag_str = "; ".join(
-                f"{feat}={val:.2f} (z={zv:.2f})" for feat, zv, val in flags
+                f"{feat}={val:.2f} (z={zv:+.2f})" for feat, zv, val in flags
             )
             print(f"    {name:<30} → {flag_str}")
     if not found_any:

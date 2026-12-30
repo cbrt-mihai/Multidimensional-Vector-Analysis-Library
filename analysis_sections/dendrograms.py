@@ -129,17 +129,22 @@ def _generate_rule_based_dendrograms(
             continue
 
         # Build vectors for this archetype's members only
-        arch_vecs = np.array(
-            [az.normalized_data[m] for m in members if m in az.normalized_data],
-            dtype=float,
-        )
         arch_names_valid = [m for m in members if m in az.normalized_data]
 
         if len(arch_names_valid) < 2:
             print(f"  ⚠ Skipping '{arch_name}' — fewer than 2 members have normalised data.")
             continue
 
+        # Collapse identical vectors first so linkage rows and (+N) labels match
+        arch_data = {m: az.normalized_data[m] for m in arch_names_valid}
+        collapsed_reps, collapsed_vecs, members_list = az._collapse_identical_vectors(arch_data)
+
+        if len(collapsed_reps) < 2:
+            print(f"  ⚠ Skipping '{arch_name}' — fewer than 2 distinct vectors to cluster.")
+            continue
+
         # Sanitise
+        arch_vecs = np.asarray(collapsed_vecs, dtype=float)
         arch_vecs = np.nan_to_num(arch_vecs, nan=0.0, posinf=0.0, neginf=0.0)
         if metric == "cosine":
             norms = np.linalg.norm(arch_vecs, axis=1, keepdims=True)
@@ -154,12 +159,8 @@ def _generate_rule_based_dendrograms(
             print(f"  ⚠ Could not compute linkage for '{arch_name}': {exc}")
             continue
 
-        # Annotate names with multiplicity (identical vectors collapse)
-        _, _, members_list = az._collapse_identical_vectors(
-            {m: az.normalized_data[m] for m in arch_names_valid}
-        )
         plot_names: List[str] = []
-        for rep, grp in zip(arch_names_valid, members_list):
+        for rep, grp in zip(collapsed_reps, members_list):
             if len(grp) > 1:
                 plot_names.append(f"{rep} (+{len(grp) - 1})")
             else:

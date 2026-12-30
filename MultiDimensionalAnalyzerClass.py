@@ -482,7 +482,7 @@ class MultiDimensionalAnalyzer:
         for cluster_id in sorted(clusters.keys()):
             members = clusters[cluster_id]
             print(f"\n  Cluster {cluster_id}: ({len(members)} members)")
-            # Print full member list to console (no truncation)
+            # Print full member list (no truncation)
             if members:
                 print(f"    {', '.join(members)}")
             else:
@@ -2630,7 +2630,7 @@ class MultiDimensionalAnalyzer:
     def print_stability_report(
         self,
         stability_result: Dict[str, Any],
-        top_n: int = 10,
+        top_n: int = _config.STABILITY_REPORT_TOP_N,
     ) -> None:
         """Pretty-print a bootstrap stability result."""
         freq    = stability_result['co_cluster_matrix']

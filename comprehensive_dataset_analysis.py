@@ -501,7 +501,7 @@ def run_comprehensive_analysis(
                 metric=metric,
                 random_seed=bootstrap_random_seed,
             )
-            az.print_stability_report(stability_result)
+            az.print_stability_report(stability_result, top_n=TOP_N_MOST)
 
         # ── Section 17: Cross-CSV delta analysis ─────────────────────────────
         if _sec_on(17) and delta_csv_file_b:

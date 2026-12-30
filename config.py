@@ -116,6 +116,9 @@ BOOTSTRAP_N_ITERATIONS: int = 100
 # Fraction of entities to include in each bootstrap subsample.
 BOOTSTRAP_SUBSAMPLE_FRACTION: float = 0.80
 
+# Number of top/bottom entities and pairs shown in the stability report (Section 16).
+STABILITY_REPORT_TOP_N: int = 10
+
 # ── Radar chart defaults ──────────────────────────────────────────────────────
 
 # Maximum number of features (axes) to show on a single radar chart.

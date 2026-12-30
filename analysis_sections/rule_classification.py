@@ -314,7 +314,7 @@ def _run_rule_classification(
             preview = ', '.join(sorted(members)[:8]) + (f" … +{cnt - 8} more" if cnt > 8 else "")
             fb_tag  = "  [fallback]" if arch_name in report['fallback_subclusters'] else ""
             print(f"  {arch_name:<26} {cnt:>7}  {pct:>6.1f}%  {preview}{fb_tag}")
-        print(f"\n  Classification CSV → {csv_path}")
+        print(f"\n  ✓ Rule classification CSV → {csv_path}")
         print()
 
         # ── Run sub-cluster classification within each archetype ──────────────

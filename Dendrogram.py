@@ -149,28 +149,24 @@ class Dendrogram:
             cmap = plt.get_cmap('hsv')
             return [cmap(i / float(max(n, 1))) for i in range(n)]
 
-    def _build_rep_to_members(self, raw_names: List[str]) -> dict:
+    def _build_rep_to_members(self, raw_names: List[str], data_dict: Optional[dict] = None) -> dict:
         """
         Parse the raw plot-name list (which may contain labels like ``"Ryze (+2)"``)
         and reconstruct a mapping  ``{representative_name: [rep, extra1, extra2, ...]}``.
 
-        The actual tied-member lists are obtained from the analyzer's normalized
-        data by re-running the same collapse logic used during clustering.
         Falls back to an empty dict on any error.
         """
         import re
         try:
+            source = data_dict if data_dict is not None else self.analyzer.normalized_data
+            reps, _, members_list = self.analyzer._collapse_identical_vectors(source)
             rep_to_members: dict = {}
-            # Use the analyzer's collapse helper to get the original groupings
-            _, _, members_list = self.analyzer._collapse_identical_vectors(
-                self.analyzer.normalized_data
-            )
-            # members_list[i] = list of original names that map to raw_names[i]
-            for label, members in zip(raw_names, members_list):
-                # label is the annotated name, e.g. "Ryze (+2)" or just "Ahri"
+            for rep, members in zip(reps, members_list):
+                rep_to_members[rep] = members
+            for label in raw_names:
                 m = re.match(r'^(.+?) \(\+\d+\)$', label)
                 rep = m.group(1) if m else label
-                rep_to_members[rep] = members
+                rep_to_members.setdefault(rep, [rep])
             return rep_to_members
         except Exception:
             return {}
@@ -204,7 +200,13 @@ class Dendrogram:
 
         # Build representative → members mapping for the full dataset
         raw_names       = self.results['names']
-        rep_to_members  = self._build_rep_to_members(raw_names)
+        arch_members    = self.results.get('full_clusters', {}).get(1)
+        arch_data       = (
+            {m: self.analyzer.normalized_data[m] for m in arch_members if m in self.analyzer.normalized_data}
+            if self.subfolder == "dendrograms_rule_based" and arch_members
+            else None
+        )
+        rep_to_members  = self._build_rep_to_members(raw_names, data_dict=arch_data)
 
         # Apply short-label abbreviation to plot names (for tied/duplicate entries)
         shortened_names = [self._shorten_label(n, rep_to_members) for n in raw_names]
