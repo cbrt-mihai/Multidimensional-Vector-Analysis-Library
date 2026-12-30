@@ -1,10 +1,20 @@
-"""Heatmaps 10e: per-category membership, normalised and raw."""
+"""Heatmaps 10e: per-category membership, normalised and raw.
+
+Directory layout
+----------------
+  heatmaps/
+    category/
+      heatmap_category_<cat>.png
+      heatmap_<cat>_cluster_membership_raw[_dsN].png
+"""
 
 import matplotlib.pyplot as plt
 import numpy as np
 from typing import Tuple, List
 from default_configuration_comprehensive import _CATEGORY_COLOR_PALETTE
 from helpers import _save_fig
+
+_SUBDIR_CATEGORY = "heatmaps/category"
 
 
 def _category_membership_heatmaps(az, category_clusters_map, out_dir):
@@ -91,7 +101,8 @@ def _category_membership_heatmaps(az, category_clusters_map, out_dir):
             )
             plt.tight_layout()
             print(f"\n  10e-{safe_cat}. Per-category heatmap for '{cat}' …")
-            _save_fig(f"heatmap_category_{safe_cat}.png", out_dir)
+            _save_fig(f"heatmap_category_{safe_cat}.png", out_dir,
+                      subdir="heatmaps/category")
 
 
 def _raw_category_membership_heatmaps(clusters, out_dir, _datasets):
@@ -174,4 +185,5 @@ def _raw_category_membership_heatmaps(clusters, out_dir, _datasets):
                 fontsize=10, pad=12,
             )
             plt.tight_layout()
-            _save_fig(f"heatmap_{safe_cat_raw}_cluster_membership_raw{ds_suffix}.png", out_dir)
+            _save_fig(f"heatmap_{safe_cat_raw}_cluster_membership_raw{ds_suffix}.png", out_dir,
+                      subdir="heatmaps/category")

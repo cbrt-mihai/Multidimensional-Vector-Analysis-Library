@@ -31,11 +31,24 @@ def _ensure_output(out_dir: str = "") -> None:
     os.makedirs(out_dir or _config.OUTPUT_DIR, exist_ok=True)
 
 
-def _save_fig(filename: str, out_dir: str = "") -> None:
+def _save_fig(filename: str, out_dir: str = "", subdir: str = "heatmaps") -> None:
+    """Save the current matplotlib figure to *out_dir/subdir/filename*.
+
+    Parameters
+    ----------
+    filename : str
+        File name including extension (e.g. ``"heatmap_foo.png"``).
+    out_dir : str
+        Root output directory.  Defaults to ``config.OUTPUT_DIR``.
+    subdir : str
+        Sub-folder inside *out_dir* where the file is placed.
+        Defaults to ``"heatmaps"``.  Pass an empty string to write directly
+        into *out_dir*.
+    """
     base = out_dir or _config.OUTPUT_DIR
-    heatmaps_dir = os.path.join(base, "heatmaps")
-    os.makedirs(heatmaps_dir, exist_ok=True)
-    path = os.path.join(heatmaps_dir, filename)
+    target_dir = os.path.join(base, subdir) if subdir else base
+    os.makedirs(target_dir, exist_ok=True)
+    path = os.path.join(target_dir, filename)
     plt.savefig(path, dpi=_config.PLOT_DPI, bbox_inches='tight')
     plt.close()
     print(f"  ✓ Saved  →  {path}")

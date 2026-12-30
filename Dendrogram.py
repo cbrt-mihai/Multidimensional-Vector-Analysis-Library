@@ -20,7 +20,7 @@ class ColorOptions:
 class Dendrogram:
     def __init__(self, analyzer, results, title: str = "Dendrogram", save_path_name: str = None,
                  num_clusters: int = 5, per_category_dendrogram: bool = False,
-                 short_label_max: int = 3, out_dir: str = ""):
+                 short_label_max: int = 3, out_dir: str = "", subfolder: str = "dendrograms"):
         """
         Parameters
         ----------
@@ -33,6 +33,10 @@ class Dendrogram:
         out_dir : str
             Output directory for saved dendrogram PNGs.  When empty the value
             from ``config.OUTPUT_DIR`` is used (backward-compatible default).
+        subfolder : str
+            Name of the subfolder inside *out_dir* where dendrograms are saved.
+            Defaults to ``"dendrograms"``.  Override to ``"dendrograms_rule_based"``
+            (or any other name) to keep separate sets of outputs from different runs.
         """
         self.analyzer = analyzer
         self.results = results
@@ -42,6 +46,7 @@ class Dendrogram:
         self.per_category_dendrogram = per_category_dendrogram
         self.short_label_max = short_label_max
         self.out_dir = out_dir
+        self.subfolder = subfolder
 
     @staticmethod
     def _remove_vowels(name: str) -> str:
@@ -193,7 +198,7 @@ class Dendrogram:
         print("=" * 80)
 
         out = self.out_dir or _config.OUTPUT_DIR
-        dendrograms_dir = os.path.join(out, "dendrograms")
+        dendrograms_dir = os.path.join(out, self.subfolder)
         os.makedirs(dendrograms_dir, exist_ok=True)
         save_base = os.path.join(dendrograms_dir, self.save_path_name)
 

@@ -1,4 +1,14 @@
-"""Heatmaps 10d-10e: category centroids and category clusterings."""
+"""Heatmaps 10d-10e: category centroids and category clusterings.
+
+Directory layout
+----------------
+  heatmaps/
+    centroids/
+      heatmap_category_cluster_centroids.png
+      heatmap_category_cluster_centroids_raw[_dsN].png
+    category/
+      heatmap_cluster_membership_<cat>.png
+"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -6,8 +16,11 @@ from typing import Tuple, List
 from default_configuration_comprehensive import _CATEGORY_COLOR_PALETTE
 from helpers import _save_fig
 
+_SUBDIR_CENTROIDS = "heatmaps/centroids"
+_SUBDIR_CATEGORY  = "heatmaps/category"
 
-def _centroid_heatmaps(az, clusters, out_dir, _datasets):
+
+def _centroid_heatmaps(az, clusters, out_dir, _datasets, cluster_name_map=None):
     # ── 10d. Per-category cluster centroid heatmap ────────────────────────────
     if az.has_categories:
         print("\n  10d. Per-category cluster centroid heatmap …")
@@ -22,20 +35,23 @@ def _centroid_heatmaps(az, clusters, out_dir, _datasets):
                     mat[ci, catj] = float(np.linalg.norm(np.mean(vecs_c, axis=0)))
         fig, ax = plt.subplots(figsize=(max(6, len(cats) * 1.1),
                                         max(4, len(clusters) * 0.7)))
+        _cname_map = cluster_name_map or {}
         im = ax.imshow(mat, aspect='auto', cmap='YlOrRd', vmin=0)
         plt.colorbar(im, ax=ax, label='Centroid L2 norm')
         ax.set_xticks(range(len(cats)))
         ax.set_yticks(range(len(clusters)))
         ax.set_xticklabels(cats, rotation=35, ha='right', fontsize=9)
-        ax.set_yticklabels([f"Cluster {cid}" for cid in sorted(clusters.keys())],
-                           fontsize=9)
+        ax.set_yticklabels(
+            [_cname_map.get(cid, f"C{cid}") for cid in sorted(clusters.keys())],
+            fontsize=9)
         for ci in range(mat.shape[0]):
             for catj in range(mat.shape[1]):
                 ax.text(catj, ci, f"{mat[ci, catj]:.3f}", ha='center', va='center',
                         fontsize=8, color='black')
         ax.set_title("Per-category centroid norms by cluster", fontsize=11, pad=10)
         plt.tight_layout()
-        _save_fig("heatmap_category_cluster_centroids.png", out_dir)
+        _save_fig("heatmap_category_cluster_centroids.png", out_dir,
+                  subdir="heatmaps/centroid")
 
         # ── 10d_raw. Raw per-category centroid norms heatmap (one per dataset) ─
         print("\n  10d_raw. Raw per-category cluster centroid heatmaps …")
@@ -59,8 +75,9 @@ def _centroid_heatmaps(az, clusters, out_dir, _datasets):
             ax.set_xticks(range(len(cats_ds)))
             ax.set_yticks(range(len(clusters)))
             ax.set_xticklabels(cats_ds, rotation=35, ha='right', fontsize=9)
-            ax.set_yticklabels([f"Cluster {cid}" for cid in sorted(clusters.keys())],
-                               fontsize=9)
+            ax.set_yticklabels(
+                [_cname_map.get(cid, f"C{cid}") for cid in sorted(clusters.keys())],
+                fontsize=9)
             for ci in range(mat_raw.shape[0]):
                 for catj in range(mat_raw.shape[1]):
                     ax.text(catj, ci, f"{mat_raw[ci, catj]:.3f}", ha='center', va='center',
@@ -68,10 +85,11 @@ def _centroid_heatmaps(az, clusters, out_dir, _datasets):
             ax.set_title("Per-category centroid norms by cluster (raw values)",
                          fontsize=11, pad=10)
             plt.tight_layout()
-            _save_fig(f"heatmap_category_cluster_centroids_raw{ds_suffix}.png", out_dir)
+            _save_fig(f"heatmap_category_cluster_centroids_raw{ds_suffix}.png", out_dir,
+                      subdir="heatmaps/centroid")
 
 
-def _category_clustering_heatmaps(az, category_clusters, out_dir):
+def _category_clustering_heatmaps(az, category_clusters, out_dir, cluster_name_map=None):
     # ── 10e. Per-category cluster membership heatmaps ─────────────────────────
     if az.has_categories and category_clusters:
         print("\n  10e. Per-category cluster membership heatmaps …")
@@ -122,6 +140,7 @@ def _category_clustering_heatmaps(az, category_clusters, out_dir):
             ax.set_yticks(range(n_ent_cat))
             ax.set_yticklabels(valid_entities, fontsize=ent_fs_c)
 
+            _cname_map = cluster_name_map or {}
             palette = _CATEGORY_COLOR_PALETTE
             for start, end, cid in cluster_boundaries_cat:
                 # Adjust boundaries to only count valid entities
@@ -132,8 +151,9 @@ def _category_clustering_heatmaps(az, category_clusters, out_dir):
                     ax.axhline(valid_start - 0.5, color=color, linewidth=1.5,
                                linestyle='--', alpha=0.8)
                 mid_y = (valid_start + valid_end - 1) / 2.0
+                clabel = _cname_map.get(cid, f"C{cid}")
                 ax.annotate(
-                    f" C{cid}",
+                    f" {clabel}",
                     xy=(n_feat_cat - 0.5, mid_y),
                     xytext=(n_feat_cat + 0.1, mid_y),
                     fontsize=max(6, feat_fs_c),
@@ -150,4 +170,5 @@ def _category_clustering_heatmaps(az, category_clusters, out_dir):
                 fontsize=10, pad=12
             )
             plt.tight_layout()
-            _save_fig(f"heatmap_cluster_membership_{safe_cat}.png", out_dir)
+            _save_fig(f"heatmap_cluster_membership_{safe_cat}.png", out_dir,
+                      subdir="heatmaps/category")

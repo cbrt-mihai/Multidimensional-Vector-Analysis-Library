@@ -72,7 +72,7 @@ from analysis_sections.similarity_clusters import (
 from analysis_sections.subclusters import _print_subcluster_hierarchy
 from analysis_sections.patterns import _print_cross_category_patterns, _print_feature_importance
 from analysis_sections.heatmaps import _generate_heatmaps
-from analysis_sections.dendrograms import _generate_dendrograms
+from analysis_sections.dendrograms import _generate_dendrograms, _generate_rule_based_dendrograms
 from analysis_sections.explanations import _generate_explanations
 from analysis_sections.rule_classification import _build_rule_subcluster_tree, _run_rule_classification
 from analysis_sections.radar_charts import _generate_radar_charts
@@ -422,21 +422,52 @@ def run_comprehensive_analysis(
         # ── Section 10: Heatmaps ─────────────────────────────────────────────
         if _sec_on(10):
             _generate_heatmaps(az, plot_clusters, category_clusters=category_clusters,
-                               out_dir=out_dir, datasets=[az])
+                               out_dir=out_dir, datasets=[az],
+                               subcluster_tree=subcluster_tree)
 
         # ── Section 11: Dendrograms ───────────────────────────────────────────
         # Build a results dict that carries the right cluster naming for the dendrogram.
         # When rule-based clusters are available, patch the full_clusters key so the
         # Dendrogram helper uses the archetype names for colouring.
+        # IMPORTANT: n_clusters passed here controls how many flat clusters the
+        # dendrogram tree is cut into for colouring AND for the flat-colour overlay.
+        # We must use len(plot_clusters) so that the dendrogram cut, the heatmaps,
+        # and the radar charts all slice the data at the same number of groups.
+        # Previously this was always `n_clusters` (e.g. 3), which caused the
+        # dendrogram to be coloured with a 3-group cut while heatmaps/radar charts
+        # used the (possibly much larger) set of rule-based archetypes.
         if _sec_on(11):
             dendro_results = dict(results)
             dendro_results['full_clusters'] = plot_clusters
+            # Derive the effective cluster count for the dendrogram:
+            #   - Rule mode active  → use the number of rule archetypes so the
+            #     dendrogram colouring matches heatmaps and radar charts exactly.
+            #   - Statistical mode  → use the caller-supplied n_clusters as before.
+            dendro_n_clusters = len(plot_clusters) if rule_int_clusters is not None else n_clusters
             _generate_dendrograms(az, dendro_results,
-                                  n_clusters=len(plot_clusters),
+                                  n_clusters=dendro_n_clusters,
                                   dendrogram_title=dendrogram_title,
                                   dendrogram_save_name=dendrogram_save_name,
                                   short_label_max=dendrogram_short_label_max,
                                   out_dir=out_dir)
+
+        # ── Section 11b: Rule-based dendrograms (optional) ────────────────────
+        # Only generated when rule classification is active.  Each archetype gets
+        # its own dendrogram built from its members alone, plus a full-dataset
+        # overview coloured by rule archetype.  Output goes to
+        # dendrograms_rule_based/ so it never overwrites the statistical set.
+        if _sec_on(11) and rule_int_clusters is not None:
+            _generate_rule_based_dendrograms(
+                az=az,
+                rule_int_clusters=rule_int_clusters,
+                rule_id_to_name=rule_id_to_name or {},
+                base_results=results,
+                dendrogram_title=dendrogram_title,
+                dendrogram_save_name=dendrogram_save_name,
+                short_label_max=dendrogram_short_label_max,
+                out_dir=out_dir,
+                metric=metric,
+            )
 
         # ── Section 12: Auto-generated explanations ───────────────────────────
         if _sec_on(12):
