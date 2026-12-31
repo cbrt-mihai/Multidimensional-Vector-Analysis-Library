@@ -140,6 +140,11 @@ CLASSIFICATION_CSV_NAME: str = "entity_classification.csv"
 
 # ── RuleBasedClassifier report defaults ──────────────────────────────────────
 
+# Section 16 (Bootstrap Stability): number of top co-clustering pairs to display
+# in the stability report.  Increase for a broader view of stable / unstable pairs;
+# decrease for a tighter summary.
+BOOTSTRAP_TOP_N: int = 15
+
 # Section 2 (Cluster Summary): number of member names to preview per sub-cluster row.
 # Entities beyond this count are shown as "+N more".
 REPORT_SUMMARY_PREVIEW_N: int = 8

@@ -32,7 +32,7 @@ CSV_FILE = "patch_16.24.1_champStats.csv"
 #   list          → mix any of the above freely               e.g.  ['HP', 0, (5, 7)]
 #
 # Example — grouping by stat theme:
-#   category_definitions = {
+#   CATEGORY_DEFINITIONS = {
 #       'Tankiness': ['HP', 'Armor', 'Spell Block'],
 #       'Mobility':  'Move Speed',
 #       'Offense':   ['Attack Damage', 'Attack Speed', 'Attack Range'],
@@ -122,7 +122,7 @@ category_definitions_mixed = {
     'Movement':      ['Move Speed', 4],     # 'Move Speed' and index 4 are the same → deduplicated
 }
 
-category_definitions = category_definitions_by_name_league   # ← replace with a dict or leave as None for auto-detect
+CATEGORY_DEFINITIONS = category_definitions_by_name_league   # ← replace with a dict or leave as None for auto-detect
 
 # ── 2b. Rule-based category definitions ──────────────────────────────────────
 # Optional named archetypes with column-value range rules.
@@ -231,48 +231,206 @@ rule_subclusters = {
         'Speed Scaling': {'Attack Range': (500, 574), 'Attack Speed Per Level': (3, 99)},
         'Heavy Hitter':  {'Attack Range': (500, 574), 'Attack Speed Per Level': (0, 2), 'Attack Damage': (59, 999)},
         'Utility Carry': {'Attack Range': (500, 574), 'Attack Speed Per Level': (0, 2), 'Attack Damage': (0, 58)},
-        'Wildcard': {},
+        'Marksman Wildcard': {},
     },
     'High-Regen Caster': {
         'Enchanter':     {'Attack Damage': (0, 54)},
         'Battle Caster': {'Attack Damage': (55, 999)},
-        'Wildcard': {},
+        'High-Regen Caster Wildcard': {},
     },
     'Mage': {
         'Alternate Resource': {'MP Regen': (0, 0)},
         'Short Range':        {'MP Regen': (1, 9), 'Attack Range': (350, 499)},
         'Deep Mana':          {'MP Regen': (1, 9), 'Attack Range': (500, 9999), 'MP': (450, 9999)},
         'Standard Mana':      {'MP Regen': (1, 9), 'Attack Range': (500, 9999), 'MP': (0, 449)},
-        'Wildcard': {},
+        'Mage Wildcard': {},
     },
     'Energy Melee': {
         'Sturdy':        {'Armor': (34, 999)},
         'Agile':         {'Armor': (0, 33)},
-        'Wildcard': {},
+        'Energy Melee Wildcard': {},
     },
     'Resourceless Melee': {
         'Juggernaut':    {'Armor': (35, 999)},
         'Duelist':       {'Armor': (0, 34)},
-        'Wildcard': {},
+        'Resourceless Melee Wildcard': {},
     },
     'Durable Melee': {
         'Heavy Armor':   {'Armor': (39, 999)},
         'Bruiser':       {'Armor': (36, 38), 'Attack Damage': (63, 999)},
         'Frontline':     {'Armor': (36, 38), 'Attack Damage': (0, 62)},
-        'Wildcard': {},
+        'Durable Melee Wildcard': {},
     },
     'Fighter': {
         'High Damage':   {'Attack Damage': (66, 999)},
         'Balanced':      {'Attack Damage': (62, 65)},
-        'Wildcard': {},
+        'Fighter Wildcard': {},
     },
     'Skirmisher': {
         'Fragile':       {'Armor': (0, 29)},
         'Sturdy':        {'Armor': (30, 35)},
-        'Wildcard': {},
+        'Skirmisher Wildcard': {},
     },
-    'Upper Wildcard': {'Lower Wildcard': {}},
+    'Upper Wildcard': {'Middle Wildcard': {}},
 }
+
+rule_subclusters2 = {
+    'Marksman': {
+        'Long Range': {
+            'Fast Scaling': {'Attack Speed Per Level': (3, 6)},
+            'High AD Growth': {'Attack Speed Per Level': (0, 2), 'Attack Damage Per Level': (4, 5)},
+            'High Health Growth': {'Attack Speed Per Level': (0, 2), 'Attack Damage Per Level': (0, 3), 'HP Per Level': (110, 142)},
+            'Long Range Wildcard': {},
+        },
+        'Short Range': {
+            'High Health': {'HP': (645, 810)},
+            'Mobile': {'HP': (410, 644), 'Move Speed': (340, 355)},
+            'Standard': {'HP': (410, 644), 'Move Speed': (305, 339)},
+            'Short Range Wildcard': {},
+        },
+        'Speed Scaling': {
+            'High Growth': {'Attack Speed Per Level': (4, 6)},
+            'Standard Growth': {'Attack Speed Per Level': (3, 3)},
+            'Speed Scaling Wildcard': {},
+        },
+        'Heavy Hitter': {
+            'High AD Growth': {'Attack Damage Per Level': (4, 5)},
+            'High HP Growth': {'Attack Damage Per Level': (0, 3), 'HP Per Level': (110, 142)},
+            'Heavy Hitter Wildcard': {},
+        },
+        'Utility Carry': {
+            'High Utility': {'HP Regen': (8, 10)},
+            'Mobile Utility': {'HP Regen': (0, 7), 'Move Speed': (340, 355)},
+            'Standard Utility': {'HP Regen': (0, 7), 'Move Speed': (305, 339)},
+            'Utility Carry Wildcard': {},
+        },
+        'Marksman Wildcard': {'Lower Marksman Wildcard': {}},
+    },
+
+    'High-Regen Caster': {
+        'Enchanter': {
+            'High Health': {'HP': (645, 810)},
+            'High Mana': {'HP': (410, 644), 'MP': (400, 530)},
+            'Mobile': {'HP': (410, 644), 'MP': (0, 399), 'Move Speed': (340, 355)},
+            'Enchanter Wildcard': {},
+        },
+        'Battle Caster': {
+            'High AD Growth': {'Attack Damage Per Level': (4, 5)},
+            'High HP Growth': {'Attack Damage Per Level': (0, 3), 'HP Per Level': (110, 142)},
+            'Battle Caster Wildcard': {},
+        },
+        'High-Regen Caster Wildcard': {'Lower High-Regen Caster Wildcard': {}},
+    },
+
+    'Mage': {
+        'Alternate Resource': {
+            'High HP': {'HP': (645, 810)},
+            'Mobile': {'HP': (410, 644), 'Move Speed': (340, 355)},
+            'Standard': {'HP': (410, 644), 'Move Speed': (305, 339)},
+            'Alternate Resource Wildcard': {},
+        },
+        'Short Range': {
+            'Battlemage': {'HP': (645, 810)},
+            'Mobile Mage': {'HP': (410, 644), 'Move Speed': (340, 355)},
+            'Short Range Wildcard': {},
+        },
+        'Deep Mana': {
+            'High Mana Growth': {'MP Per Level': (50, 87)},
+            'Standard Mana Growth': {'MP Per Level': (0, 49)},
+            'Deep Mana Wildcard': {},
+        },
+        'Standard Mana': {
+            'High Mana Growth': {'MP Per Level': (50, 87)},
+            'Standard Mana Growth': {'MP Per Level': (30, 49)},
+            'Low Mana Growth': {'MP Per Level': (0, 29)},
+            'Standard Mana Wildcard': {},
+        },
+        'Mage Wildcard': {},
+    },
+
+    'Energy Melee': {
+        'Sturdy': {
+            'High Health': {'HP': (645, 810)},
+            'High HP Growth': {'HP': (410, 644), 'HP Per Level': (110, 142)},
+            'Sturdy Wildcard': {},
+        },
+        'Agile': {
+            'Fast': {'Move Speed': (340, 355)},
+            'Standard': {'Move Speed': (305, 339)},
+            'Agile Wildcard': {},
+        },
+        'Energy Melee Wildcard': {},
+    },
+
+    'Resourceless Melee': {
+        'Juggernaut': {
+            'High Health': {'HP': (645, 810)},
+            'High HP Growth': {'HP': (410, 644), 'HP Per Level': (110, 142)},
+            'Juggernaut Wildcard': {},
+        },
+        'Duelist': {
+            'High AD Growth': {'Attack Damage Per Level': (4, 5)},
+            'Fast Scaling': {'Attack Damage Per Level': (0, 3), 'Attack Speed Per Level': (3, 6)},
+            'Duelist Wildcard': {},
+        },
+        'Resourceless Melee Wildcard': {},
+    },
+
+    'Durable Melee': {
+        'Heavy Armor': {
+            'High Health': {'HP': (645, 810)},
+            'High HP Growth': {'HP': (410, 644), 'HP Per Level': (110, 142)},
+            'Heavy Armor Wildcard': {},
+        },
+        'Bruiser': {
+            'High AD Growth': {'Attack Damage Per Level': (4, 5)},
+            'High HP Growth': {'Attack Damage Per Level': (0, 3), 'HP Per Level': (110, 142)},
+            'Bruiser Wildcard': {},
+        },
+        'Frontline': {
+            'High Health': {'HP': (645, 810)},
+            'High Regeneration': {'HP': (410, 644), 'HP Regen': (8, 10)},
+            'Frontline Wildcard': {},
+        },
+        'Durable Melee Wildcard': {},
+    },
+
+    'Fighter': {
+        'High Damage': {
+            'High AD Growth': {'Attack Damage Per Level': (4, 5)},
+            'High Attack Speed Growth': {'Attack Damage Per Level': (0, 3), 'Attack Speed Per Level': (3, 6)},
+            'High Damage Wildcard': {},
+        },
+        'Balanced': {
+            'High HP Growth': {'HP Per Level': (110, 142)},
+            'Fast Scaling': {'HP Per Level': (69, 109), 'Attack Speed Per Level': (3, 6)},
+            'Balanced Wildcard': {},
+        },
+        'Fighter Wildcard': {},
+    },
+
+    'Skirmisher': {
+        'Fragile': {
+            'Glass Cannon': {'Attack Damage Per Level': (4, 5)},
+            'Mobile': {'Attack Damage Per Level': (0, 3), 'Move Speed': (340, 355)},
+            'Fragile Wildcard': {},
+        },
+        'Sturdy': {
+            'High HP Growth': {'HP Per Level': (110, 142)},
+            'Fast Scaling': {'HP Per Level': (69, 109), 'Attack Speed Per Level': (3, 6)},
+            'Sturdy Wildcard': {},
+        },
+        'Skirmisher Wildcard': {},
+    },
+
+    'Upper Wildcard': {
+        'Middle Wildcard': {
+            'Lower Wildcard': {},
+        },
+    },
+}
+
+RULES = [rule_clusters, rule_subclusters, rule_subclusters2]
 
 # Match mode for rule_clusters: 'strict' or 'best'
 RULE_MATCH_MODE = 'strict'
@@ -300,7 +458,7 @@ RULE_VALUE_SPACE = 'raw'
 #                       scaling. Good for statistical / ML workflows.
 NORMALIZATION_METHOD = 'minmax_positive'
 
-# ── 4. Auto-detect settings (only used when category_definitions is None) ─────
+# ── 4. Auto-detect settings (only used when CATEGORY_DEFINITIONS is None) ─────
 # Number of categories to automatically discover from the data.
 # Increase for finer-grained groupings; decrease for broader ones.
 NUM_AUTO_CATEGORIES = None
@@ -586,10 +744,10 @@ def setup_analyzer() -> MultiDimensionalAnalyzer:
         result = az.bootstrap_cluster_stability(n_clusters=N_CLUSTERS)
         az.print_stability_report(result)
     """
-    az = MultiDimensionalAnalyzer(category_definitions)
+    az = MultiDimensionalAnalyzer(CATEGORY_DEFINITIONS)
     az.load_data_from_csv(CSV_FILE)
 
-    if category_definitions is None:
+    if CATEGORY_DEFINITIONS is None:
         az.auto_detect_categories(num_categories=NUM_AUTO_CATEGORIES)
 
     az.normalize_all_data(method=NORMALIZATION_METHOD)
@@ -664,7 +822,7 @@ def run_analysis() -> None:
     # ── Comprehensive analysis ─────────────────────────────────────────────────
     run_comprehensive_analysis(
         csv_file=CSV_FILE,
-        category_definitions=category_definitions,
+        category_definitions=CATEGORY_DEFINITIONS,
         n_clusters=N_CLUSTERS,
         subcluster_depth=DEPTH,
         metric=METRIC,
@@ -680,8 +838,7 @@ def run_analysis() -> None:
         n_pairs=N_PAIRS,
         dendrogram_short_label_max=DENDROGRAM_SHORT_LABEL_MAX,
         heatmap_entities=HEATMAP_ENTITIES,
-        rule_categories=rule_clusters,
-        rule_subclusters=rule_subclusters,
+        rules=RULES,
         rule_match_mode=RULE_MATCH_MODE,
         rule_value_space=RULE_VALUE_SPACE,
         radar_max_axes=RADAR_MAX_AXES,

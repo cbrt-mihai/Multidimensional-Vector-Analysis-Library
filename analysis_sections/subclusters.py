@@ -71,17 +71,31 @@ def _print_subcluster_hierarchy(subcluster_tree: Dict[int, Any],
 
     # ── Legend ────────────────────────────────────────────────────────────────
     _sub_banner("Cluster & Sub-Cluster Legend")
+
+    def _legend_recurse(node: Dict, label: str, indent: str) -> None:
+        """Print this node's label then recursively print all sub-cluster children."""
+        name      = node.get('name', '')
+        label_str = f"[{label}] {name}" if name else f"[{label}]"
+        print(f"{indent}{label_str}")
+        sub = node.get('subclusters', {})
+        child_ids = sorted(sub.keys())
+        for i, sid in enumerate(child_ids):
+            is_last    = (i == len(child_ids) - 1)
+            connector  = "└─ " if is_last else "├─ "
+            child_cont = "   " if is_last else "│  "
+            _legend_recurse(sub[sid], f"{label}.{sid}", indent + connector)
+            # Update continuation indent for siblings after the connector line is printed.
+            # (The connector is prepended inside the recursive call so we only need the
+            # continuation prefix for deeper levels, which is handled there.)
+
     for cid in sorted(subcluster_tree.keys()):
         node         = subcluster_tree[cid]
         cluster_name = (id_to_name or {}).get(cid, node.get('name', ''))
-        label_str    = f"[{cid}] {cluster_name}" if cluster_name else f"[{cid}]"
-        print(label_str)
-        sub = node.get('subclusters', {})
-        for sid in sorted(sub.keys()):
-            sub_node  = sub[sid]
-            sub_name  = sub_node.get('name', '')
-            sub_label = f"[{cid}.{sid}] {sub_name}" if sub_name else f"[{cid}.{sid}]"
-            print(f"  └─ {sub_label}")
+        # Inject the looked-up name so _legend_recurse can use it for the root node.
+        display_node = dict(node)
+        if cluster_name:
+            display_node['name'] = cluster_name
+        _legend_recurse(display_node, str(cid), "")
     print()
 
     def _recurse(node: Dict, label: str, indent: str) -> None:

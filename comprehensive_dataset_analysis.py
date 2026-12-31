@@ -107,6 +107,7 @@ def run_comprehensive_analysis(
     heatmap_entities:          Optional[List[str]]        = _DEFAULT_HEATMAP_ENTITIES,
     rule_categories:           Optional[Dict]             = None,
     rule_subclusters:          Optional[Dict]             = None,
+    rules:                     Optional[List[Dict]]       = None,
     rule_match_mode:           str                        = 'strict',
     rule_value_space:          str                        = 'raw',
     # ── New feature parameters ────────────────────────────────────────────────
@@ -116,6 +117,7 @@ def run_comprehensive_analysis(
     bootstrap_n_iterations:    int                        = _config.BOOTSTRAP_N_ITERATIONS,
     bootstrap_subsample_frac:  float                      = _config.BOOTSTRAP_SUBSAMPLE_FRACTION,
     bootstrap_random_seed:     Optional[int]              = None,
+    bootstrap_top_n:           int                        = _config.BOOTSTRAP_TOP_N,
     delta_csv_file_b:          Optional[str]              = None,
     delta_category_definitions: Optional[Dict]            = None,
     delta_label_a:             str                        = '',
@@ -338,6 +340,23 @@ def run_comprehensive_analysis(
         stat_clusters     = results['full_clusters']
         category_clusters = results['category_clusters']
 
+        # ── Resolve the full rule chain ───────────────────────────────────────
+        # ``rules`` (a list) takes precedence over the legacy scalar params.
+        #   rules[0] → top-level archetypes
+        #   rules[1] → first sub-level
+        #   rules[2] → second sub-level (sub-sub-clusters)
+        #   … and so on.
+        _rules_chain: Optional[List[Dict]] = None
+        if rules is not None:
+            _rules_chain = [r for r in rules if r is not None]
+            if _rules_chain:
+                rule_categories  = _rules_chain[0]
+                rule_subclusters = _rules_chain[1] if len(_rules_chain) > 1 else None
+        elif rule_categories is not None:
+            _rules_chain = [rule_categories]
+            if rule_subclusters is not None:
+                _rules_chain.append(rule_subclusters)
+
         # ── Section 13: Rule-based classification (optional) ─────────────────
         # Run rule classification BEFORE sections 5–9 so that rule-based
         # clusters replace the statistical ones throughout when active.
@@ -351,6 +370,7 @@ def run_comprehensive_analysis(
                 value_space=rule_value_space,
                 out_dir=out_dir,
                 rule_subclusters=rule_subclusters,
+                rules_chain=_rules_chain,
             )
 
         # When rule classification succeeded, use its named clusters for plots
@@ -367,8 +387,10 @@ def run_comprehensive_analysis(
         # ── Section 7: Sub-cluster hierarchy ─────────────────────────────────
         _banner("RUNNING SUB-CLUSTER ANALYSIS", char='-')
         if rule_int_clusters is not None and rule_subclusters is not None:
-            # Rule mode is active and per-cluster sub-cluster rules are provided:
-            # replace statistical sub-clustering with rule-based sub-clusters.
+            # Rule mode is active and sub-cluster rules are provided at one or more depths.
+            # Pass the full remaining chain so sub-sub-clusters (and deeper) are handled.
+            _sub_chain_for_tree = (_rules_chain[2:] if _rules_chain and len(_rules_chain) > 2
+                                   else None)
             subcluster_tree = _build_rule_subcluster_tree(
                 az=az,
                 rule_int_clusters=rule_int_clusters,
@@ -377,6 +399,7 @@ def run_comprehensive_analysis(
                 match_mode=rule_match_mode,
                 value_space=rule_value_space,
                 out_dir=out_dir,
+                remaining_rules=_sub_chain_for_tree,
             )
         else:
             subcluster_tree = az.cluster_with_subclusters(
@@ -501,7 +524,7 @@ def run_comprehensive_analysis(
                 metric=metric,
                 random_seed=bootstrap_random_seed,
             )
-            az.print_stability_report(stability_result, top_n=TOP_N_MOST)
+            az.print_stability_report(stability_result, top_n=bootstrap_top_n)
 
         # ── Section 17: Cross-CSV delta analysis ─────────────────────────────
         if _sec_on(17) and delta_csv_file_b:

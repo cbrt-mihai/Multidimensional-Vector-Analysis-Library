@@ -18,6 +18,7 @@ def _build_rule_subcluster_tree(
     match_mode:        str,
     value_space:       str,
     out_dir:           str = "",
+    remaining_rules:   Optional[List[Dict]] = None,
 ) -> Dict[int, Any]:
     """
     Build a subcluster_tree in the same format as ``az.cluster_with_subclusters()``
@@ -28,7 +29,19 @@ def _build_rule_subcluster_tree(
     ``rule_subclusters`` (keyed by the cluster's name from ``rule_id_to_name``),
     a ``RuleBasedClassifier`` is run on the members of that cluster and the
     resulting sub-cluster assignments are stored as children in the tree.
-    Clusters with no matching sub-cluster rules produce a leaf node (no children).
+
+    When ``remaining_rules`` is provided (a list of further sub-cluster dicts),
+    the function recurses into each child node using the next level of rules,
+    enabling arbitrarily deep rule-based hierarchies.
+
+    Parameters
+    ----------
+    remaining_rules : list of dict, optional
+        Additional levels of sub-cluster rules beyond ``rule_subclusters``.
+        Each element is a dict keyed by parent cluster name, mapping to that
+        parent's sub-cluster rule definitions.  The first element of the list
+        is used as the sub-sub-cluster rules for the children produced by
+        ``rule_subclusters``; subsequent elements are passed down recursively.
 
     Returns
     -------
@@ -72,20 +85,64 @@ def _build_rule_subcluster_tree(
 
                 sub_int_clusters, sub_id_to_name = clf.int_clusters_from_report(report)
 
-                # Recursively build leaf nodes (no deeper sub-clusters here)
-                for sid in sorted(sub_int_clusters.keys()):
-                    sub_members = sub_int_clusters[sid]
-                    node['subclusters'][sid] = {
-                        'name':        sub_id_to_name.get(sid, f"Sub-cluster {sid}"),
-                        'members':     list(sub_members),
-                        'subclusters': {},
-                    }
-
                 _sub_banner(
                     f"Rule Sub-Classification — '{cluster_name}' "
                     f"({len(members)} members → {len(sub_int_clusters)} sub-clusters)"
                 )
                 clf.print_report(report)
+
+                # Next level of rules (sub-sub-clusters), if any
+                next_rules_dict: Optional[Dict[str, Dict]] = None
+                deeper_rules: Optional[List[Dict]] = None
+                if remaining_rules:
+                    next_rules_dict = remaining_rules[0]
+                    deeper_rules    = remaining_rules[1:] if len(remaining_rules) > 1 else None
+
+                for sid in sorted(sub_int_clusters.keys()):
+                    sub_members  = sub_int_clusters[sid]
+                    sub_name     = sub_id_to_name.get(sid, f"Sub-cluster {sid}")
+
+                    child_node: Dict[str, Any] = {
+                        'name':        sub_name,
+                        'members':     list(sub_members),
+                        'subclusters': {},
+                    }
+
+                    # Recurse into the next rule level if one is defined for this sub-cluster
+                    if next_rules_dict is not None:
+                        # next_rules_dict is keyed by parent-cluster name; look up
+                        # this sub-cluster's children using the sub-cluster name.
+                        sub_sub_rules_for_name = next_rules_dict.get(cluster_name, {})
+                        if isinstance(sub_sub_rules_for_name, dict) and sub_name in sub_sub_rules_for_name:
+                            # sub_sub_rules_for_name[sub_name] is the dict of
+                            # grandchild archetypes for this specific sub-cluster.
+                            grandchild_rules = {sub_name: sub_sub_rules_for_name[sub_name]}
+                        else:
+                            grandchild_rules = None
+
+                        if grandchild_rules and sub_members:
+                            deeper_tree = _build_rule_subcluster_tree(
+                                az=az,
+                                rule_int_clusters={sid: sub_members},
+                                rule_id_to_name={sid: sub_name},
+                                rule_subclusters=grandchild_rules,
+                                match_mode=match_mode,
+                                value_space=value_space,
+                                out_dir=out_dir,
+                                remaining_rules=(
+                                    [
+                                        {
+                                            sub_name: deeper_rules[0].get(cluster_name, {}).get(sub_name, {})
+                                            for sub_name in grandchild_rules
+                                        }
+                                    ] + deeper_rules[1:]
+                                    if deeper_rules
+                                    else None
+                                ),
+                            )
+                            child_node['subclusters'] = deeper_tree.get(sid, {}).get('subclusters', {})
+
+                    node['subclusters'][sid] = child_node
 
             except Exception as exc:
                 print(f"\n  ⚠ Rule sub-classification failed for '{cluster_name}': {exc}")
@@ -97,11 +154,136 @@ def _build_rule_subcluster_tree(
     return tree
 
 
+def _build_rule_subcluster_tree_from_chain(
+    az:          'MultiDimensionalAnalyzer',
+    rules_chain: List[Dict],
+    match_mode:  str,
+    value_space: str,
+    out_dir:     str = "",
+) -> Dict[int, Any]:
+    """
+    Entry-point for building the full subcluster_tree when an arbitrary-depth
+    ``RULES`` list is supplied.
+
+    Parameters
+    ----------
+    az          : fully loaded and normalised analyzer instance.
+    rules_chain : list of rule dicts, e.g. ``[rule_clusters, rule_subclusters,
+                  rule_subclusters2, …]``.  The first element classifies entities
+                  into top-level clusters; each subsequent element provides the
+                  sub-cluster rules for the previous level.
+    match_mode  : ``'strict'`` or ``'best'``.
+    value_space : ``'raw'`` or ``'normalized'``.
+    out_dir     : output directory for per-cluster CSV exports.
+
+    Returns
+    -------
+    tree : Dict[int, Any]
+        Same structure as ``az.cluster_with_subclusters()``.
+    """
+    if not rules_chain:
+        return {}
+
+    top_rules = rules_chain[0]
+    remaining = rules_chain[1:]
+
+    clf = RuleBasedClassifier(
+        subcluster_rules=top_rules,
+        match_mode=match_mode,
+        value_space=value_space,
+    )
+    report = clf.fit(az)
+    int_clusters, id_to_name = clf.int_clusters_from_report(report)
+
+    if not remaining:
+        tree: Dict[int, Any] = {}
+        for cid, members in int_clusters.items():
+            tree[cid] = {'members': list(members), 'subclusters': {}}
+        return tree
+
+    sub_rules_dict = remaining[0]
+    deeper_chain   = remaining[1:]
+
+    return _build_rule_subcluster_tree(
+        az=az,
+        rule_int_clusters=int_clusters,
+        rule_id_to_name=id_to_name,
+        rule_subclusters=sub_rules_dict,
+        match_mode=match_mode,
+        value_space=value_space,
+        out_dir=out_dir,
+        remaining_rules=deeper_chain if deeper_chain else None,
+    )
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 13 — RULE-BASED CLASSIFICATION
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # ─── internal helpers for Section 13 extended output ────────────────────────
+
+def _is_rule_spec(value: Any) -> bool:
+    """
+    Return True if *value* looks like a single rule spec (not a sub-cluster dict).
+
+    A rule spec is one of:
+      (min, max)                              — plain range tuple
+      ('MUST'/'OPTIONAL', (min, max))         — typed tuple
+      {'range': (min, max), ...}              — dict with 'range' key
+    A sub-cluster dict maps string names → rule dicts (or further sub-cluster dicts).
+    """
+    if isinstance(value, (tuple, list)) and len(value) == 2:
+        return True   # (min, max) or ('MUST'/'OPTIONAL', (...))
+    if isinstance(value, dict) and 'range' in value:
+        return True   # explicit dict form
+    return False
+
+
+def _print_sc_rules_block(
+    sc_rules: Dict[str, Any],
+    indent:   str = "  ",
+) -> None:
+    """
+    Recursively print a sub-cluster rule block.
+
+    Handles two cases:
+      - Flat rule dict  : ``{col_name: spec, ...}``
+        Prints each column rule on one line, e.g. ``[MUST    ] HP  in [600, 999]``
+      - Nested sub-cluster dict : ``{sc_name: {col: spec, ...}, ...}``
+        Recurses for each sub-cluster, printing its name as a header first.
+    """
+    if not sc_rules:
+        return
+
+    # Determine whether the first value looks like a rule spec or a sub-cluster dict.
+    first_val = next(iter(sc_rules.values()))
+    if _is_rule_spec(first_val) or (isinstance(first_val, dict) and 'range' in first_val):
+        # Flat rule dict — print each column rule directly.
+        for col, spec in sc_rules.items():
+            try:
+                if isinstance(spec, dict) and 'range' in spec:
+                    rng   = spec['range']
+                    rtype = str(spec.get('type', 'MUST')).upper()
+                elif (isinstance(spec, (tuple, list)) and len(spec) == 2
+                      and isinstance(spec[0], str)):
+                    rtype = spec[0].upper()
+                    rng   = spec[1]
+                else:
+                    rng   = spec
+                    rtype = 'MUST'
+                lo, hi = float(rng[0]), float(rng[1])
+                print(f"{indent}  [{rtype:<8}] {col:<30} in [{lo:>10.3f}, {hi:>10.3f}]")
+            except Exception:
+                print(f"{indent}  [????????] {col:<30} (unparseable rule spec)")
+    else:
+        # Nested sub-cluster dict — each key is a sub-cluster name.
+        for sub_name, sub_rules in sc_rules.items():
+            if not sub_rules:
+                print(f"{indent}  {sub_name}  <- FALLBACK: (no rules -- catch-all)")
+            else:
+                print(f"{indent}  {sub_name}:")
+                _print_sc_rules_block(sub_rules, indent=indent + "  ")
+
 
 def _print_threshold_analysis(
     rule_dict: Dict[str, Any],
@@ -186,43 +368,50 @@ def _run_rule_classification(
     value_space:      str,
     out_dir:          str                   = "",
     rule_subclusters: Optional[Dict]        = None,
-) -> Optional[Dict[int, List[str]]]:
+    rules_chain:      Optional[List[Dict]]  = None,
+) -> Tuple[Optional[Dict[int, List[str]]], Optional[Dict[int, str]]]:
     """
     Run rule-based archetype classification (Section 13).
 
     Instantiates a RuleBasedClassifier, runs it against *az*, prints the full
     report, exports a CSV, and returns integer-keyed clusters compatible with
-    the pipeline's ``Dict[int, List[str]]`` format.  Returns ``None`` on error.
+    the pipeline's ``Dict[int, List[str]]`` format.  Returns ``(None, None)``
+    on error.
 
-    Extended output (rule-based mode):
-      • Per-entity table showing both Cluster and Sub-cluster assignments.
-      • Threshold analysis for every archetype (cluster) rule set.
-      • Threshold analysis for every sub-cluster rule set within each archetype.
+    When ``rules_chain`` is supplied it takes full precedence: the first element
+    is the top-level archetype dict and each subsequent element is a sub-level
+    rule dict, enabling arbitrarily deep sub-sub-cluster hierarchies.  The
+    output sections (13.A–E) are repeated for every depth present in the chain.
 
     Parameters
     ----------
     az : MultiDimensionalAnalyzer
-        Fully loaded and normalised analyzer instance.
     rule_categories : dict
-        Archetype definition dict (see RuleBasedClassifier for format).
+        Top-level archetype dict.  Ignored when ``rules_chain`` is provided.
     match_mode : str
         ``'strict'`` or ``'best'``.
     value_space : str
         ``'raw'`` or ``'normalized'``.
     out_dir : str
-        Output directory for the exported CSV file.
     rule_subclusters : dict or None
-        Optional sub-cluster rule definitions (same structure as in main.py).
-        When provided, the extended output includes per-entity sub-cluster
-        assignments and threshold analysis for every sub-cluster rule set.
+        First sub-level dict.  Ignored when ``rules_chain`` is provided.
+    rules_chain : list of dict or None
+        Full ordered chain ``[top_level, sub_level, sub_sub_level, …]``.
+        When supplied, overrides ``rule_categories`` and ``rule_subclusters``.
 
     Returns
     -------
     int_clusters : dict  ``{cluster_id (int): [entity_name, ...]}``
-        1-based integer clusters matching the pipeline format, or ``None`` on failure.
-    id_to_name : dict ``{cluster_id (int): archetype_name}``
-        Maps integer cluster IDs back to archetype name strings, or ``None`` on failure.
+    id_to_name   : dict  ``{cluster_id (int): archetype_name}``
     """
+    # ── Resolve effective top-level rules and sub-chain ───────────────────────
+    if rules_chain:
+        _top_rules   = rules_chain[0]
+        _sub_chain   = rules_chain[1:]
+    else:
+        _top_rules   = rule_categories
+        _sub_chain   = [rule_subclusters] if rule_subclusters else []
+
     _banner("SECTION 13 — RULE-BASED ARCHETYPE CLASSIFICATION")
     print(_wrap(
         "This section classifies every entity into a named archetype (Cluster) using "
@@ -232,11 +421,12 @@ def _run_rule_classification(
         "satisfy no archetype's rules are placed in the designated fallback archetype "
         "(the one defined with an empty rule dict ``{}``)."
     ))
-    if rule_subclusters:
+    if _sub_chain:
+        depth_word = "sub-level" if len(_sub_chain) == 1 else f"{len(_sub_chain)}-level sub-hierarchy"
         print(_wrap(
-            "Sub-cluster rules are also defined: within each top-level archetype cluster, "
-            "entities are further classified into named sub-clusters using a second round "
-            "of rule-based classification."
+            f"Sub-cluster rules are also defined ({depth_word}): within each top-level "
+            "archetype cluster, entities are further classified into named sub-clusters "
+            "using additional rounds of rule-based classification."
         ))
     print(_wrap(
         f"  Match mode  : {match_mode.upper()}  "
@@ -248,62 +438,56 @@ def _run_rule_classification(
     ))
     print()
 
+    class _FilteredAZ:
+        def __init__(self, full_az, member_set):
+            self.headers         = full_az.headers
+            self.data            = {k: full_az.data[k]            for k in member_set if k in full_az.data}
+            self.normalized_data = {k: full_az.normalized_data[k] for k in member_set if k in full_az.normalized_data}
+
     try:
+        # ── Top-level classification ──────────────────────────────────────────
         clf = RuleBasedClassifier(
-            subcluster_rules=rule_categories,
+            subcluster_rules=_top_rules,
             match_mode=match_mode,
             value_space=value_space,
         )
         report = clf.fit(az)
         clf.print_report(report)
 
-        # Export CSV
         csv_path = clf.export_csv(report, 'rule_classification.csv', out_dir=out_dir)
-
-        # Convert to pipeline-compatible int clusters
         int_clusters, id_to_name = clf.int_clusters_from_report(report)
+        named_clusters = clf.clusters_from_report(report)   # {arch_name: [members]}
 
-        # ── Sub-cluster definitions overview ─────────────────────────────────
-        if rule_subclusters:
-            _sub_banner("13.E — Sub-Cluster Definitions Overview")
+        # ── Sub-cluster definitions overview (13.E) ───────────────────────────
+        if _sub_chain:
+            _sub_banner("13.E — Sub-Cluster Definitions Overview (all depths)")
             print(_wrap(
-                "The following are all named sub-cluster rule definitions, grouped by their "
-                "parent top-level cluster.  Each sub-cluster lists its MUST and OPTIONAL "
-                "range rules.  An empty rule dict marks the fallback catch-all sub-cluster."
+                "All named sub-cluster rule definitions at every depth, grouped by parent "
+                "cluster.  An empty rule dict marks the fallback catch-all."
             ))
             print()
-            for cluster_name, sub_rules_for_cluster in rule_subclusters.items():
-                if not sub_rules_for_cluster:
+            for depth_idx, sub_rules_at_depth in enumerate(_sub_chain):
+                if not sub_rules_at_depth:
                     continue
-                print(f"  {'─' * 80}")
-                print(f"  Cluster: {cluster_name}")
-                print(f"  {'─' * 80}")
-                for sc_name, sc_rules in sub_rules_for_cluster.items():
-                    if not sc_rules:
-                        print(f"  {sc_name}  <- FALLBACK: (no rules -- catch-all)")
-                    else:
-                        print(f"  {sc_name}:")
-                        for col, spec in sc_rules.items():
-                            # Parse the rule spec to extract range and type
-                            try:
-                                if isinstance(spec, dict):
-                                    rng   = spec['range']
-                                    rtype = str(spec.get('type', 'MUST')).upper()
-                                elif (isinstance(spec, (tuple, list)) and len(spec) == 2
-                                      and isinstance(spec[0], str)):
-                                    rtype = spec[0].upper()
-                                    rng   = spec[1]
-                                else:
-                                    rng   = spec
-                                    rtype = 'MUST'
-                                lo, hi = float(rng[0]), float(rng[1])
-                                print(f"    [{rtype:<8}] {col:<30} in [{lo:>10.3f}, {hi:>10.3f}]")
-                            except Exception:
-                                print(f"    [????????] {col:<30} (unparseable rule spec)")
+                depth_label = f"Depth {depth_idx + 1}"
+                print(f"  {'═' * 80}")
+                print(f"  {depth_label}")
+                print(f"  {'═' * 80}")
+                for cluster_name, sub_rules_for_cluster in sub_rules_at_depth.items():
+                    if not sub_rules_for_cluster:
+                        continue
+                    print(f"  {'─' * 80}")
+                    print(f"  {'Archetype' if depth_idx == 0 else 'Sub-cluster'}: {cluster_name}")
+                    print(f"  {'─' * 80}")
+                    for sc_name, sc_rules in sub_rules_for_cluster.items():
+                        if not sc_rules:
+                            print(f"  {sc_name}  <- FALLBACK: (no rules -- catch-all)")
+                        else:
+                            print(f"  {sc_name}:")
+                            _print_sc_rules_block(sc_rules, indent="  ")
                 print()
 
-        # Print a compact summary banner
-        named_clusters = clf.clusters_from_report(report)
+        # ── Summary banner ────────────────────────────────────────────────────
         _sub_banner("Rule Classification Summary — Named Clusters")
         total_classified = sum(len(m) for m in named_clusters.values())
         print(f"  {'Archetype':<26} {'Count':>7}  {'%':>7}  Members (first 8)")
@@ -317,86 +501,161 @@ def _run_rule_classification(
         print(f"\n  ✓ Rule classification CSV → {csv_path}")
         print()
 
-        # ── Run sub-cluster classification within each archetype ──────────────
-        sub_assignments: Dict[str, str] = {}   # entity → sub-cluster name (all archetypes)
-        sub_reports: Dict[str, Any] = {}        # archetype_name → sub-clf report
+        # ── Multi-level sub-classification (13.A) ────────────────────────────
+        # level_named[i]       : {parent_name: {sc_name: [members]}}  at depth i+1
+        # level_assignments[i] : {entity: sc_name}                    at depth i+1
+        # level_reports[i]     : {parent_name: report}                at depth i+1
+        level_named:       List[Dict[str, Any]]       = []
+        level_assignments: List[Dict[str, str]]       = []
+        level_reports:     List[Dict[str, Any]]       = []
 
-        if rule_subclusters:
-            _sub_banner("13.A — Sub-Cluster Classification per Archetype")
-            print(_wrap(
-                "Within each top-level archetype cluster a second round of rule-based "
-                "classification assigns each entity to a named sub-cluster.  The same "
-                f"{match_mode.upper()} match mode and {value_space} value space apply."
-            ))
-            print()
+        if _sub_chain:
+            # current_named_map starts as {arch_name: [members]} (the top level)
+            current_named_map: Dict[str, List[str]] = dict(named_clusters)
+            # Maps each sub-cluster name to its grandparent (top-level archetype or
+            # depth-(n-1) sub-cluster name) so deeper lookups can navigate nested rule dicts.
+            # At depth 0: not needed (direct lookup in sub_rules_at_depth).
+            # At depth 1+: child_to_grandparent[child_name] = parent_name
+            child_to_grandparent: Dict[str, str] = {}
 
-            for arch_name, arch_members in named_clusters.items():
-                sub_rules_for_arch = rule_subclusters.get(arch_name)
-                if not sub_rules_for_arch or not arch_members:
-                    # No sub-cluster rules defined for this archetype — skip
-                    for m in arch_members:
-                        sub_assignments[m] = "—"
-                    continue
+            for depth_idx, sub_rules_at_depth in enumerate(_sub_chain):
+                if not sub_rules_at_depth:
+                    level_named.append({})
+                    level_assignments.append({})
+                    level_reports.append({})
+                    break
 
-                try:
-                    sub_clf = RuleBasedClassifier(
-                        subcluster_rules=sub_rules_for_arch,
-                        cluster_name=arch_name,
-                        match_mode=match_mode,
-                        value_space=value_space,
-                    )
+                parent_label = "Archetype" if depth_idx == 0 else f"depth-{depth_idx} sub-cluster"
+                _sub_banner(
+                    f"13.A.{depth_idx + 1} — Sub-Cluster Classification "
+                    f"(depth {depth_idx + 1}) per {parent_label}"
+                )
+                print(_wrap(
+                    f"Within each {parent_label} a further round of rule-based "
+                    f"classification assigns each entity to a named sub-cluster at "
+                    f"depth {depth_idx + 1}.  The same {match_mode.upper()} match mode "
+                    f"and {value_space} value space apply."
+                ))
+                print()
 
-                    class _FilteredAZ:
-                        def __init__(self, full_az, member_set):
-                            self.headers         = full_az.headers
-                            self.data            = {k: full_az.data[k]            for k in member_set if k in full_az.data}
-                            self.normalized_data = {k: full_az.normalized_data[k] for k in member_set if k in full_az.normalized_data}
+                named_at_depth:  Dict[str, Any] = {}   # {parent_name: {sc_name: [members]}}
+                asgn_at_depth:   Dict[str, str]  = {}   # {entity: sc_name}
+                reports_at_depth: Dict[str, Any] = {}   # {parent_name: report}
 
-                    proxy      = _FilteredAZ(az, set(arch_members))
-                    sub_report = sub_clf.fit(proxy)
-                    sub_reports[arch_name] = sub_report
+                for parent_name, parent_members in current_named_map.items():
+                    # At depth 0 the keys of sub_rules_at_depth are archetype names,
+                    # so a direct lookup works.  At depth 1+ the keys are still the
+                    # top-level archetype names (e.g. rule_subclusters2 is keyed by
+                    # archetype name), so we must navigate via the grandparent.
+                    if depth_idx == 0:
+                        sub_rules_for = sub_rules_at_depth.get(parent_name)
+                    else:
+                        grandparent = child_to_grandparent.get(parent_name, parent_name)
+                        sub_rules_for = sub_rules_at_depth.get(grandparent, {}).get(parent_name)
 
-                    for entity, sc_name in sub_report['assignments'].items():
-                        sub_assignments[entity] = sc_name
+                    if not sub_rules_for or not parent_members:
+                        for m in parent_members:
+                            asgn_at_depth[m] = "—"
+                        continue
 
-                    print(f"  Archetype '{arch_name}'  →  "
-                          f"{len(sub_report['assignments'])} entities classified into "
-                          f"{len(set(sub_report['assignments'].values()))} sub-clusters")
-                    sub_named = sub_clf.clusters_from_report(sub_report)
-                    for sc_name, sc_members in sub_named.items():
-                        fb_tag = "  [fallback]" if sc_name in sub_report['fallback_subclusters'] else ""
-                        print(f"    {sc_name:<28} {len(sc_members):>5} members{fb_tag}")
-                    print()
+                    try:
+                        sub_clf = RuleBasedClassifier(
+                            subcluster_rules=sub_rules_for,
+                            cluster_name=parent_name,
+                            match_mode=match_mode,
+                            value_space=value_space,
+                        )
+                        proxy      = _FilteredAZ(az, set(parent_members))
+                        sub_report = sub_clf.fit(proxy)
+                        reports_at_depth[parent_name] = sub_report
 
-                except Exception as sub_exc:
-                    print(f"\n  ⚠ Sub-cluster classification failed for '{arch_name}': {sub_exc}")
-                    import traceback
-                    traceback.print_exc()
-                    for m in arch_members:
-                        sub_assignments[m] = "—"
+                        for entity, sc_name in sub_report['assignments'].items():
+                            asgn_at_depth[entity] = sc_name
 
-        # ── Per-entity Cluster + Sub-cluster table ────────────────────────────
+                        sub_named = sub_clf.clusters_from_report(sub_report)
+                        named_at_depth[parent_name] = sub_named
+
+                        print(f"  '{parent_name}'  →  "
+                              f"{len(sub_report['assignments'])} entities → "
+                              f"{len(set(sub_report['assignments'].values()))} sub-clusters")
+                        for sc_name, sc_members in sub_named.items():
+                            fb_tag = "  [fallback]" if sc_name in sub_report['fallback_subclusters'] else ""
+                            print(f"    {sc_name:<28} {len(sc_members):>5} members{fb_tag}")
+                        print()
+
+                    except Exception as sub_exc:
+                        print(f"\n  ⚠ Sub-classification (depth {depth_idx + 1}) failed "
+                              f"for '{parent_name}': {sub_exc}")
+                        import traceback
+                        traceback.print_exc()
+                        for m in parent_members:
+                            asgn_at_depth[m] = "—"
+
+                level_named.append(named_at_depth)
+                level_assignments.append(asgn_at_depth)
+                level_reports.append(reports_at_depth)
+
+                # Prepare current_named_map for the next depth:
+                # flatten {parent: {sc_name: [members]}} → {sc_name: [members]}
+                # Also record child → parent so deeper lookups can navigate
+                # the nested rule-dict structure (e.g. rule_subclusters2 is keyed
+                # by archetype name, then by depth-1 sub-cluster name).
+                next_map: Dict[str, List[str]] = {}
+                next_child_to_grandparent: Dict[str, str] = {}
+                for _p, sc_dict in named_at_depth.items():
+                    for sc_n, sc_m in sc_dict.items():
+                        if sc_m:
+                            next_map[sc_n] = sc_m
+                            # The grandparent of sc_n is _p.  But if _p itself
+                            # has a grandparent (from a previous depth), we want
+                            # the *top-level* archetype so that the lookup into
+                            # e.g. rule_subclusters2[archetype][sub_cluster] works.
+                            # Walk up: use child_to_grandparent[_p] if available,
+                            # otherwise _p is already the top-level key.
+                            top_level_key = child_to_grandparent.get(_p, _p)
+                            next_child_to_grandparent[sc_n] = top_level_key
+                child_to_grandparent = next_child_to_grandparent
+                current_named_map = next_map
+                if not current_named_map:
+                    break
+
+        # ── Per-entity assignments table (13.B) ───────────────────────────────
         _sub_banner("13.B — Per-Entity Cluster and Sub-Cluster Assignments")
         print(_wrap(
-            "The table below lists every entity with its assigned top-level Cluster "
-            "(archetype) and, where sub-cluster rules are defined, its Sub-Cluster."
+            "Every entity with its top-level Cluster and all sub-cluster levels."
         ))
         print()
         assignments_top = report['assignments']
         all_entities    = sorted(assignments_top.keys())
+        col_w = max((len(e) for e in all_entities), default=20)
+        col_w = max(col_w, 20)
 
-        has_sub = bool(rule_subclusters)
-        col_w   = max((len(e) for e in all_entities), default=20)
-        col_w   = max(col_w, 20)
-
-        if has_sub:
-            print(f"  {'Entity':<{col_w}} {'Cluster':<26} {'Sub-Cluster':<30} {'FB?':>5}")
-            print(f"  {'─' * col_w} {'─' * 26} {'─' * 30} {'─' * 5}")
+        n_sub_levels = len(level_assignments)
+        if n_sub_levels > 0:
+            sub_col_labels = []
+            for i in range(n_sub_levels):
+                if i == 0:
+                    sub_col_labels.append("Sub-Cluster")
+                else:
+                    sub_col_labels.append("Sub-" * (i + 1) + "Cluster")
+            header_str = f"  {'Entity':<{col_w}} {'Cluster':<26}"
+            for lbl in sub_col_labels:
+                header_str += f" {lbl:<30}"
+            header_str += f" {'FB?':>5}"
+            sep_str = f"  {'─' * col_w} {'─' * 26}"
+            for _ in sub_col_labels:
+                sep_str += f" {'─' * 30}"
+            sep_str += f" {'─' * 5}"
+            print(header_str)
+            print(sep_str)
             for entity in all_entities:
                 cluster_lbl = assignments_top.get(entity, "—")
-                sub_lbl     = sub_assignments.get(entity, "—")
                 fb_top      = "✓" if cluster_lbl in report['fallback_subclusters'] else ""
-                print(f"  {entity:<{col_w}} {cluster_lbl:<26} {sub_lbl:<30} {fb_top:>5}")
+                row = f"  {entity:<{col_w}} {cluster_lbl:<26}"
+                for la in level_assignments:
+                    row += f" {la.get(entity, '—'):<30}"
+                row += f" {fb_top:>5}"
+                print(row)
         else:
             print(f"  {'Entity':<{col_w}} {'Cluster':<26} {'FB?':>5}")
             print(f"  {'─' * col_w} {'─' * 26} {'─' * 5}")
@@ -406,19 +665,17 @@ def _run_rule_classification(
                 print(f"  {entity:<{col_w}} {cluster_lbl:<26} {fb_top:>5}")
         print()
 
-        # ── Threshold analysis — top-level archetypes ─────────────────────────
+        # ── Threshold analysis — top-level archetypes (13.C) ─────────────────
         _sub_banner("13.C — Threshold Analysis — Top-Level Archetype Rules")
         print(_wrap(
             "For each archetype the table shows each rule column's defined threshold "
             "range (Lo / Hi) and the actual observed statistics (Min / Mean / Max) "
             "across the entities assigned to that archetype.  Pass / Fail counts show "
-            "how many members satisfy the rule.  A large Fail count with a threshold "
-            "range that misses the Mean suggests the threshold may need adjustment."
+            "how many members satisfy the rule."
         ))
         print()
-
         for arch_name, arch_members in named_clusters.items():
-            arch_rules = rule_categories.get(arch_name, {})
+            arch_rules = _top_rules.get(arch_name, {})
             fb_tag     = "  [fallback]" if arch_name in report['fallback_subclusters'] else ""
             print(f"  ══ Archetype '{arch_name}'{fb_tag}  "
                   f"({len(arch_members)} member{'s' if len(arch_members) != 1 else ''}) ══")
@@ -428,42 +685,70 @@ def _run_rule_classification(
             if not arch_members:
                 print("  (no members assigned)\n")
                 continue
-            _print_threshold_analysis(
-                arch_rules, arch_name, az, arch_members, value_space, indent="  "
-            )
+            _print_threshold_analysis(arch_rules, arch_name, az, arch_members, value_space, indent="  ")
 
-        # ── Threshold analysis — sub-cluster rules ────────────────────────────
-        if rule_subclusters and sub_reports:
-            _sub_banner("13.D — Threshold Analysis — Sub-Cluster Rules")
+        # ── Threshold analysis — sub-cluster rules at every depth (13.D) ──────
+        for depth_idx, sub_rules_at_depth in enumerate(_sub_chain):
+            if not sub_rules_at_depth:
+                continue
+
+            reports_at_depth = level_reports[depth_idx] if depth_idx < len(level_reports) else {}
+            named_at_depth   = level_named[depth_idx]   if depth_idx < len(level_named)   else {}
+
+            if not reports_at_depth and not named_at_depth:
+                continue
+
+            _sub_banner(
+                f"13.D.{depth_idx + 1} — Threshold Analysis — "
+                f"Sub-Cluster Rules (depth {depth_idx + 1})"
+            )
             print(_wrap(
-                "For each defined sub-cluster within every archetype, the threshold "
-                "analysis shows how the rule ranges compare to the actual values of the "
-                "members assigned to that sub-cluster.  Columns are the same as 13.C."
+                f"For each sub-cluster at depth {depth_idx + 1}, the threshold analysis "
+                "shows how the rule ranges compare to the actual values of the members "
+                "assigned to that sub-cluster.  Columns are the same as 13.C."
             ))
             print()
 
-            for arch_name, arch_members in named_clusters.items():
-                sub_rules_for_arch = rule_subclusters.get(arch_name)
-                if not sub_rules_for_arch:
+            # Determine which parent-level named map to iterate over
+            # Also build a grandparent lookup for depth 1+ (same logic as in 13.A).
+            _d_child_to_gp: Dict[str, str] = {}
+            if depth_idx == 0:
+                parent_named_iter = named_clusters          # {arch_name: [members]}
+            else:
+                # Flatten level_named[depth_idx - 1]: {parent: {sc: [m]}} → {sc: [m]}
+                parent_named_iter = {}
+                for _p, sc_dict in level_named[depth_idx - 1].items():
+                    for sc_n, sc_m in sc_dict.items():
+                        parent_named_iter[sc_n] = sc_m
+                        # Walk up to find the top-level key the same way as 13.A
+                        if depth_idx >= 2 and depth_idx - 1 < len(level_named):
+                            prev_flat: Dict[str, str] = {}
+                            for _pp, _scd in level_named[depth_idx - 2].items():
+                                for _sn in _scd:
+                                    prev_flat[_sn] = _pp
+                            _d_child_to_gp[sc_n] = prev_flat.get(_p, _p)
+                        else:
+                            _d_child_to_gp[sc_n] = _p
+
+            for parent_name, parent_members in parent_named_iter.items():
+                if depth_idx == 0:
+                    sub_rules_for = sub_rules_at_depth.get(parent_name)
+                else:
+                    grandparent = _d_child_to_gp.get(parent_name, parent_name)
+                    sub_rules_for = sub_rules_at_depth.get(grandparent, {}).get(parent_name)
+                if not sub_rules_for:
                     continue
 
-                sub_report = sub_reports.get(arch_name)
-                if sub_report is None:
-                    continue
+                sub_named_here   = named_at_depth.get(parent_name, {})
+                report_here      = reports_at_depth.get(parent_name)
 
-                sub_clf_named = {}
-                # Reconstruct named sub-clusters from report
-                for entity, sc_name in sub_report['assignments'].items():
-                    sub_clf_named.setdefault(sc_name, []).append(entity)
+                print(f"  ══ '{parent_name}'  "
+                      f"({len(parent_members)} member{'s' if len(parent_members) != 1 else ''}) ══")
 
-                print(f"  ══ Archetype '{arch_name}'  "
-                      f"({len(arch_members)} member{'s' if len(arch_members) != 1 else ''}) ══")
-
-                # Iterate in definition order
-                for sc_name, sc_rules in sub_rules_for_arch.items():
-                    sc_members = sorted(sub_clf_named.get(sc_name, []))
-                    fb_tag     = ""
-                    if sub_report and sc_name in sub_report.get('fallback_subclusters', []):
+                for sc_name, sc_rules in sub_rules_for.items():
+                    sc_members = sorted(sub_named_here.get(sc_name, []))
+                    fb_tag = ""
+                    if report_here and sc_name in report_here.get('fallback_subclusters', []):
                         fb_tag = "  [fallback]"
                     print(f"\n  ── Sub-cluster '{sc_name}'{fb_tag}  "
                           f"({len(sc_members)} member{'s' if len(sc_members) != 1 else ''})")
@@ -476,9 +761,7 @@ def _run_rule_classification(
                         print("     (no members assigned)\n")
                         continue
                     print()
-                    _print_threshold_analysis(
-                        sc_rules, sc_name, az, sc_members, value_space, indent="     "
-                    )
+                    _print_threshold_analysis(sc_rules, sc_name, az, sc_members, value_space, indent="     ")
                 print()
 
         return int_clusters, id_to_name
