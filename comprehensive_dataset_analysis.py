@@ -129,6 +129,7 @@ def run_comprehensive_analysis(
     comparison_top_n_features: Optional[int]              = _config.COMPARISON_TOP_N_FEATURES,
     auto_compare_subclusters:  bool                       = _config.COMPARISON_AUTO_SUBCLUSTERS,
     radar_max_axes:            int                        = _config.RADAR_MAX_AXES,
+    skip_columns:              Optional[List[str]]        = None,
 ) -> None:
     """
     Run the full 12-section comprehensive dataset analysis.
@@ -338,7 +339,7 @@ def run_comprehensive_analysis(
 
         # ── Load & normalise ──────────────────────────────────────────────────
         az = MultiDimensionalAnalyzer(category_definitions)
-        az.load_data_from_csv(csv_file)
+        az.load_data_from_csv(csv_file, skip_columns=skip_columns)
         az.normalize_all_data(method=norm_method)
 
         # ── Section 14: Entity query (pre-clustering, raw data) ───────────────

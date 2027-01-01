@@ -19,6 +19,19 @@ import config as _config
 # all remaining columns should be numeric features.
 CSV_FILE = "patch_16.24.1_champStats.csv"
 
+# Columns to skip during automatic encoding.
+# Any column whose name appears in this list will be left as-is and will not be
+# passed through the encoder, even if its values match a supported encoding type
+# (e.g. boolean, dates, days, months, ordinal_categorical).
+#
+#   None / []          → no columns are skipped; every non-numeric column is a
+#                        candidate for automatic encoding.
+#   ['ColA', 'ColB']   → those specific columns are always kept in their original
+#                        form.  Useful when a column happens to contain words like
+#                        "yes"/"no" or month names that you want to treat as raw
+#                        labels rather than encoded numbers.
+SKIP_COLUMNS: list | None = None
+
 # ── 2. Category definitions ───────────────────────────────────────────────────
 # Controls how CSV columns are grouped into named categories for analysis.
 # Leave as None to let the analyzer auto-detect categories.
@@ -843,6 +856,7 @@ def run_analysis() -> None:
         rule_value_space=RULE_VALUE_SPACE,
         radar_max_axes=RADAR_MAX_AXES,
         entity_query_conditions=ENTITY_QUERY_CONDITIONS,
+        skip_columns=SKIP_COLUMNS,
     )
 
 

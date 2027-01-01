@@ -7,6 +7,7 @@ from scipy.spatial.distance import pdist
 from typing import Any, Dict, List, Set, Tuple, Optional, Union
 
 import config as _config
+from encoder import encode_column
 
 class MultiDimensionalAnalyzer:
     """
@@ -69,24 +70,78 @@ class MultiDimensionalAnalyzer:
         # has_categories reflects whether we currently have any category ranges
         self.has_categories = bool(self.category_definitions)
 
-    def load_data_from_csv(self, filename: str, num_categories: Optional[int] = None):
-        """Load data from CSV file"""
-        data = {}
-        headers = []
+    def load_data_from_csv(self, filename: str, num_categories: Optional[int] = None,
+                           skip_columns: Optional[List[str]] = None):
+        """Load data from CSV file
+
+        Args:
+            filename:     CSV file name inside the input directory.
+            num_categories: Hint for auto-category detection (ignored when
+                            category_definitions were provided at construction).
+            skip_columns: Optional list of column names to drop entirely before
+                          any encoding or analysis.  Columns listed here are
+                          removed from the dataset as soon as the CSV is read.
+        """
+        import pandas as pd
 
         filepath = os.path.join(_config.INPUT_DIR, filename)
-        with open(filepath, 'r', encoding='utf8') as csv_file:
-            reader = csv.reader(csv_file)
-            headers = next(reader)[1:]  # Skip first column (name)
 
-            for row in reader:
-                name = row[0].strip()
-                try:
-                    vector = [float(x) for x in row[1:]]
-                    data[name] = vector
-                except ValueError as e:
-                    print(f"Warning: Skipping row for '{name}' due to invalid data: {e}")
-                    continue
+        # ── Read the entire CSV as strings first ──────────────────────────────
+        raw_df = pd.read_csv(filepath, dtype=str, header=0)
+        name_col = raw_df.columns[0]
+        feature_cols = list(raw_df.columns[1:])
+
+        # ── Drop explicitly skipped columns ───────────────────────────────────
+        if skip_columns:
+            cols_to_drop = [c for c in skip_columns if c in raw_df.columns]
+            if cols_to_drop:
+                raw_df = raw_df.drop(columns=cols_to_drop)
+                feature_cols = [c for c in feature_cols if c not in cols_to_drop]
+                print(f"  Dropped {len(cols_to_drop)} column(s) (skip_columns): {cols_to_drop}")
+
+        # ── Encode non-numeric columns ────────────────────────────────────────
+        encoded_types: Dict[str, str] = {}
+        unencodable_cols: List[str] = []
+
+        for col in feature_cols:
+            series = raw_df[col]
+            # Check if the column is already fully numeric
+            try:
+                pd.to_numeric(series)
+                continue  # already numeric — no encoding needed
+            except (ValueError, TypeError):
+                pass
+
+            encoded_series, encoding_type = encode_column(series)
+            if encoding_type is not None:
+                raw_df[col] = encoded_series
+                encoded_types[col] = encoding_type
+            else:
+                unencodable_cols.append(col)
+
+        if encoded_types:
+            print(f"  Auto-encoded non-numeric columns:")
+            for col, enc_type in encoded_types.items():
+                print(f"    '{col}' → {enc_type}")
+
+        if unencodable_cols:
+            print(f"  ⚠ Columns with unrecognised non-numeric values (will be skipped): "
+                  f"{unencodable_cols}")
+            raw_df = raw_df.drop(columns=unencodable_cols)
+            feature_cols = [c for c in feature_cols if c not in unencodable_cols]
+
+        # ── Convert to float vectors ──────────────────────────────────────────
+        headers = feature_cols
+        data: Dict[str, List[float]] = {}
+
+        for _, row in raw_df.iterrows():
+            name = str(row[name_col]).strip()
+            try:
+                vector = [float(row[col]) for col in feature_cols]
+                data[name] = vector
+            except (ValueError, TypeError) as e:
+                print(f"  Warning: Skipping row for '{name}' due to remaining invalid data: {e}")
+                continue
 
         self.data = data
         self.headers = headers
