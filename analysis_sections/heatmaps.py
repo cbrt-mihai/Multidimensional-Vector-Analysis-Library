@@ -29,7 +29,8 @@ def _generate_heatmaps(az: MultiDimensionalAnalyzer,
                         category_clusters: Optional[Dict[str, Dict[int, List[str]]]] = None,
                         out_dir: str = "",
                         datasets: Optional[List[MultiDimensionalAnalyzer]] = None,
-                        subcluster_tree: Optional[Dict] = None) -> None:
+                        subcluster_tree: Optional[Dict] = None,
+                        id_to_name: Optional[Dict[int, str]] = None) -> None:
     """
     Generate all heatmaps for the given analyzer.
 
@@ -51,6 +52,11 @@ def _generate_heatmaps(az: MultiDimensionalAnalyzer,
         Nested sub-cluster dict returned by ``cluster_with_subclusters()`` or
         ``_build_rule_subcluster_tree()``.  When provided, heatmaps sorted by
         sub-cluster (and cluster+sub-cluster) are also generated.
+    id_to_name : dict, optional
+        Mapping ``{cluster_id: cluster_name}`` used to label clusters with their
+        human-readable names (e.g. rule-based archetype names) instead of
+        generic ``C{id}`` labels.  Takes precedence over names derived from the
+        subcluster_tree.
     """
     # Build the effective list of datasets to iterate over for raw heatmaps.
     # Always include the primary analyzer; additional ones extend the list.
@@ -58,14 +64,20 @@ def _generate_heatmaps(az: MultiDimensionalAnalyzer,
     if az not in _datasets:
         _datasets = [az] + list(_datasets)
 
-    # Build a cluster_name_map {cid: name} from the subcluster_tree when names
-    # are available (e.g. rule-based classification stores them as node['name']).
+    # Build cluster_name_map {cid: name}:
+    #   1. Start from id_to_name when provided (rule-based archetype names).
+    #   2. Fall back to names stored directly on subcluster_tree nodes.
+    # Rule-based top-level nodes do NOT store a 'name' key on the node itself —
+    # the name lives in rule_id_to_name (passed here as id_to_name).
     cluster_name_map: Dict[int, str] = {}
     if subcluster_tree:
         for cid, node in subcluster_tree.items():
             name = node.get("name", "")
             if name:
                 cluster_name_map[cid] = name
+    if id_to_name:
+        # id_to_name takes precedence over names from the subcluster tree
+        cluster_name_map.update(id_to_name)
 
     _banner("SECTION 10 — GENERATING HEATMAPS")
     _ensure_output(out_dir)
@@ -81,7 +93,8 @@ def _generate_heatmaps(az: MultiDimensionalAnalyzer,
     category_clusters_map = getattr(_generate_heatmaps, '_category_clusters', {})
     _category_membership_heatmaps(az, category_clusters_map, out_dir)
     _raw_category_membership_heatmaps(clusters, out_dir, _datasets)
-    _category_detail_heatmaps(az, clusters, out_dir, _datasets)
+    _category_detail_heatmaps(az, clusters, out_dir, _datasets, cluster_name_map=cluster_name_map)
 
     # ── Sub-cluster membership heatmaps (sub-clusters only + clusters+sub-clusters)
-    _subcluster_membership_heatmap(az, subcluster_tree, out_dir, clusters)
+    _subcluster_membership_heatmap(az, subcluster_tree, out_dir, clusters,
+                                   cluster_name_map=cluster_name_map)

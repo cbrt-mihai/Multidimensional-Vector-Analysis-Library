@@ -123,6 +123,86 @@ def _print_cluster_profile_block(
                 print(f"{indent}  {cat:<20} norm={np.linalg.norm(cat_centroid):.4f}")
 
 
+def _print_subcluster_profiles_recursive(
+    az:              'MultiDimensionalAnalyzer',
+    sub_map:         Dict,
+    parent_members:  List[str],
+    n_ent:           int,
+    all_mean:        'np.ndarray',
+    all_raw:         'np.ndarray',
+    all_raw_mean:    'np.ndarray',
+    sub_rules_dict:  Dict,
+    label_prefix:    str,
+    outer_indent:    str,
+) -> None:
+    """
+    Recursively print profile blocks for every node in *sub_map*, then
+    descend into each node's own children.
+
+    Parameters
+    ----------
+    sub_map         : ``{int: {'members': [...], 'subclusters': {...}}}``
+                      The subclusters dict of the *current* tree node.
+    parent_members  : members of the parent node (used for % of cluster calc).
+    sub_rules_dict  : the rule-definition dict for this level (may be empty).
+                      Keys are sub-cluster names in definition order.
+    label_prefix    : dot-separated id path so far, e.g. ``"1"`` or ``"1.2"``.
+    outer_indent    : leading whitespace string for the box-drawing prefix
+                      (grows by two spaces at each recursive level).
+    """
+    sub_name_order = list(sub_rules_dict.keys()) if sub_rules_dict else []
+    pipe_indent    = outer_indent + "│  "
+    box_open       = outer_indent + "┌─"
+    box_close      = outer_indent + "└" + "─" * 60
+
+    for sid in sorted(sub_map.keys()):
+        node        = sub_map[sid]
+        sub_members = node['members']
+        children    = node.get('subclusters', {})
+
+        # Derive name from the ordered rule-definition keys
+        if sub_name_order and (sid - 1) < len(sub_name_order):
+            sub_name = sub_name_order[sid - 1]
+        else:
+            sub_name = f"Sub-cluster {sid}"
+
+        sub_label      = f"'{sub_name}' (Sub-cluster {label_prefix}.{sid})"
+        pct_of_cluster = (100.0 * len(sub_members) / len(parent_members)
+                          if parent_members else 0.0)
+        pct_of_dataset = (100.0 * len(sub_members) / n_ent if n_ent else 0.0)
+
+        print(f"\n{box_open} {sub_label}")
+        print(f"{pipe_indent}Members ({len(sub_members)}, "
+              f"{pct_of_cluster:.1f}% of cluster / "
+              f"{pct_of_dataset:.1f}% of dataset): "
+              f"{', '.join(sorted(sub_members))}\n")
+        _print_cluster_profile_block(
+            az, sub_label, sub_members, n_ent,
+            all_mean, all_raw, all_raw_mean, indent=pipe_indent,
+        )
+        print(box_close)
+
+        # ── Recurse into children if any ──────────────────────────────────────
+        if children:
+            # Look up the rule dict for this sub-cluster so names are correct
+            child_rules = sub_rules_dict.get(sub_name, {}) if sub_rules_dict else {}
+            parent_name_display = sub_name
+            print(f"\n{outer_indent}  ── Sub-clusters of '{parent_name_display}' "
+                  f"─────────────────────────")
+            _print_subcluster_profiles_recursive(
+                az=az,
+                sub_map=children,
+                parent_members=sub_members,
+                n_ent=n_ent,
+                all_mean=all_mean,
+                all_raw=all_raw,
+                all_raw_mean=all_raw_mean,
+                sub_rules_dict=child_rules,
+                label_prefix=f"{label_prefix}.{sid}",
+                outer_indent=outer_indent + "  ",
+            )
+
+
 def _print_cluster_profiles(
     az:              'MultiDimensionalAnalyzer',
     clusters:        Dict[int, List[str]],
@@ -214,37 +294,20 @@ def _print_cluster_profiles(
             sub_node = subcluster_tree[cid]
             sub_map  = sub_node.get('subclusters', {})
             if sub_map:
-                # Collect sub-cluster id → name mapping if available inside tree
-                # (tree nodes built by _build_rule_subcluster_tree carry only
-                #  integer keys; names come from rule_subclusters dict)
                 sub_rules_for_cluster = (rule_subclusters or {}).get(cluster_name, {})
-                # Build ordered name list from rule_subclusters key order
-                sub_name_order = list(sub_rules_for_cluster.keys()) if sub_rules_for_cluster else []
-
                 print(f"\n  ── Sub-clusters of '{cluster_name}' ─────────────────────────")
-
-                for sid in sorted(sub_map.keys()):
-                    sub_members = sub_map[sid]['members']
-                    # Derive sub-cluster name: use position in rule definition order
-                    if sub_name_order and (sid - 1) < len(sub_name_order):
-                        sub_name = sub_name_order[sid - 1]
-                    else:
-                        sub_name = f"Sub-cluster {sid}"
-                    sub_label = f"'{sub_name}' (Sub-cluster {cid}.{sid})"
-                    pct_of_cluster = (100.0 * len(sub_members) / len(members)
-                                      if members else 0.0)
-                    pct_of_dataset = (100.0 * len(sub_members) / n_ent
-                                      if n_ent else 0.0)
-                    print(f"\n  ┌─ {sub_label}")
-                    print(f"  │  Members ({len(sub_members)}, "
-                          f"{pct_of_cluster:.1f}% of cluster / "
-                          f"{pct_of_dataset:.1f}% of dataset): "
-                          f"{', '.join(sorted(sub_members))}\n")
-                    _print_cluster_profile_block(
-                        az, sub_label, sub_members, n_ent,
-                        all_mean, all_raw, all_raw_mean, indent="  │  "
-                    )
-                    print("  └" + "─" * 60)
+                _print_subcluster_profiles_recursive(
+                    az=az,
+                    sub_map=sub_map,
+                    parent_members=members,
+                    n_ent=n_ent,
+                    all_mean=all_mean,
+                    all_raw=all_raw,
+                    all_raw_mean=all_raw_mean,
+                    sub_rules_dict=sub_rules_for_cluster,
+                    label_prefix=str(cid),
+                    outer_indent="  ",
+                )
         print()
 
 

@@ -8,7 +8,8 @@ from helpers import _banner, _sub_banner, _wrap
 # SECTION 7 — SUB-CLUSTER HIERARCHY
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _format_subcluster_pretty(subcluster_tree: Dict[int, Any]) -> None:
+def _format_subcluster_pretty(subcluster_tree: Dict[int, Any],
+                               id_to_name: Optional[Dict[int, str]] = None) -> None:
     """
     Print a visually enhanced, reader-friendly version of the sub-cluster hierarchy.
     Each cluster is shown as a box with its members listed, then indented sub-clusters
@@ -21,9 +22,10 @@ def _format_subcluster_pretty(subcluster_tree: Dict[int, Any]) -> None:
     TEE    = "├"
     END    = "└"
 
-    def _box(label: str, members: List[str], indent: str, is_leaf: bool) -> None:
+    def _box(label: str, name: str, members: List[str], indent: str, is_leaf: bool) -> None:
         count    = len(members)
-        title    = f" [{label}]  {count} member{'s' if count != 1 else ''} "
+        name_part = f" {name}" if name else ""
+        title    = f" [{label}]{name_part}  ({count} member{'s' if count != 1 else ''}) "
         width    = max(len(title) + 4, 50)
         top_line = BOX_TL + BOX_H * width + "┐"
         bot_line = BOX_BL + BOX_H * width + "┘"
@@ -49,8 +51,9 @@ def _format_subcluster_pretty(subcluster_tree: Dict[int, Any]) -> None:
     def _recurse(node: Dict, label: str, indent: str, connector: str) -> None:
         members = node['members']
         sub     = node['subclusters']
+        name    = node.get('name', '')
         prefix  = indent + connector
-        _box(label, members, prefix, not sub)
+        _box(label, name, members, prefix, not sub)
         if sub:
             child_ids = sorted(sub.keys())
             for i, sid in enumerate(child_ids):
@@ -60,7 +63,12 @@ def _format_subcluster_pretty(subcluster_tree: Dict[int, Any]) -> None:
                 _recurse(sub[sid], f"{label}.{sid}", indent + connector, new_conn)
 
     for cid in sorted(subcluster_tree.keys()):
-        _recurse(subcluster_tree[cid], str(cid), "", "")
+        node         = subcluster_tree[cid]
+        cluster_name = (id_to_name or {}).get(cid, node.get('name', ''))
+        display_node = dict(node)
+        if cluster_name:
+            display_node['name'] = cluster_name
+        _recurse(display_node, str(cid), "", "")
         print()
 
 
@@ -75,7 +83,7 @@ def _print_subcluster_hierarchy(subcluster_tree: Dict[int, Any],
     def _legend_recurse(node: Dict, label: str, indent: str) -> None:
         """Print this node's label then recursively print all sub-cluster children."""
         name      = node.get('name', '')
-        label_str = f"[{label}] {name}" if name else f"[{label}]"
+        label_str = f"[{label}] {name}" if name else f"[ID: {label}]"
         print(f"{indent}{label_str}")
         sub = node.get('subclusters', {})
         child_ids = sorted(sub.keys())
@@ -101,15 +109,22 @@ def _print_subcluster_hierarchy(subcluster_tree: Dict[int, Any],
     def _recurse(node: Dict, label: str, indent: str) -> None:
         members = node['members']
         sub     = node['subclusters']
+        name    = node.get('name', '')
+        name_part = f" {name}" if name else ""
         if not sub:
-            print(f"{indent}[{label}] ({len(members)} members): {', '.join(sorted(members))}")
+            print(f"{indent}[{label}]{name_part} ({len(members)} members): {', '.join(sorted(members))}")
         else:
-            print(f"{indent}[{label}] ({len(members)} members total)")
+            print(f"{indent}[{label}]{name_part} ({len(members)} members total)")
             for sid in sorted(sub.keys()):
                 _recurse(sub[sid], f"{label}.{sid}", indent + "  └─ ")
 
     for cid in sorted(subcluster_tree.keys()):
-        _recurse(subcluster_tree[cid], str(cid), "")
+        node         = subcluster_tree[cid]
+        cluster_name = (id_to_name or {}).get(cid, node.get('name', ''))
+        display_node = dict(node)
+        if cluster_name:
+            display_node['name'] = cluster_name
+        _recurse(display_node, str(cid), "")
 
     # ── Pretty-printed viewer-friendly version ────────────────────────────────
     print()
@@ -121,4 +136,4 @@ def _print_subcluster_hierarchy(subcluster_tree: Dict[int, Any],
         "indented relative to their parent."
     ))
     print()
-    _format_subcluster_pretty(subcluster_tree)
+    _format_subcluster_pretty(subcluster_tree, id_to_name)

@@ -25,6 +25,7 @@ from typing import Dict, List, Optional, Tuple, TYPE_CHECKING
 
 import config as _config
 from helpers import _banner, _sub_banner, _ensure_output
+from TeeWriterClass import _SectionTeeWriter
 
 if TYPE_CHECKING:
     from MultiDimensionalAnalyzerClass import MultiDimensionalAnalyzer
@@ -334,36 +335,58 @@ def _run_archetype_fit_and_export(
     run_section_19: bool = True,
     subcluster_tree: Optional[Dict] = None,
     rule_subclusters: Optional[Dict] = None,
+    sec_file_18: Optional[str] = None,
+    sec_file_19: Optional[str] = None,
+    sec_header_fn=None,
 ) -> None:
     """Combined entry-point for Sections 18 and 19."""
     fit_scores: Optional[Dict] = None
 
     if run_section_18:
-        fit_scores = _print_archetype_fit_report(
-            az=az,
-            clusters=clusters,
-            id_to_name=id_to_name,
-            metric=metric,
-            top_n=top_n,
-            subcluster_tree=subcluster_tree,
-            rule_subclusters=rule_subclusters,
-        )
+        def _do_section_18():
+            nonlocal fit_scores
+            if sec_header_fn is not None:
+                sec_header_fn(18)
+            fit_scores = _print_archetype_fit_report(
+                az=az,
+                clusters=clusters,
+                id_to_name=id_to_name,
+                metric=metric,
+                top_n=top_n,
+                subcluster_tree=subcluster_tree,
+                rule_subclusters=rule_subclusters,
+            )
+
+        if sec_file_18:
+            with _SectionTeeWriter(sec_file_18):
+                _do_section_18()
+        else:
+            _do_section_18()
 
     if run_section_19:
-        _banner("SECTION 19 — PER-ENTITY CLASSIFICATION CSV EXPORT")
-        print(
-            "  Exporting a CSV file with one row per entity.  Each row contains the\n"
-            "  entity's assigned cluster, its distance to that cluster's centroid,\n"
-            "  and its distance to every other cluster centroid (ranked).\n"
-        )
-        _export_classification_csv(
-            az=az,
-            clusters=clusters,
-            out_dir=out_dir,
-            id_to_name=id_to_name,
-            fit_scores=fit_scores,
-            metric=metric,
-        )
+        def _do_section_19():
+            if sec_header_fn is not None:
+                sec_header_fn(19)
+            _banner("SECTION 19 — PER-ENTITY CLASSIFICATION CSV EXPORT")
+            print(
+                "  Exporting a CSV file with one row per entity.  Each row contains the\n"
+                "  entity's assigned cluster, its distance to that cluster's centroid,\n"
+                "  and its distance to every other cluster centroid (ranked).\n"
+            )
+            _export_classification_csv(
+                az=az,
+                clusters=clusters,
+                out_dir=out_dir,
+                id_to_name=id_to_name,
+                fit_scores=fit_scores,
+                metric=metric,
+            )
+
+        if sec_file_19:
+            with _SectionTeeWriter(sec_file_19):
+                _do_section_19()
+        else:
+            _do_section_19()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

@@ -18,7 +18,7 @@ from helpers import _save_fig
 _SUBDIR_CATEGORY = "heatmaps/category"
 
 
-def _category_detail_heatmaps(az, clusters, out_dir, _datasets):
+def _category_detail_heatmaps(az, clusters, out_dir, _datasets, cluster_name_map=None):
     # ── 10e. Per-category heatmaps ────────────────────────────────────────────
     if az.has_categories:
         for cat in az.category_definitions.keys():
@@ -100,6 +100,7 @@ def _category_detail_heatmaps(az, clusters, out_dir, _datasets):
             ax.set_yticks(range(n_cat_ent))
             ax.set_yticklabels(cat_entity_order, fontsize=cat_ent_fs)
 
+            _cname_map = cluster_name_map or {}
             palette = _CATEGORY_COLOR_PALETTE
             for start, end, cid in cat_cluster_boundaries:
                 color = palette[(cid - 1) % len(palette)]
@@ -107,8 +108,9 @@ def _category_detail_heatmaps(az, clusters, out_dir, _datasets):
                     ax.axhline(start - 0.5, color=color, linewidth=1.5,
                                linestyle='--', alpha=0.8)
                 mid_y = (start + end - 1) / 2.0
+                clabel = _cname_map.get(cid, f"C{cid}")
                 ax.annotate(
-                    f" C{cid}",
+                    f" {clabel}",
                     xy=(n_cat_feat - 0.5, mid_y),
                     xytext=(n_cat_feat + 0.1, mid_y),
                     fontsize=max(6, cat_feat_fs),
@@ -123,6 +125,7 @@ def _category_detail_heatmaps(az, clusters, out_dir, _datasets):
                 f"[{cat}] Cluster Membership Heatmap (entities × category features, sorted by cluster)",
                 fontsize=10, pad=12)
             plt.tight_layout()
+            plt.subplots_adjust(right=0.72)
             _save_fig(f"heatmap_{safe_cat}_cluster_membership.png", out_dir,
                       subdir="heatmaps/cluster_membership")
 
@@ -175,8 +178,9 @@ def _category_detail_heatmaps(az, clusters, out_dir, _datasets):
                         ax.axhline(start - 0.5, color=color, linewidth=1.5,
                                    linestyle='--', alpha=0.8)
                     mid_y = (start + end - 1) / 2.0
+                    clabel = _cname_map.get(cid, f"C{cid}")
                     ax.annotate(
-                        f" C{cid}",
+                        f" {clabel}",
                         xy=(n_raw_cat_feat - 0.5, mid_y),
                         xytext=(n_raw_cat_feat + 0.1, mid_y),
                         fontsize=max(6, raw_cat_feat_fs_r),
@@ -192,5 +196,6 @@ def _category_detail_heatmaps(az, clusters, out_dir, _datasets):
                     f" (entities × category features, sorted by cluster)",
                     fontsize=10, pad=12)
                 plt.tight_layout()
+                plt.subplots_adjust(right=0.72)
                 _save_fig(f"heatmap_{safe_cat}_cluster_membership_raw{ds_suffix}.png", out_dir,
                           subdir="heatmaps/cluster_membership")

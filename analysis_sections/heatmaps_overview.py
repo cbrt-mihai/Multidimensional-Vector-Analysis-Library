@@ -94,6 +94,7 @@ def _overview_heatmaps(az, clusters, out_dir, _datasets, cluster_name_map=None):
     ax.set_title("Cluster Membership Heatmap (entities × features, sorted by cluster)",
                  fontsize=11, pad=12)
     plt.tight_layout()
+    plt.subplots_adjust(right=0.72)
     _save_fig("heatmap_cluster_membership.png", out_dir,
               subdir="heatmaps/cluster_membership")
 
@@ -170,6 +171,7 @@ def _overview_heatmaps(az, clusters, out_dir, _datasets, cluster_name_map=None):
             "Cluster Membership Heatmap — Raw Values (entities × features, sorted by cluster)",
             fontsize=11, pad=12)
         plt.tight_layout()
+        plt.subplots_adjust(right=0.72)
         _save_fig(f"heatmap_cluster_membership_raw{ds_suffix}.png", out_dir,
                   subdir="heatmaps/cluster_membership")
 
@@ -237,6 +239,7 @@ def _similarity_heatmap(az, out_dir, n_pairs, pinned_entities):
 def _build_subcluster_flat_order(
     subcluster_tree: Dict,
     clusters: Dict,
+    cluster_name_map: Optional[Dict] = None,
 ) -> Tuple[List[str], List[Tuple[int, int, str]]]:
     """
     Flatten the subcluster_tree into a linear entity order and boundary list.
@@ -247,10 +250,11 @@ def _build_subcluster_flat_order(
         All entities sorted first by cluster, then by sub-cluster (recursively).
     boundaries : list of (start_row, end_row, label)
         Each entry marks the row span belonging to one sub-cluster leaf group,
-        with a human-readable *label* (e.g. ``"C1 › SC2"``).
+        with a human-readable *label* (e.g. ``"ClusterName › SubClusterName"``).
     """
     entity_order: List[str] = []
     boundaries: List[Tuple[int, int, str]] = []
+    _cname_map = cluster_name_map or {}
 
     def _walk(node: Dict, label_prefix: str, depth: int) -> None:
         subclusters = node.get("subclusters", {})
@@ -270,8 +274,8 @@ def _build_subcluster_flat_order(
 
     for cid in sorted(subcluster_tree.keys()):
         node = subcluster_tree[cid]
-        # Use the stored name when available, otherwise fall back to C{cid}
-        cluster_label = node.get("name") or f"C{cid}"
+        # Prefer cluster_name_map (rule-based names), then node's stored name, then C{cid}
+        cluster_label = _cname_map.get(cid) or node.get("name") or f"C{cid}"
         _walk(node, cluster_label, 0)
 
     return entity_order, boundaries
@@ -282,6 +286,7 @@ def _subcluster_membership_heatmap(
     subcluster_tree: Optional[Dict],
     out_dir: str,
     clusters: Optional[Dict] = None,
+    cluster_name_map: Optional[Dict] = None,
 ) -> None:
     """
     Generate heatmaps sorted by sub-cluster (and optionally cluster+sub-cluster).
@@ -318,7 +323,8 @@ def _subcluster_membership_heatmap(
     print("\n  10b-sc. Sub-cluster membership heatmaps …")
 
     # ── Build flattened ordering from the sub-cluster tree ────────────────────
-    entity_order, sc_boundaries = _build_subcluster_flat_order(subcluster_tree, clusters or {})
+    entity_order, sc_boundaries = _build_subcluster_flat_order(
+        subcluster_tree, clusters or {}, cluster_name_map=cluster_name_map)
     if not entity_order:
         print("  ⚠ Sub-cluster heatmap: no entities found in sub-cluster tree.")
         return
@@ -438,4 +444,5 @@ def _subcluster_membership_heatmap(
 
             ax.set_title(title_str, fontsize=11, pad=12)
             plt.tight_layout()
+            plt.subplots_adjust(right=0.55)
             _save_fig(fname, out_dir, subdir="heatmaps/subcluster_membership")

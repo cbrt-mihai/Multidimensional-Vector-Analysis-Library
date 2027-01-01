@@ -92,6 +92,16 @@ def _generate_explanations(
     strong_pos = [(fa, fb, r) for fa, fb, r in pairs_c if r > 0.5]
     strong_neg = [(fa, fb, r) for fa, fb, r in pairs_c if r < -0.5]
     triu       = corr[np.triu_indices(n_feat, k=1)]
+    triu_valid = triu[~np.isnan(triu)]
+
+    mean_abs_corr = float(np.mean(np.abs(triu_valid))) if triu_valid.size > 0 else float('nan')
+    if np.isnan(mean_abs_corr):
+        mean_abs_corr_str    = "undefined (one or more features are constant)"
+        mean_abs_corr_lbl    = "unclassifiable"
+    else:
+        mean_abs_corr_str    = f"{mean_abs_corr:.4f}"
+        mean_abs_corr_lbl    = ('weakly' if mean_abs_corr < 0.3 else
+                                'moderately' if mean_abs_corr < 0.6 else 'strongly')
 
     print(_wrap(
         f"The Pearson correlation matrix (Section 3) summarises the linear relationships "
@@ -102,8 +112,8 @@ def _generate_explanations(
     print()
     print(_wrap(
         f"The mean absolute correlation across all feature pairs is "
-        f"{float(np.mean(np.abs(triu))):.4f}, indicating that the features are on average "
-        f"{'weakly' if float(np.mean(np.abs(triu))) < 0.3 else 'moderately' if float(np.mean(np.abs(triu))) < 0.6 else 'strongly'} "
+        f"{mean_abs_corr_str}, indicating that the features are on average "
+        f"{mean_abs_corr_lbl} "
         f"correlated with each other overall. "
         f"There are {len(strong_pos)} feature pairs with a strong positive correlation "
         f"(r > 0.5) and {len(strong_neg)} pairs with a strong negative correlation (r < −0.5)."

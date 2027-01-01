@@ -38,7 +38,7 @@ import os
 import config as _config
 from typing import Dict, Union, List, Optional
 from MultiDimensionalAnalyzerClass import MultiDimensionalAnalyzer
-from TeeWriterClass import _TeeWriter
+from TeeWriterClass import _TeeWriter, _SectionTeeWriter
 from default_configuration_comprehensive import (
     _DEFAULT_N_PAIRS,
     _DEFAULT_HEATMAP_ENTITIES,
@@ -56,7 +56,7 @@ from default_configuration_comprehensive import (
     _DEFAULT_DENDROGRAM_SAVE,
     _DEFAULT_TOP_PAIRS,
 )
-from helpers import _banner, _ensure_output
+from helpers import _banner, _ensure_output, _section_file_header
 
 # Importing the package first selects the non-interactive matplotlib backend.
 from analysis_sections.data_summary import (
@@ -274,6 +274,47 @@ def run_comprehensive_analysis(
     _ensure_output(out_dir)
     report_path = os.path.join(out_dir, _config.REPORT_FILE_NAME)
 
+    # ── Per-section output directory ──────────────────────────────────────────
+    _sections_subdir = getattr(_config, 'SECTIONS_DIR_NAME', 'sections')
+    _sections_dir = (
+        os.path.join(out_dir, _sections_subdir) if _sections_subdir else out_dir
+    )
+    os.makedirs(_sections_dir, exist_ok=True)
+
+    # Mapping: section number → (zero-padded filename slug, human title)
+    _SEC_NAMES: Dict[int, tuple] = {
+        1:  ('01_raw_data',              'RAW DATA DUMP'),
+        2:  ('02_feature_summary',       'FORMATTED FEATURE SUMMARY'),
+        3:  ('03_global_statistics',     'GLOBAL STATISTICS & OUTLIERS'),
+        4:  ('04_pairwise_similarity',   'PAIRWISE SIMILARITY'),
+        5:  ('05_cluster_profiles',      'FULL CLUSTER PROFILES'),
+        6:  ('06_category_clusters',     'PER-CATEGORY CLUSTERING'),
+        7:  ('07_subcluster_hierarchy',  'SUB-CLUSTER HIERARCHY'),
+        8:  ('08_cross_category',        'CROSS-CATEGORY PATTERNS'),
+        9:  ('09_feature_importance',    'FEATURE IMPORTANCE'),
+        10: ('10_heatmaps',              'HEATMAPS'),
+        11: ('11_dendrograms',           'DENDROGRAMS'),
+        12: ('12_explanations',          'AUTO-GENERATED EXPLANATIONS'),
+        13: ('13_rule_classification',   'RULE-BASED CLASSIFICATION'),
+        14: ('14_entity_query',          'ENTITY QUERY / FILTER'),
+        15: ('15_radar_charts',          'RADAR / SPIDER CHARTS'),
+        16: ('16_bootstrap_stability',   'BOOTSTRAP CLUSTER STABILITY'),
+        17: ('17_delta_analysis',        'CROSS-CSV DELTA ANALYSIS'),
+        18: ('18_archetype_fit',         'ARCHETYPE FIT SCORES'),
+        19: ('19_classification_csv',    'PER-ENTITY CLASSIFICATION CSV'),
+        20: ('20_comparison_toolset',    'COMPARISON TOOLSET'),
+    }
+
+    def _sec_file(n: int) -> str:
+        """Return the full path for section *n*'s standalone text file."""
+        slug, _ = _SEC_NAMES.get(n, (f'{n:02d}_section_{n}', f'SECTION {n}'))
+        return os.path.join(_sections_dir, f'section_{slug}.txt')
+
+    def _sec_header(n: int) -> None:
+        """Print a self-contained header at the top of a section file."""
+        _, title = _SEC_NAMES.get(n, (f'{n:02d}', f'SECTION {n}'))
+        _section_file_header(n, title, dataset=csv_file)
+
     # ── Build effective section-enable map ────────────────────────────────────
     # Start from config defaults, then overlay any caller-supplied overrides.
     _sec: Dict[int, bool] = dict(_config.SECTIONS_ENABLED)
@@ -302,37 +343,52 @@ def run_comprehensive_analysis(
 
         # ── Section 14: Entity query (pre-clustering, raw data) ───────────────
         if _sec_on(14):
-            if entity_query_conditions:
-                for _idx, _query in enumerate(entity_query_conditions):
+            with _SectionTeeWriter(_sec_file(14)):
+                _sec_header(14)
+                if entity_query_conditions:
+                    for _idx, _query in enumerate(entity_query_conditions):
+                        _run_entity_query_section(
+                            az=az,
+                            query_conditions=_query,
+                            value_space=entity_query_value_space,
+                            print_header=(_idx == 0),
+                        )
+                else:
                     _run_entity_query_section(
                         az=az,
-                        query_conditions=_query,
+                        query_conditions=None,
                         value_space=entity_query_value_space,
-                        print_header=(_idx == 0),
                     )
-            else:
-                _run_entity_query_section(
-                    az=az,
-                    query_conditions=None,
-                    value_space=entity_query_value_space,
-                )
 
         # ── Section 1: Raw data ───────────────────────────────────────────────
         if _sec_on(1):
-            _print_raw_data(az, csv_file)
+            with _SectionTeeWriter(_sec_file(1)):
+                _sec_header(1)
+                _print_raw_data(az, csv_file)
 
         # ── Section 2: Formatted summary ─────────────────────────────────────
-        feat_stats = _print_formatted_summary(az) if _sec_on(2) else {}
+        if _sec_on(2):
+            with _SectionTeeWriter(_sec_file(2)):
+                _sec_header(2)
+                feat_stats = _print_formatted_summary(az)
+        else:
+            feat_stats = {}
 
         # ── Section 3: Global statistics ─────────────────────────────────────
         if _sec_on(3):
-            _print_global_statistics(az, feat_stats, top_pairs=top_pairs)
+            with _SectionTeeWriter(_sec_file(3)):
+                _sec_header(3)
+                _print_global_statistics(az, feat_stats, top_pairs=top_pairs)
 
         # ── Section 4: Pairwise similarity ───────────────────────────────────
-        pairs_all = (
-            _print_pairwise_similarity(az, metric=metric, sample_pairs=sample_pairs)
-            if _sec_on(4) else []
-        )
+        if _sec_on(4):
+            with _SectionTeeWriter(_sec_file(4)):
+                _sec_header(4)
+                pairs_all = _print_pairwise_similarity(
+                    az, metric=metric, sample_pairs=sample_pairs
+                )
+        else:
+            pairs_all = []
 
         # ── Run comprehensive analysis (Sections 5, 6, 8 share this result) ──
         _banner("RUNNING COMPREHENSIVE ANALYSIS (CLUSTERING + CATEGORIES)", char='-')
@@ -363,15 +419,17 @@ def run_comprehensive_analysis(
         rule_int_clusters: Optional[Dict[int, List[str]]] = None
         rule_id_to_name:   Optional[Dict[int, str]]       = None
         if rule_categories is not None and _sec_on(13):
-            rule_int_clusters, rule_id_to_name = _run_rule_classification(
-                az=az,
-                rule_categories=rule_categories,
-                match_mode=rule_match_mode,
-                value_space=rule_value_space,
-                out_dir=out_dir,
-                rule_subclusters=rule_subclusters,
-                rules_chain=_rules_chain,
-            )
+            with _SectionTeeWriter(_sec_file(13)):
+                _sec_header(13)
+                rule_int_clusters, rule_id_to_name = _run_rule_classification(
+                    az=az,
+                    rule_categories=rule_categories,
+                    match_mode=rule_match_mode,
+                    value_space=rule_value_space,
+                    out_dir=out_dir,
+                    rule_subclusters=rule_subclusters,
+                    rules_chain=_rules_chain,
+                )
 
         # When rule classification succeeded, use its named clusters for plots
         # and for all subsequent analysis sections; otherwise fall back to the
@@ -382,7 +440,9 @@ def run_comprehensive_analysis(
 
         # ── Section 6: Per-category clustering ───────────────────────────────
         if _sec_on(6):
-            _print_category_clusters(category_clusters)
+            with _SectionTeeWriter(_sec_file(6)):
+                _sec_header(6)
+                _print_category_clusters(category_clusters)
 
         # ── Section 7: Sub-cluster hierarchy ─────────────────────────────────
         _banner("RUNNING SUB-CLUSTER ANALYSIS", char='-')
@@ -412,41 +472,52 @@ def run_comprehensive_analysis(
                 metric=metric,
             )
         if _sec_on(7):
-            _print_subcluster_hierarchy(
-                subcluster_tree,
-                depth=subcluster_depth,
-                id_to_name=plot_id_to_name if plot_id_to_name else None,
-            )
+            with _SectionTeeWriter(_sec_file(7)):
+                _sec_header(7)
+                _print_subcluster_hierarchy(
+                    subcluster_tree,
+                    depth=subcluster_depth,
+                    id_to_name=plot_id_to_name if plot_id_to_name else None,
+                )
 
         # ── Section 5: Cluster profiles ──────────────────────────────────────
         # Placed after sub-clustering so rule-based sub-cluster data is available.
         if _sec_on(5):
-            _print_cluster_profiles(
-                az,
-                clusters,
-                rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
-                subcluster_tree=subcluster_tree if rule_int_clusters is not None else None,
-                rule_subclusters=rule_subclusters if rule_int_clusters is not None else None,
-            )
+            with _SectionTeeWriter(_sec_file(5)):
+                _sec_header(5)
+                _print_cluster_profiles(
+                    az,
+                    clusters,
+                    rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
+                    subcluster_tree=subcluster_tree if rule_int_clusters is not None else None,
+                    rule_subclusters=rule_subclusters if rule_int_clusters is not None else None,
+                )
 
         # ── Section 8: Cross-category patterns ───────────────────────────────
         if _sec_on(8):
-            _print_cross_category_patterns(az, category_clusters)
+            with _SectionTeeWriter(_sec_file(8)):
+                _sec_header(8)
+                _print_cross_category_patterns(az, category_clusters)
 
         # ── Section 9: Feature importance ────────────────────────────────────
         if _sec_on(9):
-            _print_feature_importance(
-                az,
-                clusters,
-                rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
-                subcluster_tree=subcluster_tree,
-            )
+            with _SectionTeeWriter(_sec_file(9)):
+                _sec_header(9)
+                _print_feature_importance(
+                    az,
+                    clusters,
+                    rule_id_to_name=rule_id_to_name if rule_int_clusters is not None else None,
+                    subcluster_tree=subcluster_tree,
+                )
 
         # ── Section 10: Heatmaps ─────────────────────────────────────────────
         if _sec_on(10):
-            _generate_heatmaps(az, plot_clusters, category_clusters=category_clusters,
-                               out_dir=out_dir, datasets=[az],
-                               subcluster_tree=subcluster_tree)
+            with _SectionTeeWriter(_sec_file(10)):
+                _sec_header(10)
+                _generate_heatmaps(az, plot_clusters, category_clusters=category_clusters,
+                                   out_dir=out_dir, datasets=[az],
+                                   subcluster_tree=subcluster_tree,
+                                   id_to_name=plot_id_to_name if plot_id_to_name else None)
 
         # ── Section 11: Dendrograms ───────────────────────────────────────────
         # Build a results dict that carries the right cluster naming for the dendrogram.
@@ -460,91 +531,100 @@ def run_comprehensive_analysis(
         # dendrogram to be coloured with a 3-group cut while heatmaps/radar charts
         # used the (possibly much larger) set of rule-based archetypes.
         if _sec_on(11):
-            dendro_results = dict(results)
-            dendro_results['full_clusters'] = plot_clusters
-            # Derive the effective cluster count for the dendrogram:
-            #   - Rule mode active  → use the number of rule archetypes so the
-            #     dendrogram colouring matches heatmaps and radar charts exactly.
-            #   - Statistical mode  → use the caller-supplied n_clusters as before.
-            dendro_n_clusters = len(plot_clusters) if rule_int_clusters is not None else n_clusters
-            _generate_dendrograms(az, dendro_results,
-                                  n_clusters=dendro_n_clusters,
-                                  dendrogram_title=dendrogram_title,
-                                  dendrogram_save_name=dendrogram_save_name,
-                                  short_label_max=dendrogram_short_label_max,
-                                  out_dir=out_dir)
+            with _SectionTeeWriter(_sec_file(11)):
+                _sec_header(11)
+                dendro_results = dict(results)
+                dendro_results['full_clusters'] = plot_clusters
+                # Derive the effective cluster count for the dendrogram:
+                #   - Rule mode active  → use the number of rule archetypes so the
+                #     dendrogram colouring matches heatmaps and radar charts exactly.
+                #   - Statistical mode  → use the caller-supplied n_clusters as before.
+                dendro_n_clusters = len(plot_clusters) if rule_int_clusters is not None else n_clusters
+                _generate_dendrograms(az, dendro_results,
+                                      n_clusters=dendro_n_clusters,
+                                      dendrogram_title=dendrogram_title,
+                                      dendrogram_save_name=dendrogram_save_name,
+                                      short_label_max=dendrogram_short_label_max,
+                                      out_dir=out_dir)
 
-        # ── Section 11b: Rule-based dendrograms (optional) ────────────────────
-        # Only generated when rule classification is active.  Each archetype gets
-        # its own dendrogram built from its members alone, plus a full-dataset
-        # overview coloured by rule archetype.  Output goes to
-        # dendrograms_rule_based/ so it never overwrites the statistical set.
-        if _sec_on(11) and rule_int_clusters is not None:
-            _generate_rule_based_dendrograms(
-                az=az,
-                rule_int_clusters=rule_int_clusters,
-                rule_id_to_name=rule_id_to_name or {},
-                base_results=results,
-                dendrogram_title=dendrogram_title,
-                dendrogram_save_name=dendrogram_save_name,
-                short_label_max=dendrogram_short_label_max,
-                out_dir=out_dir,
-                metric=metric,
-            )
+                # ── Section 11b: Rule-based dendrograms (optional) ────────────────────
+                # Only generated when rule classification is active.  Each archetype gets
+                # its own dendrogram built from its members alone, plus a full-dataset
+                # overview coloured by rule archetype.  Output goes to
+                # dendrograms_rule_based/ so it never overwrites the statistical set.
+                if rule_int_clusters is not None:
+                    _generate_rule_based_dendrograms(
+                        az=az,
+                        rule_int_clusters=rule_int_clusters,
+                        rule_id_to_name=rule_id_to_name or {},
+                        base_results=results,
+                        dendrogram_title=dendrogram_title,
+                        dendrogram_save_name=dendrogram_save_name,
+                        short_label_max=dendrogram_short_label_max,
+                        out_dir=out_dir,
+                        metric=metric,
+                    )
 
         # ── Section 12: Auto-generated explanations ───────────────────────────
         if _sec_on(12):
-            _generate_explanations(az, feat_stats, plot_clusters, category_clusters,
-                                   subcluster_tree, pairs_all, metric=metric)
+            with _SectionTeeWriter(_sec_file(12)):
+                _sec_header(12)
+                _generate_explanations(az, feat_stats, plot_clusters, category_clusters,
+                                       subcluster_tree, pairs_all, metric=metric)
 
         # ── Section 15: Radar / spider charts ────────────────────────────────
         if _sec_on(15):
-            _generate_radar_charts(
-                az=az,
-                clusters=plot_clusters,
-                out_dir=out_dir,
-                id_to_name=plot_id_to_name if plot_id_to_name else None,
-                max_axes=radar_max_axes,
-                subcluster_tree=subcluster_tree,
-            )
+            with _SectionTeeWriter(_sec_file(15)):
+                _sec_header(15)
+                _generate_radar_charts(
+                    az=az,
+                    clusters=plot_clusters,
+                    out_dir=out_dir,
+                    id_to_name=plot_id_to_name if plot_id_to_name else None,
+                    max_axes=radar_max_axes,
+                    subcluster_tree=subcluster_tree,
+                )
 
         # ── Section 16: Bootstrap cluster stability ───────────────────────────
         if _sec_on(16):
-            from helpers import _banner as _b
-            _b("SECTION 16 — CLUSTER STABILITY / BOOTSTRAP CONFIDENCE")
-            print(
-                "  Running bootstrap subsampling to estimate how stable the cluster\n"
-                "  assignments are.  Pairs of entities that are always co-clustered are\n"
-                "  'stably together'; pairs that sometimes split are boundary cases.\n"
-            )
-            stability_result = az.bootstrap_cluster_stability(
-                n_clusters=n_clusters,
-                n_iterations=bootstrap_n_iterations,
-                subsample_fraction=bootstrap_subsample_frac,
-                metric=metric,
-                random_seed=bootstrap_random_seed,
-            )
-            az.print_stability_report(stability_result, top_n=bootstrap_top_n)
+            with _SectionTeeWriter(_sec_file(16)):
+                _sec_header(16)
+                _banner("SECTION 16 — CLUSTER STABILITY / BOOTSTRAP CONFIDENCE")
+                print(
+                    "  Running bootstrap subsampling to estimate how stable the cluster\n"
+                    "  assignments are.  Pairs of entities that are always co-clustered are\n"
+                    "  'stably together'; pairs that sometimes split are boundary cases.\n"
+                )
+                stability_result = az.bootstrap_cluster_stability(
+                    n_clusters=n_clusters,
+                    n_iterations=bootstrap_n_iterations,
+                    subsample_fraction=bootstrap_subsample_frac,
+                    metric=metric,
+                    random_seed=bootstrap_random_seed,
+                )
+                az.print_stability_report(stability_result, top_n=bootstrap_top_n)
 
         # ── Section 17: Cross-CSV delta analysis ─────────────────────────────
         if _sec_on(17) and delta_csv_file_b:
-            _label_a = delta_label_a or os.path.splitext(os.path.basename(csv_file))[0]
-            _label_b = delta_label_b or os.path.splitext(os.path.basename(delta_csv_file_b))[0]
-            az_b = MultiDimensionalAnalyzer(
-                delta_category_definitions if delta_category_definitions is not None
-                else category_definitions
-            )
-            az_b.load_data_from_csv(delta_csv_file_b)
-            az_b.normalize_all_data(method=norm_method)
-            _run_delta_analysis_section(
-                az_a=az,
-                az_b=az_b,
-                n_clusters=n_clusters,
-                metric=metric,
-                label_a=_label_a,
-                label_b=_label_b,
-                out_dir=out_dir,
-            )
+            with _SectionTeeWriter(_sec_file(17)):
+                _sec_header(17)
+                _label_a = delta_label_a or os.path.splitext(os.path.basename(csv_file))[0]
+                _label_b = delta_label_b or os.path.splitext(os.path.basename(delta_csv_file_b))[0]
+                az_b = MultiDimensionalAnalyzer(
+                    delta_category_definitions if delta_category_definitions is not None
+                    else category_definitions
+                )
+                az_b.load_data_from_csv(delta_csv_file_b)
+                az_b.normalize_all_data(method=norm_method)
+                _run_delta_analysis_section(
+                    az_a=az,
+                    az_b=az_b,
+                    n_clusters=n_clusters,
+                    metric=metric,
+                    label_a=_label_a,
+                    label_b=_label_b,
+                    out_dir=out_dir,
+                )
 
         # ── Sections 18 & 19: Archetype fit scores + classification CSV ───────
         _run_archetype_fit_and_export(
@@ -556,22 +636,27 @@ def run_comprehensive_analysis(
             top_n=archetype_fit_top_n,
             run_section_18=_sec_on(18),
             run_section_19=_sec_on(19),
+            sec_file_18=_sec_file(18) if _sec_on(18) else None,
+            sec_file_19=_sec_file(19) if _sec_on(19) else None,
+            sec_header_fn=_sec_header,
         )
 
         # ── Section 20: Comparison toolset ───────────────────────────────────
         if _sec_on(20):
-            _run_comparison_toolset(
-                az=az,
-                clusters=plot_clusters,
-                id_to_name=plot_id_to_name if plot_id_to_name else None,
-                metric=metric,
-                comparisons=comparison_requests,
-                auto_compare_clusters=True,
-                top_n=5,
-                subcluster_tree=subcluster_tree if auto_compare_subclusters else None,
-                comparison_features=comparison_features or None,
-                comparison_top_n_features=comparison_top_n_features,
-            )
+            with _SectionTeeWriter(_sec_file(20)):
+                _sec_header(20)
+                _run_comparison_toolset(
+                    az=az,
+                    clusters=plot_clusters,
+                    id_to_name=plot_id_to_name if plot_id_to_name else None,
+                    metric=metric,
+                    comparisons=comparison_requests,
+                    auto_compare_clusters=True,
+                    top_n=5,
+                    subcluster_tree=subcluster_tree if auto_compare_subclusters else None,
+                    comparison_features=comparison_features or None,
+                    comparison_top_n_features=comparison_top_n_features,
+                )
 
         # ── Export JSON results (includes sub-clusters) ───────────────────────
         results['subcluster_tree'] = subcluster_tree
@@ -586,22 +671,35 @@ def run_comprehensive_analysis(
 
         # ── Done ──────────────────────────────────────────────────────────────
         rule_section_note = (
-            "\n                      13 Rule-based classification"
+            "\n  │                    13 Rule-based classification"
             if rule_categories is not None else ""
         )
         _banner("ANALYSIS COMPLETE", char='█')
-        print(f"  All plots saved to:  {os.path.abspath(out_dir)}/")
-        print(f"  Report saved to:     {os.path.abspath(report_path)}")
-        print(f"  Sections completed:  1 Raw data, 2 Summary, 3 Global stats,")
-        print(f"                       4 Pairwise similarity, 5 Cluster profiles,")
-        print(f"                       6 Category clusters, 7 Sub-clusters,")
-        print(f"                       8 Cross-category, 9 Feature importance,")
-        print(f"                      10 Heatmaps, 11 Dendrograms, 12 Explanations"
-              f"{rule_section_note}")
-        print(f"                      14 Entity query, 15 Radar charts,")
-        print(f"                      16 Bootstrap stability, 17 Delta analysis,")
-        print(f"                      18 Archetype fit scores, 19 Classification CSV,")
-        print(f"                      20 Comparison toolset")
+        print(f"  All plots saved to   : {os.path.abspath(out_dir)}/")
+        print(f"  Full report saved to : {os.path.abspath(report_path)}")
+        print(f"  Section files saved  : {os.path.abspath(_sections_dir)}/")
+        print()
+        print(f"  Sections completed:")
+        print(f"     1  Raw data dump")
+        print(f"     2  Formatted feature summary")
+        print(f"     3  Global statistics & outliers")
+        print(f"     4  Pairwise similarity")
+        print(f"     5  Full cluster profiles")
+        print(f"     6  Per-category clustering")
+        print(f"     7  Sub-cluster hierarchy")
+        print(f"     8  Cross-category patterns")
+        print(f"     9  Feature importance")
+        print(f"    10  Heatmaps")
+        print(f"    11  Dendrograms{rule_section_note}")
+        print(f"    12  Auto-generated explanations")
+        print(f"    13  Rule-based classification  (when rules provided)")
+        print(f"    14  Entity query / filter")
+        print(f"    15  Radar / spider charts")
+        print(f"    16  Bootstrap cluster stability")
+        print(f"    17  Cross-CSV delta analysis   (when second CSV provided)")
+        print(f"    18  Archetype fit scores")
+        print(f"    19  Per-entity classification CSV")
+        print(f"    20  Comparison toolset")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

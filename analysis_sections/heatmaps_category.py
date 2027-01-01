@@ -170,5 +170,6 @@ def _category_clustering_heatmaps(az, category_clusters, out_dir, cluster_name_m
                 fontsize=10, pad=12
             )
             plt.tight_layout()
+            plt.subplots_adjust(right=0.72)
             _save_fig(f"heatmap_cluster_membership_{safe_cat}.png", out_dir,
                       subdir="heatmaps/category")

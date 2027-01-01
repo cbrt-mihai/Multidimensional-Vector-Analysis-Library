@@ -56,8 +56,40 @@ DENDROGRAM_DPI: int = 300
 # Filename for the plain-text comprehensive analysis report.
 REPORT_FILE_NAME: str = "comprehensive_analysis_report.txt"
 
+# Sub-folder (inside the run output directory) where individual section files
+# are written.  Each enabled section produces one file, e.g.
+# ``sections/section_01_raw_data.txt``.
+# Set to an empty string to write section files directly into the output dir.
+SECTIONS_DIR_NAME: str = "sections"
+
 # Filename for the JSON results file produced by the comprehensive analysis.
 COMPREHENSIVE_JSON_NAME: str = "comprehensive_results_output.json"
+
+# Sub-directory (inside the run's output folder) where individual section files
+# are written.  Set to "" to write them directly into the output root.
+SECTIONS_OUTPUT_SUBDIR: str = "sections"
+
+# Mapping of section number → filename for individual section report files.
+# Sections not listed here will not get their own file (plots-only sections
+# such as 10, 11, 15 are excluded by default).
+SECTION_FILE_NAMES: dict = {
+    1:  "section_01_raw_data.txt",
+    2:  "section_02_feature_summary.txt",
+    3:  "section_03_global_statistics.txt",
+    4:  "section_04_pairwise_similarity.txt",
+    5:  "section_05_cluster_profiles.txt",
+    6:  "section_06_category_clusters.txt",
+    7:  "section_07_subcluster_hierarchy.txt",
+    8:  "section_08_cross_category_patterns.txt",
+    9:  "section_09_feature_importance.txt",
+    12: "section_12_explanations.txt",
+    13: "section_13_rule_classification.txt",
+    14: "section_14_entity_query.txt",
+    16: "section_16_bootstrap_stability.txt",
+    17: "section_17_delta_analysis.txt",
+    18: "section_18_archetype_fit.txt",
+    20: "section_20_comparison_toolset.txt",
+}
 
 # ── Section toggles ───────────────────────────────────────────────────────────
 
